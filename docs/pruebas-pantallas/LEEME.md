@@ -27,6 +27,10 @@ node revisar.js tabV,celH 3,4       # solo esos tamaños y capítulos
   aparezca un error que la revisión no vio (como las bicicletas fuera de su tarjeta), agregar la regla que lo detecta.
 
 ## Otros
+- `actualizar.js`: control de actualización. Simula a un niño que ya jugaba (todo lo de antes ganado) y a uno nuevo, y revisa que
+  no se pierdan estrellas, stickers, medallas ni rango, que las islas nuevas digan «¡Nuevo!», que el Gran Desafío ganado siga abierto
+  y que el respaldo conserve lo nuevo. Correrlo antes de publicar cualquier versión que agregue, renombre, una o elimine islas.
+- `partida.js [capítulo]`: juega un capítulo de punta a punta (por defecto el 5).
 - `preguntas.js`: genera miles de preguntas al azar por tipo y comprueba que haya una sola respuesta correcta, opciones distintas,
   números de 1 a 100 y que no aparezca la multiplicación dada vuelta como respuesta incorrecta (capítulo 5).
 - `partida.js`: juega el capítulo 5 de punta a punta (lección de inicio, 8 juegos y Gran Desafío) y comprueba que lo ganado no se pierda.

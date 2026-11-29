@@ -66,7 +66,10 @@ Nunca dar por hecho que «lo último» está en `main`.
 ## Publicar una versión
 1. Subir `?v=` en `index.html` **y** `VERSION` en `sw.js` (deben coincidir); si hay un archivo JS nuevo, agregarlo a `FILES` en `sw.js`.
 2. La clave del progreso `poligonos-magicos-v1` **no se cambia nunca** (guarda todos los perfiles).
-3. Si se renombra, une o elimina una isla: agregar un paso en `MIGRATIONS` (`js/app.js`).
+3. **Lo ganado nunca se pierde** (prometido a las familias en la 3.1.0; dueña, 29-11-2026: nunca quitar estrellas ni stickers para que rehagan algo).
+   - **Agregar** islas o capítulos: no hay que hacer nada. Para quien ya jugaba salen con «¡Nuevo!» en el mapa (`save.isles`, `knowIsles`) y el Gran Desafío ya jugado sigue abierto con sus estrellas y dice «¡Nuevo!» (`save.chalN`).
+   - **Renombrar, unir o eliminar** una isla: agregar un paso en `MIGRATIONS` (`js/app.js`) que traspase `prog`, `stats`, `save.isles` y `save.chalN` del nombre antiguo al nuevo.
+   - Antes de publicar: `node docs/pruebas-pantallas/actualizar.js` (simula a un niño que ya jugaba: nada se pierde, lo nuevo se ve, el respaldo lo conserva).
 4. Anotar la versión en `CHANGELOG.md` (X.Y.Z). Si hay algo nuevo para apoderados: subir `APPVER` y agregar la entrada en `NEWS` (`js/novedades.js`).
 5. Si cambia la estructura (secciones o botones): subir `TOURVER` (`js/recorrido.js`) para que el recorrido aparezca de nuevo.
 
