@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.1 — 2026-11-29 (archivos v39)
+Capítulo 4, parte 1 de 2 del formato nuevo: **escenario** encendido (`STAGE_CH = [4, 5, 6]`).
+- Fichas, torres de cubos, secuencias de números, fósforos, el monedero y el juego «arma» crecen con el espacio de cada pantalla (reglas `@container` al final de `css/style.css`, solo dentro de `#app.stage`).
+- Las respuestas de varias fichas («¿qué parte se repite?») van en columna en el celular de pie; arreglado un alto fijo antiguo que estiraba las fichas acostado.
+- Revisión completa del capítulo 4 en 9 tamaños y de los capítulos 5 y 6: solo queda el «¡Nuevo!» cortado 5 px que ya venía de antes.
+- Parte 2 pendiente: fichas en estilo Gel (con lámina de bocetos antes).
+
 ## 3.4.0 — 2026-11-29 (archivos v38)
 Capítulo 4: **crear patrones** (temario de la prueba del 2-12: identificar, crear y continuar), en `js/patrones-crear.js`.
 - Dos islas nuevas al final del capítulo 4: **Crea patrones** (figuras y colores) y **Crea secuencias** (números), con lección, 2 juegos, sticker, Repaso, Mi avance y entrada al Gran Desafío (el desafío del capítulo sortea 8 de sus 15 tipos).
