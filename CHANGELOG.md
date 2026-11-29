@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.2 — 2026-11-29 (archivos v40)
+Capítulo 4, parte 2 de 2 del formato nuevo: **dibujos Gel 3D** (aprobados por la dueña con capturas).
+- Fichas de colores y figuras (`tokSvg`, piezas de `MG.KIT`): volumen, contorno del mismo color, brillo y carita; las figuras mantienen su silueta exacta. Las usan las 5 islas del capítulo.
+- Torres de cubos gel con carita en el cubo de arriba.
+- Lección de inicio: dibujos propios (collar, polera a rayas, baldosas, semana) en vez de emojis.
+- Revisión completa del capítulo 4 en 9 tamaños: solo el «¡Nuevo!» cortado 5 px que ya venía de antes.
+
 ## 3.4.1 — 2026-11-29 (archivos v39)
 Capítulo 4, parte 1 de 2 del formato nuevo: **escenario** encendido (`STAGE_CH = [4, 5, 6]`).
 - Fichas, torres de cubos, secuencias de números, fósforos, el monedero y el juego «arma» crecen con el espacio de cada pantalla (reglas `@container` al final de `css/style.css`, solo dentro de `#app.stage`).

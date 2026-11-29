@@ -4,8 +4,11 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.4.0';
+const APPVER = '3.4.2';
 const NEWS = [
+  { v: '3.4.2', date: '2026-11-29', items: [
+    ['🍬', 'Patrones más lindos', 'Las fichas del capítulo 4 ahora son tiernas y brillantes, con carita, y todo se ve más grande en tablet y celular.'],
+  ] },
   { v: '3.4.0', date: '2026-11-29', items: [
     ['🧩', 'Crea tus patrones', 'Dos islas nuevas en el capítulo 4: <b>Crea patrones</b> y <b>Crea secuencias</b>. El niño arma el patrón tocando las fichas, inventa secuencias con un número inicial y una regla, y descubre errores.'],
   ] },
