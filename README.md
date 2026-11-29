@@ -23,6 +23,9 @@ distintos cada vez, repaso diario, premios y un rincón para adultos. Sin cuenta
 5. **Multiplicación:** contar de a grupos, sumas que se repiten y el signo «·» (se lee «por»); cuándo sí es multiplicación y las filas;
    la tabla del 2 con «parte y suma» y las tablas del 5 y del 10. Lección y 2 juegos por isla, y Gran Desafío.
 
+6. **Medición:** el calendario (días, semanas, meses y fechas), el reloj digital (en punto, y media, AM y PM), cuánto tiempo
+   pasa, medir con clips y otros objetos, y la regla en centímetros y metros. Seis islas con lección y 2 juegos, y Gran Desafío.
+
 Cada capítulo empieza con una lección de inicio, sus islas tienen lección y juegos, y termina con un **Gran Desafío**.
 Los ejercicios se generan al azar: cada vez que se entra a una sección son distintos y no se repiten en la misma sesión.
 Todo está pensado para que **quepa en la pantalla sin deslizar** (celular, tablet y notebook, de pie y acostado).
@@ -93,7 +96,7 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / `/ (root
 - `index.html`: página base · `manifest.webmanifest` e `icons/`: instalación · `sw.js`: modo sin internet
 - `css/style.css`: diseño (las reglas por tamaño de pantalla están al final) · `fonts/`: letra de la app
 - `js/app.js`: base de la app (guardado y perfiles, navegación, Poli, voz, mapa y portada) y capítulos 1 y 2, sin librerías externas
-- `js/numeros.js`: capítulo 3 (números) · `js/patrones.js`: capítulo 4 (patrones) · `js/multiplicacion.js`: capítulo 5 (multiplicación)
+- `js/numeros.js`: capítulo 3 (números) · `js/patrones.js`: capítulo 4 (patrones) · `js/multiplicacion.js`: capítulo 5 (multiplicación) · `js/medicion.js`: capítulo 6 (medición)
 - `js/premios.js`: Mis premios (tarjetas y stickers) · `js/medallas.js`: racha y medallas · `js/guardarropa.js`: ropa de Poli · `js/diploma.js`: diploma
 - `js/repaso.js`: Repaso del día, Mi avance, respaldo y limpieza de lo guardado
 - `js/adultos.js`: Rincón de adultos · `js/opinion.js`: reporte de uso y opinión

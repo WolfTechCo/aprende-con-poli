@@ -6,6 +6,15 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.3.0 — 2026-12-01 (archivos v37)
+Entrega 5: **capítulo 6 «Medición»** (prueba del colegio del 2-12), en `js/medicion.js`, con el mismo motor de los capítulos 3 a 5 y el escenario (`STAGE_CH`).
+- **Contenido:** Bases Curriculares 2° básico OA 17 (calendario), OA 18 (horas y medias horas en reloj digital) y OA 19 (longitud con unidades no estandarizadas, cm y m); orden y forma de preguntar de SM Savia 2° básico, Unidad 5 (con peso mayor que los OA, decisión de la dueña). Peso y crear patrones quedan para después.
+- **Islas:** inicio «¿Qué es medir?» y 6 islas (El calendario, Fechas y semanas, El reloj digital, ¿Cuánto tiempo pasa?, Medir con objetos, Centímetros y metros), cada una con lección para tocar y 2 juegos, más el Gran Desafío. Stickers, Repaso y Mi avance por isla.
+- **36 tipos de pregunta**, al azar y con una sola respuesta correcta (`preguntas.js`, 3000 por tipo); los juegos sacan 5 de su bolsa sin repetir tipo seguido. Calendarios reales (la semana parte el lunes), AM y PM junto a «de la mañana / de la tarde o noche».
+- **Dibujos Gel 3D** (piezas compartidas desde el capítulo 5 en `MG.KIT`): calendario, reloj digital con orejitas que cambian, regla, 8 objetos para medir, clips, gomas, cubos, huellas, semana, horario, saltos de 1 metro, sol y luna. Calendario, reloj y regla llevan números y rayas planos para leerlos exactos.
+- **Medallas:** `keepEarned` revisa cada capítulo nuevo (`NEWMARK`, marcas `c5` y `c6`): quien tenía todo conserva «Mente brillante» y el rango más alto.
+- `revisar.js` y `preguntas.js` incluyen el capítulo 6.
+
 ## 3.2.0 — 2026-11-22 (archivos v36)
 Entrega 3.1, fase 2: figuras nuevas del capítulo 5 en estilo **Gel 3D** (kawaii, elegido por la dueña; regla de figuras en `CLAUDE.md`).
 - **Dibujos Gel 3D** (`js/multiplicacion.js`, bloque `MG`; molde y capturas en `docs/pruebas-pantallas/boceto-gel.js` y `figuras.js`): degradado de volumen, contorno del mismo color más oscuro, brillos, ojos grandes con dos brillos, mejillas y sombra en el suelo. 19 cosas de todo el mundo que se sortean (frutilla, manzana, cereza, naranja, cupcake, dona, macarón, helado, dulce, sushi, autito, pelota, patito, osito, dinosaurio, pollito, pez, chinita, crayón), cada una con su recipiente gel y una tarjeta de color pastel que no se pierde en el cielo. Bicicletas, sobres de láminas, filas (ahora dulces con carita) y cuentos (dibujos propios en vez de emojis) con el mismo estilo.

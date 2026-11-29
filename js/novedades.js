@@ -4,8 +4,12 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.2.0';
+const APPVER = '3.3.0';
 const NEWS = [
+  { v: '3.3.0', date: '2026-12-01', items: [
+    ['📏', 'Capítulo 6: Medición', 'El <b>calendario</b>, las <b>fechas</b>, el <b>reloj digital</b> (en punto, y media, AM y PM), <b>cuánto tiempo pasa</b>, medir con <b>clips</b> y con la <b>regla</b> en centímetros y metros. Seis islas con lección, juegos y un Gran Desafío. También entra al Repaso del día y a Mi avance.'],
+    ['🗓️', 'Siempre distinto', 'Los calendarios son de meses reales y los ejercicios se sortean: relojes, objetos para medir y momentos del día cambian cada vez.'],
+  ] },
   { v: '3.2.0', date: '2026-11-22', items: [
     ['🍓', 'Multiplicación más linda', 'Los dibujos del capítulo 5 ahora son tiernos y brillantes, con carita: frutas, dulces, autitos, dinosaurios, patitos y más. Cambian cada vez para que no se repitan.'],
     ['✨', 'Se mueven al contar', 'Las cosas aparecen con un saltito, rebotan al tocarlas y se iluminan una a una al contar.'],

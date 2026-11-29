@@ -1549,7 +1549,20 @@ svg.meas .mu.off{opacity:.2}
 .mbtn:disabled{opacity:.45}
 .fparts{display:flex;gap:clamp(10px,3vw,30px);justify-content:center}
 .fparts span{font-weight:800;font-size:clamp(16px,min(2.6vw,3.4vh),30px);background:#fff;border-radius:99px;padding:2px 16px;box-shadow:0 4px 0 #c7c9f0;color:var(--ink2)}
-.ttab.mdays{grid-template-columns:repeat(3,auto)}
+.ttab.mdays{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ttab.mdays span{font-size:clamp(14px,min(2.4vw,3.4vh),28px);padding:2px 8px}
+.ttab.t1{grid-template-columns:minmax(0,1fr)!important}
+#app.stage .stepbody svg.week:not(.wfull){--k:2.2}
+@container (orientation:portrait){
+  #app.stage .stepbody .ttab.mdays{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app.stage .stepbody .ttab.mdays span{font-size:clamp(14px,min(3.4cqh,5.4cqw),34px)}
+  #app.stage .stepbody .qwrap .opt svg.meas.mgo,#app.stage .stepbody .qwrap .opt svg.rul.mgo{height:min(15cqh,150px);width:auto;max-width:78cqw;max-height:none}
+}
+@container (orientation:landscape){
+  #app.stage .stepbody .ttab.mdays{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app.stage .stepbody .ttab.mdays span{font-size:clamp(13px,min(6cqh,2.2cqw),30px)}
+  #app.stage .stepbody .qwrap .opt svg.meas.mgo,#app.stage .stepbody .qwrap .opt svg.rul.mgo{height:min(40cqh,200px);width:auto;max-width:30cqw;max-height:none}
+}
 .ttab.mdays b{color:#d63a5a}
 .opt small.apw{display:block;font-size:.5em;line-height:1.1;opacity:.75}
 .opt svg.bf-st,.panel p svg.bf-st,.opt .dtime svg{width:1.15em;height:1.15em;vertical-align:-.2em}
@@ -1559,6 +1572,8 @@ svg.meas .mu.off{opacity:.2}
 @container (orientation:portrait){
   #app.stage .qwrap .opts:has(.opt.vopt){flex-direction:column;align-items:stretch;gap:1.4cqh;width:min(92cqw,560px)}
   #app.stage .qwrap .opt.vopt{padding:1.1cqh 3cqw;font-size:clamp(18px,min(3.6cqh,6.4cqw),40px)}
+  #app.stage .stepbody .qwrap:has(.opt.vopt)>.nshape svg.mg{--H:34cqh}
+  #app.stage .stepbody .qwrap:has(.opt.vopt)>.nshape.mcomp svg.mg{--H:15cqh}
 }
 @container (orientation:landscape){
   #app.stage .stepbody svg.cal{--H:84cqh}
@@ -1568,7 +1583,7 @@ svg.meas .mu.off{opacity:.2}
 svg.rul .rn.on text{fill:#d42645}
 svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
 #app.stage .stepbody svg.week{--k:1.3}
-#app.stage .stepbody svg.week.wfull{--k:.9}
+#app.stage .stepbody svg.week.wfull{--k:1.6}
 #app.stage .stepbody svg.hor{--k:1.4}
 #app.stage .stepbody svg.salt{--k:1.3}
 #app.stage .stepbody svg.mstrip{--k:2}

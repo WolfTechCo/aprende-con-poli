@@ -684,7 +684,7 @@ NUMLESSON.mreloj = F => runSteps([
   { say: 'AM es de la mañana, antes del mediodía. PM es de la tarde y de la noche, después del mediodía.',
     render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(8, 0, { ap: 'AM', col: 'amarillo', top: 'antena' })}<p>${MD.mom('sol')} 8:00 AM · desayuno</p></div><div class="panel">${MD.clock(8, 0, { ap: 'PM', col: 'lila', top: 'gato' })}<p>${MD.mom('luna')} 8:00 PM · pijama</p></div></div>` },
   { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
-    render: b => b.innerHTML = `<div class="ttab t2"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
+    render: b => b.innerHTML = `<div class="ttab t1"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
   askStep('Ahora tú. ¿Qué hora marca?', NQ.re_leer),
   askStep('¿Es AM o PM?', NQ.re_ampm),
   doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
