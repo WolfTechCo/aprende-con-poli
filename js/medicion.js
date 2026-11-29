@@ -52,17 +52,26 @@ const MD = (() => {
   /* ---------- reloj digital gel ----------
      h: 1-12, mi: 0 o 30, ap: 'AM' | 'PM' | '' ; hide: muestra «?» ; col: color del cuerpo */
   const pad = mi => String(mi).padStart(2, '0');
-  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false } = {}) {
+  /* lo que lleva arriba el reloj (se sortea para que no se repita): botón, orejas de gato, conejo u osito, o antena */
+  const TOPS = {
+    boton: c => gel(R(84 - 14, 2, 28, 10, 5), 'rojo', 1.2),
+    gato: c => [[28, 1], [140, -1]].map(([x, f]) => gel(P(`M${x - 16 * f} 24L${x - 6 * f} -6L${x + 14 * f} 14Z`), c, 1.6) + `<path d="M${x - 9 * f} 16L${x - 5 * f} 2L${x + 6 * f} 12Z" fill="#ffb8c8" opacity=".85"/>`).join(''),
+    conejo: c => [[50, -10], [118, 10]].map(([x, r]) => `<g transform="rotate(${r} ${x} 20)">${gel(E(x, -6, 10, 24), c, 1.6)}<ellipse cx="${x}" cy="-4" rx="4.6" ry="16" fill="#ffc8d6" opacity=".85"/></g>`).join(''),
+    oso: c => [32, 136].map(x => gel(C(x, 14, 14), c, 1.6) + `<circle cx="${x}" cy="14" r="7" fill="#ffd2b8" opacity=".9"/>`).join(''),
+    antena: c => `<path d="M84 12V-6" stroke="${PAL[c][3]}" stroke-width="3" stroke-linecap="round"/>` + gel(C(84, -8, 6), 'amarillo', 1.2) + dot(82, -10, 1.4),
+  };
+  const TOPK = Object.keys(TOPS);
+  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = pick(TOPK, 1)[0] } = {}) {
     const W = 168, H = 112;
     const txt = hide ? '?' : `${h}:${pad(mi)}`;
     const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
-      + gel(R(W / 2 - 14, 2, 28, 10, 5), 'rojo', 1.2) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
+      + TOPS[top](col) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
       + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
       + `<rect x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
       + T(ap ? W / 2 - 12 : W / 2, 63, 44, txt, '#8dffc4', 'letter-spacing="1"')
       + (ap ? T(W - 42, 44, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<circle cx="${W - 42}" cy="58" r="5" fill="#ffd23c"/>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
       + `<g transform="translate(${W / 2} 84)">${face(0, 1.9, { sep: 4 })}</g>`;
-    return svg(W, H + 4, g, 'clk' + (small ? ' clks' : ''), 0, -2);
+    return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
   }
 
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
@@ -80,19 +89,33 @@ const MD = (() => {
       return Array.from({ length: n }, (_, i) => gel(R(i * s + 1.5, -9, s - 3, 15, 4), i ? ['azul', 'amarillo', 'menta', 'lila'][i % 4] : c, 1.1) + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
         + `<g transform="translate(${s / 2} -1.5)">${face(0, .8, { sep: 3.4 })}</g>`; },
   };
+  Object.assign(LONG, {
+    zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M4 -9Q${L * .3} -8.5 ${L - 2} -1Q${L} 0 ${L - 2} 1Q${L * .3} 8.5 4 9Q0 9 0 0Q0 -9 4 -9Z`), 'naranja', 1.2)
+      + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
+    pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
+      + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
+    serpiente: (L, c = 'menta') => { const n = Math.max(2, Math.round(L / 30)), s = (L - 18) / n;
+      let d = 'M0 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
+      return `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="12.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="10" stroke-linecap="round"/>`
+        + gel(E(L - 9, 0, 9.5, 7.5), c, 1.2) + `<path d="M${L} 1l4 0m-1 0l2 -2m-2 2l2 2" stroke="#ff4d64" stroke-width="1.2" stroke-linecap="round"/>` + `<g transform="translate(${L - 9} .5)">${face(0, .6, { sep: 3 })}</g>`; },
+    chocolate: L => { const n = Math.max(2, Math.round(L / 20)), s = L / n;
+      return gel(R(0, -9, L, 18, 4), 'cafe', 1.2) + Array.from({ length: n }, (_, i) => `<rect x="${i * s + 2.5}" y="-6.5" width="${s - 5}" height="13" rx="3" fill="#b9814c" stroke="#8a5a2b" stroke-width=".8"/>`).join('')
+        + gel(R(L * .55, -10, L * .45, 20, 4), 'rojo', 1.1) + arc(`M${L * .58} -6H${L * .9}`, 1.3, .7) + `<g transform="translate(${L * .77} 1)">${face(0, .7, { sep: 3.2 })}</g>`; },
+  });
   const LONG_K = Object.keys(LONG);
-  const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'] };
+  const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
+    zanahoria: ['la zanahoria', 'zanahoria'], pincel: ['el pincel', 'pincel'], serpiente: ['la serpiente', 'serpiente'], chocolate: ['el chocolate', 'chocolate'] };
 
   /* ---------- regla en centímetros ----------
      cm: largo de la regla; obj: { k, from, len } objeto apoyado (desde la marca «from» y de «len» cm). U = unidades por cm */
-  function ruler(cm, { obj = null, U = 24, col = 'amarillo', show = true } = {}) {
+  function ruler(cm, { obj = null, U = 24, col = 'amarillo', show = true, tap = false } = {}) {
     const W = cm * U + 50, X0 = 14, Y = obj ? 34 : 6;
     let g = obj ? `<g class="mobj" transform="translate(${X0 + obj.from * U} 16)">${LONG[obj.k](obj.len * U, obj.c)}</g>`
       + `<path d="M${X0 + obj.from * U} 28V${Y + 4}M${X0 + (obj.from + obj.len) * U} 28V${Y + 4}" stroke="${PAL.rojo[1]}" stroke-width="1.6" stroke-dasharray="3 2"/>` : '';
     g += `<rect x="2" y="${Y + 4}" width="${W - 4}" height="44" rx="9" fill="${PAL[col][3]}" opacity=".3"/>` + gel(R(2, Y, W - 4, 44, 9), col, 1.6) + arc(`M10 ${Y + 6}H${W * .4}`, 2.4, .6);
     for (let i = 0; i <= cm; i++) {
       const x = X0 + i * U;
-      g += `<path d="M${x} ${Y}v14" stroke="${PAL[col][3]}" stroke-width="2"/>` + (show ? T(x, Y + 34, 15, i, PAL[col][3]) : '');
+      g += `<path d="M${x} ${Y}v14" stroke="${PAL[col][3]}" stroke-width="2"/>` + (show ? `<g class="rn" data-n="${i}">${T(x, Y + 34, 15, i, PAL[col][3])}${tap ? `<rect x="${x - U / 2}" y="${Y}" width="${U}" height="44" fill="transparent"/>` : ''}</g>` : '');
       if (i < cm) g += `<path d="M${x + U / 2} ${Y}v8" stroke="${PAL[col][3]}" stroke-width="1.3"/>`;
     }
     g += T(W - 18, Y + 34, 14, 'cm', PAL[col][3]);
@@ -105,13 +128,49 @@ const MD = (() => {
     goma: (w, c) => gel(R(1, -6, w - 2, 12, 4), c, 1) + `<rect x="${w * .55}" y="-6" width="${w * .45 - 1}" height="12" rx="4" fill="#fff" opacity=".55"/>` + arc(`M4 -3H${w * .4}`, 1.2, .7),
     cubo: (w, c) => gel(R(1, -(w - 2) / 2, w - 2, w - 2, 3.5), c, 1) + arc(`M4 ${-(w - 2) / 2 + 3}H${w * .5}`, 1.2, .7),
   };
-  const UNAME = { clip: ['clip', 'clips'], goma: ['goma', 'gomas'], cubo: ['cubo', 'cubos'] };
-  function measure(k, n, unit, { u = 30, show = true, tap = false, cc = 'azul' } = {}) {
-    const L = n * u, W = L + 24, X0 = 12, cols = ['rosa', 'azul', 'amarillo', 'menta', 'lila', 'naranja'];
+  /* huella de pie: para medir con pasos (u = largo de un paso) */
+  UNIT.paso = (w, c) => `<g transform="translate(${w / 2} 0) rotate(90) scale(${(w / 34).toFixed(2)})">${gel(E(0, 3, 7, 11), c, 1)}${[[-6, -11, 2.6], [-1.6, -13.4, 2.4], [2.8, -12.6, 2.1], [6.2, -10, 1.8]].map(([x, y, r]) => gel(C(x, y, r), c, .8)).join('')}</g>`;
+  const UNAME = { clip: ['clip', 'clips'], goma: ['goma', 'gomas'], cubo: ['cubo', 'cubos'], paso: ['paso', 'pasos'] };
+  /* bad: 'gap' (con espacios) · 'late' (no parte en la punta) · 'over' (encimados): para «¿quién midió bien?» */
+  function measure(k, n, unit, { u = 30, show = true, tap = false, cc = 'azul', bad = '', cls = '' } = {}) {
+    const L = n * u, X0 = 12, cols = ['rosa', 'azul', 'amarillo', 'menta', 'lila', 'naranja'];
+    const xs = bad === 'gap' ? Array.from({ length: n - 1 }, (_, i) => i * (L - u) / (n - 2)) // con espacios: caben menos
+      : bad === 'late' ? Array.from({ length: n }, (_, i) => u * .7 + i * u) // no parte en la punta: se pasa
+        : bad === 'over' ? Array.from({ length: Math.round((L - u) / (u * .7)) + 1 }, (_, i) => i * u * .7) // encimados: salen más
+          : Array.from({ length: n }, (_, i) => i * u);
+    const W = Math.max(L, xs[xs.length - 1] + u) + 24;
     let g = `<g transform="translate(${X0} 18)">${LONG[k](L, cc)}</g>`
       + `<path d="M${X0} 30V64M${X0 + L} 30V64" stroke="${PAL.rojo[1]}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
-    for (let i = 0; i < n; i++) g += `<g class="mu ${show ? '' : 'off'}" data-i="${i}" style="--d:${i}" transform="translate(${X0 + i * u} 50)">${UNIT[unit](u, cols[i % 6])}${tap ? `<rect x="0" y="-14" width="${u}" height="28" fill="transparent"/>` : ''}</g>`;
-    return svg(W, 70, g, 'meas');
+    xs.forEach((x, i) => { g += `<g class="mu ${show ? '' : 'off'}" data-i="${i}" style="--d:${i}" transform="translate(${X0 + x} ${bad === 'over' ? 50 + (i % 2) * 5 : 50})">${UNIT[unit](u, cols[i % 6])}${tap ? `<rect x="0" y="-14" width="${u}" height="28" fill="transparent"/>` : ''}</g>`; });
+    return svg(W, 70, g, 'meas ' + cls);
+  }
+  /* la semana en fila (lunes a domingo); mark = días marcados (0 = lunes), hide = día con «?», tap: se pueden tocar */
+  function week({ mark = [], hide = -1, tap = false, full = false } = {}) {
+    const S = full ? 92 : 46, W = 7 * S + 8, H = 50;
+    const g = DIAS.map((nm, i) => { const x = 4 + i * S, on = mark.includes(i), c = on ? MCOL[(i * 2) % 12] : null;
+      return `<g class="wd" data-w="${i}">` + (on ? gel(R(x + 2, 4, S - 4, 42, 14), c, 1.4) : `<rect x="${x + 2}" y="4" width="${S - 4}" height="42" rx="14" fill="${i === 6 ? '#ffeef1' : '#fff'}" stroke="#c7c9f0" stroke-width="2"/>`)
+        + T(x + S / 2, 32, full ? 16 : 19, i === hide ? '?' : full ? cap(nm) : nm[0].toUpperCase(), on ? '#fff' : i === 6 ? PAL.rojo[2] : '#2b2d6e', on ? `stroke="${PAL[c][3]}" stroke-width="2.4" paint-order="stroke"` : '')
+        + (tap ? `<rect x="${x}" y="0" width="${S}" height="${H}" fill="transparent"/>` : '') + '</g>'; }).join('');
+    return svg(W, H, g, 'week' + (full ? ' wfull' : ''));
+  }
+  /* horario (por ejemplo de la biblioteca): días abiertos marcados y la hora de abrir y cerrar */
+  function horario(title, days, h1, h2, col = 'lila') {
+    const W = 7 * 40 + 24, H = 150;
+    const g = `<rect x="2" y="6" width="${W - 4}" height="${H - 8}" rx="18" fill="${PAL[col][3]}" opacity=".3"/>` + gel(R(2, 2, W - 4, H - 8, 18), 'blanco', 1.6) + gel(R(2, 2, W - 4, 38, 18), col, 1.6)
+      + `<rect x="3" y="26" width="${W - 6}" height="14" fill="url(#kg-${col})"/>` + T(W / 2, 29, 19, title, '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
+      + DIAS.map((nm, i) => { const x = 12 + i * 40, on = days.includes(i); return (on ? gel(R(x, 50, 36, 36, 11), 'menta', 1.2) : `<rect x="${x}" y="50" width="36" height="36" rx="11" fill="#f3f5ff"/>`)
+        + T(x + 18, 74, 17, nm[0].toUpperCase(), on ? '#fff' : '#b0b4d8', on ? `stroke="${PAL.menta[3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('')
+      + T(W / 2, 122, 24, `${h1} a ${h2}`, '#2b2d6e');
+    return svg(W, H, g, 'hor');
+  }
+  /* saltos de 1 metro: n arcos con su «1 m» */
+  function saltos(n) {
+    const S = 64, W = n * S + 40, H = 92;
+    let g = gel(R(4, 70, W - 8, 14, 7), 'hoja', 1.4);
+    for (let i = 0; i < n; i++) g += `<path d="M${20 + i * S} 70Q${20 + i * S + S / 2} 14 ${20 + (i + 1) * S} 70" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.4" stroke-dasharray="5 4"/>` + T(20 + i * S + S / 2, 52, 14, '1 m', PAL.azul[3]);
+    for (let i = 0; i <= n; i++) g += `<circle cx="${20 + i * S}" cy="72" r="3.4" fill="#fff" stroke="${PAL.hoja[3]}" stroke-width="1.4"/>`;
+    g += `<g transform="translate(${20 + n * S} 58)">${gel(C(0, 0, 12), 'verde')}${gel(C(-7, -10, 4.4), 'verde', 1)}${gel(C(7, -10, 4.4), 'verde', 1)}${face(1, .7)}</g>`;
+    return svg(W, H, g, 'salt');
   }
 
   /* ---------- íconos de momentos del día (AM o PM) ---------- */
@@ -121,7 +180,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
@@ -212,10 +271,13 @@ function fechaQ(type) {
 /* ---------- isla 3: el reloj digital ---------- */
 const CCOL = ['menta', 'rosa', 'lila', 'azul', 'naranja', 'amarillo'];
 const MOMENTS = [
-  { t: 'toma desayuno', h: [7, 8], ap: 'AM' }, { t: 'se despierta', h: [6, 7, 8], ap: 'AM' }, { t: 'entra al colegio', h: [8], ap: 'AM' },
-  { t: 'sale a recreo', h: [10, 11], ap: 'AM' }, { t: 'almuerza', h: [1], ap: 'PM' }, { t: 'toma once', h: [5, 6], ap: 'PM' },
-  { t: 'se pone el pijama', h: [8, 9], ap: 'PM' }, { t: 'se va a dormir', h: [9], ap: 'PM' }, { t: 'juega en la plaza', h: [4, 5], ap: 'PM' },
+  { t: 'toma desayuno', n: 'Desayuno', h: [7, 8], ap: 'AM' }, { t: 'se despierta', n: 'Despertar', h: [6, 7], ap: 'AM' }, { t: 'entra al colegio', n: 'Entrada al colegio', h: [8], ap: 'AM' },
+  { t: 'sale a recreo', n: 'Recreo', h: [10, 11], ap: 'AM' }, { t: 'se lava los dientes en la mañana', n: 'Lavarse los dientes', h: [7], ap: 'AM' }, { t: 'tiene clase de música', n: 'Clase de música', h: [9], ap: 'AM' },
+  { t: 'almuerza', n: 'Almuerzo', h: [1], ap: 'PM' }, { t: 'toma once', n: 'Once', h: [5, 6], ap: 'PM' }, { t: 'hace las tareas', n: 'Tareas', h: [3, 4], ap: 'PM' },
+  { t: 'se pone el pijama', n: 'Pijama', h: [8, 9], ap: 'PM' }, { t: 'se va a dormir', n: 'A dormir', h: [9], ap: 'PM' }, { t: 'juega en la plaza', n: 'Plaza', h: [4, 5], ap: 'PM' },
+  { t: 'mira las estrellas', n: 'Mirar estrellas', h: [10], ap: 'PM' }, { t: 'va a natación', n: 'Natación', h: [2, 3], ap: 'PM' }, { t: 'sale del colegio', n: 'Salida del colegio', h: [1, 3], ap: 'PM' },
 ];
+const AMW = { AM: 'AM · de la mañana', PM: 'PM · de la tarde o noche' };
 function relojQ(type) {
   const h = rnd(1, 12), mi = pick([0, 30], 1)[0], col = pick(CCOL, 1)[0];
   if (type === 'leer') {
@@ -232,7 +294,7 @@ function relojQ(type) {
     const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0];
     return { prompt: `Poli ${M.t} a ${hh === 1 ? 'la' : 'las'} ${hora(hh, m2)}. ¿AM o PM?`, voice: `Poli ${M.t} a ${horaW(hh, m2)}. ¿Es AM o PM?`, cls: 'txt',
       shape: shp(MD.clock(hh, m2, { col, ap: '?' })),
-      opts: [{ html: `${MD.mom('sol')} AM`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
+      opts: [{ html: `${MD.mom('sol')} AM<small class="apw">de la mañana</small>`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM<small class="apw">de la tarde o noche</small>`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
   }
   // datos: 1 día = 24 horas, 1 hora = 60 minutos, media hora = 30 minutos
   const F = pick([['¿Cuántas horas tiene un día?', 24, [12, 30, 60], 'Un día completo, de noche a noche, tiene 24 horas.'], ['¿Cuántos minutos tiene una hora?', 60, [30, 24, 100], 'Una hora tiene 60 minutos.'], ['¿Cuántos minutos son media hora?', 30, [60, 15, 50], 'Media hora es la mitad de 60: 30 minutos.']], 1)[0];
@@ -312,6 +374,108 @@ function cmQ(type) {
     opts: [['Más de 1 metro', s > 100], ['Menos de 1 metro', s < 100]].map(([h, ok]) => ({ html: h, ok, say: `¡Sí! ${a} más ${b} es ${s}: ${s > 100 ? 'más' : 'menos'} de 100 centímetros.`, hint: `Suma ${a} más ${b} y compara con 100.` })) };
 }
 
+/* ---------- más preguntas sacadas de SM (Unidad 5: Texto y Cuaderno) ---------- */
+const EFEM = [[21, 4, 'el Día de las Glorias Navales'], [18, 8, 'Fiestas Patrias'], [12, 9, 'el Día del Encuentro de Dos Mundos'], [27, 3, 'el Día del Carabinero'], [30, 5, 'el Día del Bombero'],
+  [23, 3, 'el Día del Libro'], [1, 2, 'el inicio de las clases'], [25, 11, 'Navidad'], [31, 9, 'Halloween'], [21, 8, 'el Día de la Primavera']];
+function calMasQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y);
+  if (type === 'falta') { // completa el calendario
+    const d = rnd(2, n - 1);
+    return { prompt: '¿Qué número falta?', voice: `En el calendario de ${MES[m]} falta un número. ¿Cuál es?`, shape: shp(MD.cal(m, y, { hide: [d] })),
+      opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], `¡Sí! Entre el ${d - 1} y el ${d + 1} va el ${d}.`, 'Mira el número de antes y el de después, o el de arriba más 7.', n) };
+  }
+  if (type === 'inicio') { // abril terminó en jueves: ¿en qué día empieza mayo?
+    const w = MD.wd(MD.daysIn((m + 11) % 12, m ? y : y - 1), (m + 11) % 12, m ? y : y - 1), r = (w + 1) % 7;
+    return { prompt: `¿En qué día empieza ${MES[m]}?`, voice: `${cap(MES[(m + 11) % 12])} terminó un ${DIA[w]}. ¿En qué día de la semana empieza ${MES[m]}?`, cls: 'txt',
+      shape: shp(MD.week({ mark: [w] }), `${cap(MES[(m + 11) % 12])} terminó un ${DIA[w]}`),
+      opts: tOpts(cap(DIA[r]), [cap(DIA[w]), cap(DIA[(w + 2) % 7]), cap(DIA[(w + 6) % 7])], `¡Sí! Después del ${DIA[w]} viene el ${DIA[r]}: ahí empieza ${MES[m]}.`, `El mes nuevo empieza al día siguiente: ¿qué día viene después del ${DIA[w]}?`) };
+  }
+  if (type === 'verdad') { // ¿cuál es verdadera?
+    const ds = pick(Array.from({ length: n }, (_, i) => i + 1), 3), tr = rnd(0, 2);
+    const st = ds.map((d, i) => { const w = MD.wd(d, m, y); return { d, w: i === tr ? w : (w + rnd(1, 6)) % 7 }; });
+    return { prompt: '¿Cuál es verdadera?', voice: `Mira el calendario de ${MES[m]}. ¿Cuál es verdadera?`, cls: 'txt', shape: shp(MD.cal(m, y)),
+      opts: st.map((x, i) => ({ html: `El ${x.d} es ${DIA[x.w]}`, ok: i === tr, say: `¡Sí! El ${x.d} de ${MES[m]} es ${DIA[x.w]}.`, hint: 'Busca cada número y mira la letra de su columna.' })) };
+  }
+  // efem: fechas importantes de Chile
+  const [d, mm, t] = pick(EFEM, 1)[0], w = MD.wd(d, mm, y);
+  return { prompt: `¿Qué día cae ${t}?`, voice: `El ${fecha(d, mm)} es ${t}. ¿Qué día de la semana cae?`, cls: 'txt', shape: shp(MD.cal(mm, y, { ring: [d] }), `${fecha(d, mm)}`),
+    opts: tOpts(cap(DIA[w]), [cap(DIA[(w + 1) % 7]), cap(DIA[(w + 6) % 7]), cap(DIA[(w + 3) % 7])], `¡Sí! El ${fecha(d, mm)} de ${y} cae ${DIA[w]}.`, 'Busca el número marcado y sube hasta la letra del día.') };
+}
+function fechaMasQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y);
+  if (type === 'ayer') { // ayer, mañana, pasado mañana
+    const d = rnd(3, n - 2), w = MD.wd(d, m, y), k = pick([1, -1, 2, -2], 1)[0], r = d + k, wr = (w + k + 7) % 7;
+    const txt = { 1: 'mañana', '-1': 'ayer', 2: 'pasado mañana', '-2': 'anteayer' }[k];
+    const f = (dd, ww) => `${cap(DIA[ww])} ${dd}`;
+    return { prompt: `Hoy es ${DIA[w]} ${d}. ¿Y ${txt}?`, voice: `Hoy es ${DIA[w]} ${d} de ${MES[m]}. ¿Qué día es ${txt}?`, cls: 'txt', shape: shp(MD.cal(m, y, { mark: [d] })),
+      opts: tOpts(f(r, wr), [f(d - k, (w - k + 7) % 7), f(r + (k > 0 ? 1 : -1), (wr + (k > 0 ? 1 : 6)) % 7), f(d + 7, w)], `¡Sí! ${cap(txt)} es ${DIA[wr]} ${r}.`, k > 0 ? 'Mañana es el día que viene; pasado mañana, el que sigue.' : 'Ayer es el día que pasó; anteayer, el de antes.') };
+  }
+  // horario de la biblioteca
+  const days = pick([[0, 2, 4], [1, 3], [0, 1, 2, 3, 4], [1, 2, 3], [0, 4], [2, 3, 4, 5]], 1)[0], h1 = pick([9, 10, 2, 3], 1)[0], d = pick([1, 2, 3], 1)[0];
+  const [h2] = addMin(h1, 0, d * 60), place = pick(['Biblioteca', 'Taller de arte', 'Piscina', 'Ludoteca'], 1)[0];
+  if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
+    opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${days.map(i => DIA[i]).join(', ')}.`, 'Cuenta los días pintados.', 7) };
+  return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
+    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} son ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
+}
+const tkey = M => (M.ap === 'PM' ? 12 : 0) + (M.hh % 12) + M.m2 / 60;
+function relojMasQ() { // ¿qué pasa primero?
+  let ms; do { ms = pick(MOMENTS, 3).map(M => ({ ...M, hh: pick(M.h, 1)[0], m2: pick([0, 30], 1)[0] })); } while (new Set(ms.map(tkey)).size < 3);
+  const first = ms.reduce((a, b) => tkey(a) < tkey(b) ? a : b);
+  return { prompt: '¿Qué pasa primero en el día?', cls: 'txt',
+    opts: ms.map(M => ({ html: `${M.n} ${dt(M.hh, M.m2, M.ap)}`, ok: M === first, say: `¡Sí! ${first.n}, a ${horaW(first.hh, first.m2)} ${first.ap === 'AM' ? 'de la mañana' : 'de la tarde'} es lo más temprano.`, hint: 'Primero va la mañana (AM) y después la tarde (PM). Después mira la hora.' })) };
+}
+function sobraQ() { // ¿qué dato no necesitas?
+  const h = rnd(2, 5), d = pick([60, 90, 120], 1)[0], k = rnd(2, 6), S = pick([
+    { a: `Sofía entra a natación a las ${h}:00.`, b: `Lleva ${k} toallas.`, c: `La clase dura ${durW(d)}.`, q: '¿A qué hora sale?' },
+    { a: `La película empieza a las ${h}:00.`, b: `Compraron ${k} bolsas de cabritas.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El cumpleaños empieza a las ${h}:00.`, b: `Van ${k + 8} niños.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El tren sale a las ${h}:00.`, b: `Tiene ${k} vagones.`, c: `El viaje dura ${durW(d)}.`, q: '¿A qué hora llega?' },
+  ], 1)[0];
+  return { prompt: '¿Qué dato NO necesitas?', voice: `${S.a} ${S.b} ${S.c} ${S.q} ¿Qué dato no necesitas para responder?`, cls: 'txt',
+    shape: shp(`<p class="mstory">${S.a} ${S.b} ${S.c} <b>${S.q}</b></p>`),
+    opts: shuffle([[S.a, false], [S.b, true], [S.c, false]]).map(([t, ok]) => ({ html: t, ok, say: '¡Sí! Ese dato sobra: no sirve para saber la hora.', hint: 'Para saber la hora necesitas cuándo empieza y cuánto dura.' })) };
+}
+function objetoMasQ(type) {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
+  if (type === 'pasos') { // pasos largos y cortos
+    const n = rnd(3, 4), big = pick(['La profe', 'El papá', 'El abuelo', 'La tía'], 1)[0], kid = pick(['Ana', 'Tomás', 'Sofía', 'Benja', 'Poli'], 1)[0];
+    const ask = Math.random() < .5;
+    return { prompt: ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?', voice: `${big} y ${kid} miden la alfombra con pasos. ${big} da pasos largos y ${kid}, pasos cortos. ${ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?'}`, cls: 'txt',
+      shape: `<div class="nshape mcomp">${MD.measure('cinta', n, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', n * 2, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">${big}: pasos largos · ${kid}: pasos cortos</span></div>`,
+      opts: [[big, !ask], [kid, ask], ['Los dos igual', false]].map(([t, ok]) => ({ html: t, ok, say: ask ? `¡Sí! Con pasos cortos se necesitan más pasos.` : '¡Sí! Con pasos largos se necesitan menos pasos.', hint: 'Si el paso es más corto, cabe más veces.' })) };
+  }
+  // bien: ¿quién midió bien?
+  const n = rnd(4, 5), bads = pick(['gap', 'late', 'over'], 2), mk = b => MD.measure(k, n, 'clip', { u: 28, bad: b, cls: 'mgo' });
+  return { prompt: '¿Quién midió bien?', voice: `Tres amigos midieron ${art} con clips. ¿Quién midió bien?`,
+    opts: shuffle([{ html: mk(''), ok: true }, ...bads.map(b => ({ html: mk(b), ok: false, hint: b === 'gap' ? 'Ahí quedaron espacios entre los clips.' : b === 'late' ? 'Ahí no partió en la punta.' : 'Ahí los clips quedaron montados.' }))]).map(o => ({ ...o, say: '¡Sí! Desde la punta, uno al lado del otro, sin espacios y sin montarlos.' })) };
+}
+const MASM = [['una puerta', true], ['un bus', true], ['una cama', true], ['un árbol', true], ['la pizarra', true], ['un lápiz', false], ['una goma', false], ['un cuaderno', false], ['una cuchara', false], ['tu zapato', false], ['un plátano', false]];
+function cmMasQ(type) {
+  if (type === 'rep') { // la regla que calza con los datos
+    const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], len = rnd(3, 6), cm = 8, mk = (from, l) => MD.ruler(cm, { obj: { k, from, len: l }, U: 22 }).replace('class="grp mg rul', 'class="grp mg rul mgo');
+    return { prompt: `${cap(art)} mide ${len} cm. ¿Qué regla lo muestra?`, voice: `${cap(art)} mide ${len} centímetros. ¿Qué regla lo muestra bien?`,
+      opts: shuffle([[0, len, true], [0, len + 1, false], [2, len, false]].map(([f, l, ok]) => ({ html: mk(f, l), ok, say: `¡Sí! Parte en 0 y llega al ${len}.`, hint: ok ? '' : f ? `Esa mide ${len} cm, pero no parte en 0: llega al ${f + len}.` : `Esa llega al ${l}: mide ${l} cm.` }))) };
+  }
+  if (type === 'salto') {
+    const n = rnd(3, 7);
+    return { prompt: '¿Cuántos metros avanzó?', voice: `La ranita salta 1 metro en cada salto. Da ${n} saltos. ¿Cuántos metros avanzó?`, shape: shp(MD.saltos(n), `1 salto = 1 metro`),
+      opts: nOpts(n, [n + 1, n - 1, n * 2], `¡Sí! ${n} saltos de 1 metro son ${n} metros.`, 'Cuenta los saltos: cada uno es 1 metro.', 20).map(o => ({ ...o, html: `${o.html} m` })) };
+  }
+  // estima: ¿qué mide más (o menos) de 1 metro?
+  const more = Math.random() < .5, right = pick(MASM.filter(x => x[1] === more), 1)[0], wr = pick(MASM.filter(x => x[1] !== more), 2);
+  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt', shape: shp(MD.ruler(10, {}), '1 metro = 100 cm'),
+    opts: shuffle([right, ...wr]).map(([t, b]) => ({ html: cap(t), ok: t === right[0], say: `¡Sí! ${cap(right[0])} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es más o menos desde el suelo hasta tu cintura.' })) };
+}
+
+Object.assign(NQ, {
+  ca_falta: () => calMasQ('falta'), ca_inicio: () => calMasQ('inicio'), ca_verdad: () => calMasQ('verdad'), ca_efem: () => calMasQ('efem'),
+  fe_ayer: () => fechaMasQ('ayer'), fe_hor: () => fechaMasQ('hor'), re_orden: relojMasQ, ti_sobra: sobraQ,
+  ob_pasos: () => objetoMasQ('pasos'), ob_bien: () => objetoMasQ('bien'), cm_rep: () => cmMasQ('rep'), cm_salto: () => cmMasQ('salto'), cm_estima: () => cmMasQ('estima'),
+});
+Object.assign(N_TOPIC, { ca_falta: 'mcal', ca_inicio: 'mcal', ca_verdad: 'mcal', ca_efem: 'mcal', fe_ayer: 'mfecha', fe_hor: 'mfecha', re_orden: 'mreloj', ti_sobra: 'mtiempo',
+  ob_pasos: 'mobjeto', ob_bien: 'mobjeto', cm_rep: 'mcm', cm_salto: 'mcm', cm_estima: 'mcm' });
+
 Object.assign(NQ, {
   ca_wd: () => calQ('wd'), ca_nth: () => calQ('nth'), ca_mes: () => calQ('mes'), ca_dias: () => calQ('dias'),
   fe_simp: () => fechaQ('simp'), fe_des: () => fechaQ('des'), fe_sem: () => fechaQ('sem'), fe_mes: () => fechaQ('mes'),
@@ -357,39 +521,42 @@ CH[6] = {
   ico: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#22c58b"/><rect x="4" y="9" width="16" height="7" rx="2" fill="#ffd23c"/><path d="M6 9v3M9 9v2M12 9v3M15 9v2M18 9v3" stroke="#a87200" stroke-width="1.2"/></svg>',
   introLabel: 'Medir', sticker: () => [gx('Medidora', 'Medidor'), 'Qué es medir'], chalTitle: 'Gran Desafío de Medición', champ: () => gx('una campeona', 'un campeón') + ' de la medición',
   hello: n => `¡${gx('Bienvenida', 'Bienvenido')} al capítulo de la medición, ${n}! Toca la isla verde.`,
-  types: ['n:ca_wd', 'n:fe_sem', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ob_cuenta', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um'],
+  types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
 };
 
 /* ---------- juegos ---------- */
+/* cada juego: 5 preguntas sacadas al azar de su bolsa (sin repetir tipo seguido), para que se sienta siempre nuevo */
+const bag = (gens, n = 5) => { const out = []; let last = null; while (out.length < n) { const g = pick(gens, 1)[0]; if (g !== last || gens.length === 1) { out.push(g); last = g; } } return out; };
 NUMGAME.mcal = {
-  g1: F => quizGame(F, 'g1', [NQ.ca_wd, NQ.ca_nth, NQ.ca_wd, NQ.ca_nth, NQ.ca_wd], '¡Encontraste todos los días!'),
-  g2: F => quizGame(F, 'g2', [NQ.ca_mes, NQ.ca_dias, NQ.ca_mes, NQ.ca_dias, NQ.ca_mes], '¡Ya conoces los meses!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.ca_wd, NQ.ca_nth, NQ.ca_efem, NQ.ca_verdad, NQ.ca_falta]), '¡Encontraste todos los días!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ca_mes, NQ.ca_dias, NQ.ca_inicio, NQ.ca_falta]), '¡Ya conoces los meses!'),
 };
 NUMGAME.mfecha = {
-  g1: F => quizGame(F, 'g1', [NQ.fe_simp, NQ.fe_des, NQ.fe_simp, NQ.fe_des, NQ.fe_simp], '¡Leíste todas las fechas!'),
-  g2: F => quizGame(F, 'g2', [NQ.fe_sem, NQ.fe_sem, NQ.fe_mes, NQ.fe_sem, NQ.fe_mes], '¡Saltaste semanas y meses!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.fe_simp, NQ.fe_des, NQ.fe_ayer]), '¡Leíste todas las fechas!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.fe_sem, NQ.fe_mes, NQ.fe_hor]), '¡Saltaste semanas y meses!'),
 };
 NUMGAME.mreloj = {
-  g1: F => quizGame(F, 'g1', [NQ.re_leer, NQ.re_pic, NQ.re_leer, NQ.re_pic, NQ.re_leer], '¡Leíste todos los relojes!'),
-  g2: F => quizGame(F, 'g2', [NQ.re_ampm, NQ.re_ampm, NQ.re_dato, NQ.re_ampm, NQ.re_dato], '¡Ya sabes de la mañana a la noche!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.re_leer, NQ.re_pic]), '¡Leíste todos los relojes!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_orden, NQ.re_dato, NQ.re_ampm]), '¡Ya sabes de la mañana a la noche!'),
 };
 NUMGAME.mtiempo = {
-  g1: F => quizGame(F, 'g1', [NQ.ti_mas, NQ.ti_mas, NQ.ti_mas, NQ.ti_mas, NQ.ti_mas], '¡Moviste todos los relojes!'),
-  g2: F => quizGame(F, 'g2', [NQ.ti_dura, NQ.ti_cuento, NQ.ti_dura, NQ.ti_cuento, NQ.ti_dura], '¡Calculaste todo el tiempo!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.ti_mas]), '¡Moviste todos los relojes!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra]), '¡Calculaste todo el tiempo!'),
 };
 NUMGAME.mobjeto = {
-  g1: F => quizGame(F, 'g1', [NQ.ob_cuenta, NQ.ob_cuenta, NQ.ob_unidad, NQ.ob_cuenta, NQ.ob_cuenta], '¡Mediste todo!'),
-  g2: F => quizGame(F, 'g2', [NQ.ob_comp, NQ.ob_comp, NQ.ob_unidad, NQ.ob_comp, NQ.ob_comp], '¡Comparaste como experta!'.replace('experta', gx('experta', 'experto'))),
+  g1: F => quizGame(F, 'g1', bag([NQ.ob_cuenta, NQ.ob_bien, NQ.ob_unidad, NQ.ob_cuenta]), '¡Mediste todo!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ob_comp, NQ.ob_pasos, NQ.ob_unidad]), gx('¡Comparaste como experta!', '¡Comparaste como experto!')),
 };
 NUMGAME.mcm = {
-  g1: F => quizGame(F, 'g1', [NQ.cm_regla, NQ.cm_regla, NQ.cm_trampa, NQ.cm_regla, NQ.cm_trampa], '¡Mediste con la regla!'),
-  g2: F => quizGame(F, 'g2', [NQ.cm_um, NQ.cm_metro, NQ.cm_um, NQ.cm_metro, NQ.cm_um], '¡Ya sabes cuándo usar cm y m!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.cm_regla, NQ.cm_trampa, NQ.cm_rep, NQ.cm_regla]), '¡Mediste con la regla!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima]), '¡Ya sabes cuándo usar cm y m!'),
 };
 
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 const MEGEN = {
-  mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes], mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_dato],
-  mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento], mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro],
+  mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias, NQ.ca_falta, NQ.ca_inicio, NQ.ca_verdad, NQ.ca_efem], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes, NQ.fe_ayer, NQ.fe_hor],
+  mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
+  mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima],
 };
 for (const T of MEDS) {
   const topic = { id: T.id, ch: 6, name: T.title, learned: () => !!prog(T.id).lesson, gen: () => pick(MEGEN[T.id], 1)[0]() };
