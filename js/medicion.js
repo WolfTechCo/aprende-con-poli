@@ -129,7 +129,8 @@ const MD = (() => {
     cubo: (w, c) => gel(R(1, -(w - 2) / 2, w - 2, w - 2, 3.5), c, 1) + arc(`M4 ${-(w - 2) / 2 + 3}H${w * .5}`, 1.2, .7),
   };
   /* huella de pie: para medir con pasos (u = largo de un paso) */
-  UNIT.paso = (w, c) => `<g transform="translate(${w / 2} 0) rotate(90) scale(${(w / 34).toFixed(2)})">${gel(E(0, 3, 7, 11), c, 1)}${[[-6, -11, 2.6], [-1.6, -13.4, 2.4], [2.8, -12.6, 2.1], [6.2, -10, 1.8]].map(([x, y, r]) => gel(C(x, y, r), c, .8)).join('')}</g>`;
+  UNIT.paso = (w, c) => `<g transform="scale(${(w / 41).toFixed(3)})">${gel(P('M2 0C2 -6 8 -7.4 14 -5.6C18 -4.4 20.5 -6.6 26 -7.2C31 -7.6 33.5 -3.6 33.5 0C33.5 3.6 31 7.6 26 7.2C20.5 6.6 18 4.4 14 5.6C8 7.4 2 6 2 0Z'), c, 1)}`
+    + [[36.4, -5.2, 2.6], [38.2, -1.2, 2.1], [38.2, 2.6, 1.9], [37, 5.6, 1.7], [35, 8, 1.5]].map(([x, y, r]) => gel(C(x, y, r), c, .8)).join('') + arc('M7 -3.4Q10 -5.4 14 -4.4', 1.1, .7) + '</g>';
   const UNAME = { clip: ['clip', 'clips'], goma: ['goma', 'gomas'], cubo: ['cubo', 'cubos'], paso: ['paso', 'pasos'] };
   /* bad: 'gap' (con espacios) · 'late' (no parte en la punta) · 'over' (encimados): para «¿quién midió bien?» */
   function measure(k, n, unit, { u = 30, show = true, tap = false, cc = 'azul', bad = '', cls = '' } = {}) {
