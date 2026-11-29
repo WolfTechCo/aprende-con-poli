@@ -1687,3 +1687,9 @@ svg.fosf{height:clamp(40px,10vh,110px);width:auto}
 @container (orientation:portrait){#app.stage .stepbody>.col>.pat .pt,#app.stage .stepbody>.col>.pat .ptq{width:min(13cqw,11cqh)}#app.stage .stepbody>.col>.emo{font-size:min(14cqw,10cqh)}}
 @container (orientation:landscape){#app.stage .stepbody>.col:has(>.pat,>.towers,>.seq){display:flex;flex-direction:column}#app.stage .stepbody>.col>h2{font-size:clamp(18px,min(8cqh,4cqw),48px)}}
 @container (orientation:portrait){#app.stage .stepbody .qwrap .opts:has(.opt .pat.sm){flex-direction:column;align-items:center;gap:1.4cqh}#app.stage .stepbody .opt .pat.sm .pt{width:min(9cqw,5cqh)}#app.stage .stepbody .opt:has(.pat.sm){padding:1cqh 4cqw}}
+.pworld{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2vw,20px)}
+.pworld .pw{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:22px;box-shadow:0 5px 0 #c7c9f0;padding:8px 10px}
+.pworld svg{width:clamp(60px,min(16vw,11vh),130px);height:auto}
+.pworld small{font-weight:800;color:var(--ink2);font-size:clamp(13px,min(2.6vw,2.4vh),22px)}
+@container (orientation:portrait){#app.stage .stepbody .pworld svg{width:min(30cqw,16cqh)}#app.stage .stepbody .pworld{max-width:80cqw}}
+@container (orientation:landscape){#app.stage .stepbody .pworld svg{width:min(14cqw,26cqh)}}

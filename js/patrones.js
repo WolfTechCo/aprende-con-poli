@@ -12,12 +12,30 @@ const PCOL = [['rojo', '#ff6b6b', '#d94646'], ['azul', '#4ea8ff', '#2a7fd6'], ['
 const PSHP = ['círculo', 'cuadrado', 'triángulo', 'estrella', 'rombo'];
 const tokKey = t => t.k + t.i;
 const tokName = t => t.k === 'c' ? PCOL[t.i][0] : PSHP[t.i];
+/* fichas en estilo Gel 3D (piezas de MG.KIT, js/multiplicacion.js): volumen, contorno del mismo color, brillo y carita.
+   Las formas mantienen su silueta exacta (círculo, cuadrado, triángulo, estrella, rombo) para que se distingan bien. */
+const TOKG = ['rojo', 'azul', 'amarillo', 'verde', 'lila', 'naranja'];
+const TOKSH = {
+  0: 'M20 5A15 15 0 1 1 19.99 5Z', 1: 'M10 6H30Q34 6 34 10V30Q34 34 30 34H10Q6 34 6 30V10Q6 6 10 6Z', 2: 'M18 6.5Q20 3.5 22 6.5L35 31Q36.6 34 33 34H7Q3.4 34 5 31Z',
+  3: null, 4: 'M18 5.2Q20 3.4 22 5.2L34.8 18Q36.6 20 34.8 22L22 34.8Q20 36.6 18 34.8L5.2 22Q3.4 20 5.2 18Z',
+};
 function tokSvg(t, px = 44) {
-  const col = t.k === 'c' ? PCOL[t.i] : ['', '#9b6bff', '#7447e0'], f = `fill="${col[1]}" stroke="${col[2]}" stroke-width="3" stroke-linejoin="round"`;
-  const shape = t.k === 'c' ? `<circle cx="20" cy="20" r="15" ${f}/>` : [
-    `<circle cx="20" cy="20" r="15" ${f}/>`, `<rect x="6" y="6" width="28" height="28" rx="4" ${f}/>`, `<polygon points="20,5 35,34 5,34" ${f}/>`,
-    `<polygon points="${starPts(20, 21, 17)}" ${f}/>`, `<polygon points="20,4 36,20 20,36 4,20" ${f}/>`][t.i];
-  return `<svg viewBox="0 0 40 40" width="${px}" height="${px}" class="pt" aria-hidden="true">${shape}</svg>`;
+  const K = MG.KIT, col = t.k === 'c' ? TOKG[t.i] : 'lila', sh = t.k === 'c' ? 0 : t.i;
+  const d = TOKSH[sh] || `M${starPts(20, 21.5, 17).split(' ').join('L')}Z`;
+  const fy = { 0: 21, 1: 21, 2: 25, 3: 23, 4: 21 }[sh], fs = { 0: .9, 1: .9, 2: .72, 3: .66, 4: .78 }[sh];
+  return `<svg viewBox="0 0 40 41" width="${px}" height="${px}" class="pt" aria-hidden="true">${K.DEFS}<ellipse cx="20" cy="37.5" rx="13" ry="2.6" fill="url(#kg-piso)"/>`
+    + K.gel(K.P(d), col, 1.6) + K.arc(sh === 2 ? 'M14 21Q16 15 18.5 11' : 'M10.5 15Q12.5 9.5 18 8.6', 2.2, .8) + `<g transform="translate(20 ${fy})">${K.face(0, fs)}</g></svg>`;
+}
+/* dibujos de la lección de inicio (en vez de emojis): collar de cuentas, polera a rayas, baldosas y semana */
+function patWorld() {
+  const K = MG.KIT;
+  const collar = `<path d="M6 10Q30 46 54 10" fill="none" stroke="#a86b38" stroke-width="1.6"/>` + Array.from({ length: 7 }, (_, i) => { const x = 8 + i * 7.4, y = 10 + Math.sin(i / 6 * Math.PI) * 17; return K.gel(K.C(x, y, 3.6), i % 2 ? 'azul' : 'rosa', .9); }).join('');
+  const polera = K.gel(K.P('M18 6L10 10L4 20L11 24L14 19V52H46V19L49 24L56 20L50 10L42 6Q38 12 30 12Q22 12 18 6Z'), 'blanco', 1.4)
+    + [16, 26, 36, 46].map((y, i) => `<path d="M${y < 20 ? 14 : 14} ${y}H46" stroke="${['#ff4d64', '#5fb0ff', '#ff4d64', '#5fb0ff'][i]}" stroke-width="4.4" opacity=".85"/>`).join('') + `<g transform="translate(30 30)">${K.face(0, 1)}</g>`;
+  const baldosa = Array.from({ length: 9 }, (_, i) => K.gel(K.R(6 + (i % 3) * 16, 4 + Math.floor(i / 3) * 16, 15, 15, 3), i % 2 ? 'amarillo' : 'menta', .9)).join('');
+  const semana = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => K.gel(K.R(2 + i * 8.2, 18, 7.4, 18, 3), i > 4 ? 'naranja' : 'lila', .8) + `<text x="${5.7 + i * 8.2}" y="30" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff" font-family="sans-serif">${l}</text>`).join('');
+  const one = (g, nm) => `<span class="pw"><svg viewBox="0 0 60 56">${K.DEFS}${g}</svg><small>${nm}</small></span>`;
+  return `<div class="pworld">${one(collar, 'Collar')}${one(polera, 'Polera')}${one(baldosa, 'Baldosas')}${one(semana, 'Semana')}</div>`;
 }
 const patHtml = (toks, hole = -1, tail = false) => `<div class="pat">${toks.map((t, i) => i === hole ? '<span class="ptq">?</span>' : tokSvg(t)).join('')}${tail ? '<span class="ptq">?</span>' : ''}</div>`;
 const patSmall = toks => `<span class="pat sm">${toks.map(t => tokSvg(t, 34)).join('')}</span>`;
@@ -63,10 +81,10 @@ function towerSvg(vals, hole = -1, tail = false) {
   const show = vals.map((v, i) => i === hole ? null : v);
   for (let i = 0; i < n; i++) {
     const x = 6 + i * W, v = show[i];
-    if (v) for (let k = 0; k < v; k++) svg.push(`<rect x="${x}" y="${H - 6 - (k + 1) * C}" width="${W - 10}" height="${C - 2}" rx="3" fill="#4ea8ff" stroke="#2a7fd6" stroke-width="2"/>`);
+    if (v) for (let k = 0; k < v; k++) { const y = H - 6 - (k + 1) * C; svg.push(`<rect x="${x}" y="${y}" width="${W - 10}" height="${C - 2}" rx="3.4" fill="url(#kg-azul)" stroke="#1d55a8" stroke-width="1.6"/><path d="M${x + 4} ${y + 3.6}H${x + 12}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`); if (k === v - 1) svg.push(`<g transform="translate(${x + (W - 10) / 2} ${y + 7})">${MG.KIT.face(0, .55, { sep: 3 })}</g>`); }
     else svg.push(`<rect x="${x}" y="${H - 6 - 4 * C}" width="${W - 10}" height="${4 * C - 2}" rx="5" fill="none" stroke="#9b6bff" stroke-width="3" stroke-dasharray="6 5"/><text x="${x + (W - 10) / 2}" y="${H - 6 - 2 * C + 6}" text-anchor="middle" font-size="22" font-weight="800" fill="#7447e0">?</text>`);
   }
-  return `<svg viewBox="0 0 ${n * W + 6} ${H}" class="towers" style="--n:${n}">${svg.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${n * W + 6} ${H}" class="towers" style="--n:${n}">${MG.KIT.DEFS}${svg.join('')}</svg>`;
 }
 const smallChoices = (right, say, hint) => {
   const w = pick([right + 1, right - 1, right + 2, right - 2].filter(v => v > 0 && v !== right), 2);
@@ -137,7 +155,7 @@ function lessonIntroPat() {
       render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.c, 6))}<h2>Un patrón es algo que se repite</h2><span class="sub">Una y otra vez, siempre igual</span></div>` },
     askStep('Ahora tú. ¿Qué viene después? Fíjate en lo que se repite.', NQ.pc_next),
     { say: 'Los patrones están en todas partes: en las rayas de una polera, en los azulejos, en la música y hasta en los días de la semana.',
-      render: b => b.innerHTML = `<div class="col"><div class="emo">🦓 🧱 🎵 📅</div><h2>¡Hay patrones por todos lados!</h2><span class="sub">Tú también puedes inventar uno</span></div>` },
+      render: b => b.innerHTML = `<div class="col">${patWorld()}<h2>¡Hay patrones por todos lados!</h2><span class="sub">Tú también puedes inventar uno</span></div>` },
     doneStep('intro4', '¡Muy bien!', 'Se abre la isla de los patrones de colores', `¡Genial, ${save.name}! Ya sabes qué es un patrón.`),
   ], () => go('map'), '#1b9f72');
 }
