@@ -17,7 +17,8 @@ distintos cada vez, repaso diario, premios y un rincón para adultos. Sin cuenta
    - **Sumas de C, D y U:** transformar la notación en un número (3C + 4D + 2U = 342), también desordenada, con un lugar vacío o con más de 9 unidades.
    - **Tabla del 1000:** de 10 en 10 y de 100 en 100 hasta 1000.
    - **Secuencias numéricas:** descubrir la regla (+2, +5, +10, +100, −10…) y completar el número que falta.
-4. **Patrones:** qué es un patrón; patrones de colores, de figuras y patrones que crecen (con torres de cubos). Cada isla tiene
+4. **Patrones:** qué es un patrón; patrones de colores, de figuras y patrones que crecen (con torres de cubos); crear patrones y
+   crear secuencias de números (número inicial y regla). Cada isla tiene
    lección y 2 juegos, y el capítulo cierra con un Gran Desafío.
 
 5. **Multiplicación:** contar de a grupos, sumas que se repiten y el signo «·» (se lee «por»); cuándo sí es multiplicación y las filas;
@@ -96,7 +97,7 @@ GitHub Pages: *Settings → Pages → Deploy from a branch → `main` / `/ (root
 - `index.html`: página base · `manifest.webmanifest` e `icons/`: instalación · `sw.js`: modo sin internet
 - `css/style.css`: diseño (las reglas por tamaño de pantalla están al final) · `fonts/`: letra de la app
 - `js/app.js`: base de la app (guardado y perfiles, navegación, Poli, voz, mapa y portada) y capítulos 1 y 2, sin librerías externas
-- `js/numeros.js`: capítulo 3 (números) · `js/patrones.js`: capítulo 4 (patrones) · `js/multiplicacion.js`: capítulo 5 (multiplicación) · `js/medicion.js`: capítulo 6 (medición)
+- `js/numeros.js`: capítulo 3 (números) · `js/patrones.js` y `js/patrones-crear.js`: capítulo 4 (patrones) · `js/multiplicacion.js`: capítulo 5 (multiplicación) · `js/medicion.js`: capítulo 6 (medición)
 - `js/premios.js`: Mis premios (tarjetas y stickers) · `js/medallas.js`: racha y medallas · `js/guardarropa.js`: ropa de Poli · `js/diploma.js`: diploma
 - `js/repaso.js`: Repaso del día, Mi avance, respaldo y limpieza de lo guardado
 - `js/adultos.js`: Rincón de adultos · `js/opinion.js`: reporte de uso y opinión
