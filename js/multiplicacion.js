@@ -211,7 +211,8 @@ const MG = (() => {
   };
   const STORY_KEYS = ['pajaro', 'calcetin', 'mano', 'estrella', 'caja', 'canasto'];
   const storyIco = k => `<svg class="bf-st" viewBox="0 0 40 40" width="1.15em" height="1.15em">${DEFS}${STORY[k]()}</svg>`;
-  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS };
+  /* KIT: las piezas del estilo Gel para otros capítulos (capítulo 6 Medición, js/medicion.js) */
+  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS, KIT: { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face, leaf, ITEM, CARD } };
 })();
 /* cosas que se agrupan, cada una con su recipiente y tarjeta; se sortean (ver msQ y meQ) */
 const MTH = MG.THEMES;

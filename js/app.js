@@ -645,7 +645,7 @@ const isIntro = id => Object.values(CH).some(C => C.intro === id);
 
 /* capítulos que usan el «escenario» (entrega 3.1, ver css/style.css): la zona de juego crece con el espacio disponible.
    Se encienden de a uno, después de revisarlos en todos los tamaños */
-const STAGE_CH = [5];
+const STAGE_CH = [5, 6];
 const curChapter = () => cur.name === 'challenge' ? cur.ch : FIG[cur.id] ? FIG[cur.id].ch : Object.keys(CH).find(k => CH[k].intro === cur.id);
 function go(name, params = {}) { sfx.pop(); cur = { name, ...params }; refreshPoli(); render(); }
 /* a dónde lleva la flecha ‹ de cada pantalla. El mapa no tiene flecha: tiene la casita (askHome).
@@ -681,7 +681,7 @@ function titleFor() {
   if (F && F.kind === 'num') return cur.name === 'lesson' ? `Aprende: ${F.short}` : cur.name === 'game' ? F.acts.find(a => a.k === cur.k).t : F.title;
   switch (cur.name) {
     case 'island': return `Isla ${del(F)}`;
-    case 'lesson': return { intro: '¿Qué es un polígono?', intro3d: '¿2D o 3D?', intro123: '¿Cómo contamos?', intro4: '¿Qué es un patrón?', intro5: '¿Qué es multiplicar?' }[cur.id] || `Aprende: ${F.name}`;
+    case 'lesson': return { intro: '¿Qué es un polígono?', intro3d: '¿2D o 3D?', intro123: '¿Cómo contamos?', intro4: '¿Qué es un patrón?', intro5: '¿Qué es multiplicar?', intro6: '¿Qué es medir?' }[cur.id] || `Aprende: ${F.name}`;
     case 'build': return `Construye ${F.art} ${F.name}`;
     case 'paint': return 'Pinta sus caras';
     case 'hunt': return 'Caza en la vida real';
@@ -832,7 +832,7 @@ function greeting() {
    Cada capítulo tiene un ícono (CH[k].ico) y su nombre. Si no caben, los no elegidos muestran solo el ícono (.compact);
    si aun así no caben, la fila se desliza de lado y el siguiente se asoma en el borde (.slide). «¡Nuevo!» marca los
    capítulos de NEWCH hasta que el niño hace su lección de inicio. Al tocar uno, Poli dice su nombre (chapSay). */
-const NEWCH = [5];
+const NEWCH = [6];
 const chapName = k => `Capítulo ${k}: ${CH[k].nm}`;
 const chapNew = k => NEWCH.includes(k) && !demoMode && !prog(CH[k].intro).lesson;
 const chapInner = k => `<span class="cico">${CH[k].ico}</span><span class="cnm">${CH[k].label}</span>${chapNew(k) ? '<i class="cnew">¡Nuevo!</i>' : ''}`;
@@ -1025,6 +1025,7 @@ function viewLesson() {
   if (cur.id === 'intro123') return lessonIntroNum();
   if (cur.id === 'intro4') return lessonIntroPat();
   if (cur.id === 'intro5') return lessonIntroMul();
+  if (cur.id === 'intro6') return lessonIntroMed();
   const F = FIG[cur.id];
   return F.kind === 'num' ? NUMLESSON[F.id](F) : F.kind === '3d' ? lessonSolid(F) : lessonShape(F);
 }
