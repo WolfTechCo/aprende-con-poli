@@ -789,6 +789,22 @@ function viewWelcome() {
 /* ---------- Mapa ---------- */
 /* celular (vertical u horizontal): el mapa pasa a ser un camino hacia abajo con scroll */
 const isVertical = () => innerWidth < 640 || innerHeight < 500;
+/* islas nuevas (marca «¡Nuevo!» dentro del mapa): save.isles = islas que el niño ya conocía. Se arma la primera vez que abre
+   el mapa: un jugador nuevo conoce todas; uno que ya jugaba conoce todas menos las que llegaron en la 3.4.0 (ISLES_340).
+   Desde ahí, toda isla que se agregue a un capítulo sale como nueva para quienes ya jugaban, hasta que hagan su lección.
+   save.chalN guarda cuántas islas tenía el capítulo la última vez que jugó su Gran Desafío: si el capítulo creció, el
+   desafío dice «¡Nuevo!» (trae preguntas nuevas). Un desafío ya jugado no se vuelve a cerrar y no pierde estrellas. */
+const ISLES_340 = ['pcrea', 'pnum'];
+function knowIsles() {
+  if (demoMode || Array.isArray(save.isles)) return;
+  const all = Object.values(CH).flatMap(C => C.figs.map(F => F.id)), started = Object.values(save.prog || {}).some(v => v && Object.keys(v).length); // ya ganó algo (mirar una isla deja su registro vacío)
+  save.isles = started ? all.filter(id => !ISLES_340.includes(id) || prog(id).lesson) : all;
+  save.chalN = {};
+  for (const C of Object.values(CH)) if (save[C.chal]) save.chalN[C.chal] = C.figs.filter(F => save.isles.includes(F.id)).length;
+  persist();
+}
+const isleNew = id => !demoMode && Array.isArray(save.isles) && !save.isles.includes(id) && !prog(id).lesson;
+const chalNew = C => !demoMode && save[C.chal] > 0 && (save.chalN?.[C.chal] ?? C.figs.length) < C.figs.length;
 function nodeState(ch, vert) {
   const C = CH[ch], len = C.nodes.length;
   let currentFound = false;
@@ -796,10 +812,10 @@ function nodeState(ch, vert) {
     const x = vert ? (i % 2 ? 70 : 30) : 7 + i * 86 / (len - 1), y = vert ? (i + .5) / len * 100 : i % 2 ? 70 : 32;
     const isChal = id === C.chal;
     if (id === 'taller') return { id, x, y, locked: false, current: false, isChal: false, free: true }; // Taller: siempre abierto, sin estrellas
-    const locked = i === 0 ? false : isChal ? !C.figs.every(F => prog(F.id).lesson) : !prog(C.nodes[i - 1]).lesson && !Object.keys(prog(id)).length; // una isla ya jugada no se vuelve a cerrar
+    const locked = i === 0 ? false : isChal ? !save[id] && !C.figs.every(F => prog(F.id).lesson) : !prog(C.nodes[i - 1]).lesson && !Object.keys(prog(id)).length; // una isla ya jugada no se vuelve a cerrar
     const complete = isIntro(id) ? !!prog(id).lesson : isChal ? save[id] > 0 : figStars(id) === 3;
     const current = !locked && !currentFound && !complete; if (current) currentFound = true;
-    return { id, x, y, locked, current, isChal };
+    return { id, x, y, locked, current, isChal, isNew: isChal ? chalNew(C) : !isIntro(id) && isleNew(id) };
   });
 }
 /* íconos del menú «+» (también los usa el recorrido) */
@@ -868,6 +884,7 @@ function fitChapRow(row) {
 function viewMap() {
   if (!root.cur) return go('welcome');
   const ch = CH[save.ch] ? +save.ch : 1, vert = isVertical();
+  knowIsles();
   const ns = nodeState(ch, vert);
   let d = `M ${ns[0].x} ${ns[0].y}`;
   for (let i = 1; i < ns.length; i++) { const a = ns[i - 1], b = ns[i], mx = (a.x + b.x) / 2; d += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
@@ -877,8 +894,8 @@ function viewMap() {
     else if (n.free) { c = '#9b6bff'; dk = '#7447e0'; icon = `<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`; label = 'Taller libre'; stars = '<small class="nfree">¡Dibuja!</small>'; }
     else if (n.isChal) { c = '#ffc233'; dk = '#e09a00'; icon = `<svg viewBox="0 0 24 24"><path d="${trophyPath}" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`; label = 'Gran Desafío'; stars = starsRow(save[n.id] || 0); }
     else { const F = FIG[n.id]; c = F.c; dk = F.d; icon = figSvg(F, true); label = F.short || cap(F.name); stars = starsRow(figStars(F.id)); }
-    return `<button class="node ${n.locked ? 'locked' : ''} ${n.current ? 'current' : ''}" data-id="${n.id}" style="left:${n.x}%;top:${n.y}%;--c:${c};--d:${dk}">
-      <span class="bub">${icon}${n.locked ? lockSvg : ''}</span><span class="ribbon">${label}</span><span class="nst">${stars}</span></button>`;
+    return `<button class="node ${n.locked ? 'locked' : ''} ${n.current ? 'current' : ''} ${n.isNew ? 'isnew' : ''}" data-id="${n.id}" style="left:${n.x}%;top:${n.y}%;--c:${c};--d:${dk}">
+      <span class="bub">${icon}${n.locked ? lockSvg : ''}${n.isNew ? '<i class="nnew">¡Nuevo!</i>' : ''}</span><span class="ribbon">${label}</span><span class="nst">${stars}</span></button>`;
   }).join('');
   const el = frame(`<div class="mapwrap ${vert ? 'vert' : ''}">
       <div class="maptop">
@@ -908,6 +925,7 @@ function viewMap() {
   const g = chapSay(ch) + greeting() + medalNews(), bare = t => t.replace(`¡Hola, ${save.name}! `, '').replace(`, ${save.name}`, '');
   poli.say(g + (!cu ? (g ? '¡Increíble! Completaste todo este capítulo.' : `¡Increíble, ${save.name}! Completaste todo este capítulo.`)
     : isIntro(cu.id) ? (g ? bare(CH[ch].hello(save.name)) : CH[ch].hello(save.name))
+      : ns.some(n => n.isNew && !n.isChal) ? `${g ? '' : `¡Mira, ${save.name}! `}Este capítulo tiene islas nuevas. ¡Vamos a la que está saltando!`
       : (g ? 'Sigamos con la isla que está saltando.' : `Muy bien, ${save.name}. Sigamos con la isla que está saltando.`)));
   if (!demoMode && !tourOn && tourSeen(TOURKEY) < TOURVER) setTimeout(() => cur.name === 'map' && !tourOn && startMapTour(() => go('map')), 500);
 }
@@ -1381,6 +1399,7 @@ function viewChallenge() {
   const finish = () => {
     const good = res.filter(Boolean).length, n = qs.length, stars = good >= Math.ceil(n * 7 / 8) ? 3 : good >= Math.ceil(n * 5 / 8) ? 2 : 1; // con 8: 7 y 5
     if (stars > (save[key] || 0)) { save[key] = stars; persist(); refreshStars(true); }
+    if (!demoMode) { (save.chalN ||= {})[key] = CH[ch].figs.length; persist(); } // ya jugó el desafío con todas las islas: deja de ser «¡Nuevo!»
     sfx.win(); confetti(160);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Terminaste el desafío!</h2><div style="display:flex;gap:6px">${[0, 1, 2].map(i => `<div class="star-big" style="animation-delay:${.2 + i * .25}s">${starSvg(i < stars, 110)}</div>`).join('')}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);
     setAction('Volver al mapa', () => go('map'), true, 'green');

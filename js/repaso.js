@@ -178,6 +178,8 @@ function cleanProfile(src) {
   if (Array.isArray(src.repasoOff)) out.repasoOff = src.repasoOff.filter(k => TOP[k]);
   if (Array.isArray(src.badges)) out.badges = src.badges.filter(b => typeof b === 'string' && /^[\w-]{1,20}$/.test(b)).slice(0, 40);
   if (typeof src.acc === 'string' && /^[a-z]{1,12}$/.test(src.acc)) out.acc = src.acc;
+  if (Array.isArray(src.isles)) out.isles = src.isles.filter(k => typeof k === 'string' && id.test(k)).slice(0, 200);
+  if (src.chalN && typeof src.chalN === 'object') { out.chalN = {}; for (const k of Object.values(CH).map(C => C.chal)) if (Number.isInteger(src.chalN[k]) && src.chalN[k] >= 0 && src.chalN[k] <= 50) out.chalN[k] = src.chalN[k]; }
   if (src.today && typeof src.today === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(src.today.d) && Number.isFinite(src.today.n) && Number.isFinite(src.today.ok)) {
     const n = Math.max(0, Math.min(9999, Math.round(src.today.n))); out.today = { d: src.today.d, n, ok: Math.max(0, Math.min(n, Math.round(src.today.ok))) };
   }

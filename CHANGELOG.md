@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.3 — 2026-11-29 (archivos v41)
+**Islas nuevas marcadas en el mapa** (opción A, elegida por la dueña): lo ganado nunca se pierde y lo nuevo se ve.
+- `save.isles` (islas que el niño ya conocía) se arma la primera vez que abre el mapa (`knowIsles`, `js/app.js`): un jugador nuevo conoce todas; uno que ya jugaba, todas menos las de la 3.4.0 (`ISLES_340`). Toda isla que se agregue después sale con la cinta **«¡Nuevo!»** para quienes ya jugaban, hasta que hagan su lección. Poli lo avisa en el mapa.
+- **Gran Desafío:** uno ya jugado **no se vuelve a cerrar** ni pierde estrellas; si el capítulo creció desde la última vez (`save.chalN`), dice «¡Nuevo!» porque trae preguntas nuevas.
+- `cleanProfile` acepta `isles` y `chalN` en los respaldos.
+
 ## 3.4.2 — 2026-11-29 (archivos v40)
 Capítulo 4, parte 2 de 2 del formato nuevo: **dibujos Gel 3D** (aprobados por la dueña con capturas).
 - Fichas de colores y figuras (`tokSvg`, piezas de `MG.KIT`): volumen, contorno del mismo color, brillo y carita; las figuras mantienen su silueta exacta. Las usan las 5 islas del capítulo.
