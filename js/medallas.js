@@ -43,6 +43,13 @@ function keepEarned() {
     if (prev.every(k => chStars(k) === CH[k].figs.length * 3 + 4) && !b.includes('rey')) b.push('rey');
     b.push('c' + n); changed = true;
   }
+  // islas «Crea patrones» y «Crea secuencias» (capítulo 4, versión 3.4.0): quien tenía todo lo demás conserva lo ganado
+  if (!b.includes('c4b')) {
+    const nuevas = ['pcrea', 'pnum'];
+    if (TOPICS.filter(T => !nuevas.includes(T.id)).every(T => T.learned()) && !b.includes('mente')) b.push('mente');
+    if (totalStars() - nuevas.reduce((a, id) => a + figStars(id), 0) >= maxStars() - nuevas.length * 3 && !b.includes('rey')) b.push('rey');
+    b.push('c4b'); changed = true;
+  }
   if (changed) persist();
 }
 

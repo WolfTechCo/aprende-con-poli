@@ -4,8 +4,11 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.3.0';
+const APPVER = '3.4.0';
 const NEWS = [
+  { v: '3.4.0', date: '2026-11-29', items: [
+    ['🧩', 'Crea tus patrones', 'Dos islas nuevas en el capítulo 4: <b>Crea patrones</b> y <b>Crea secuencias</b>. El niño arma el patrón tocando las fichas, inventa secuencias con un número inicial y una regla, y descubre errores.'],
+  ] },
   { v: '3.3.0', date: '2026-12-01', items: [
     ['📏', 'Capítulo 6: Medición', 'El <b>calendario</b>, las <b>fechas</b>, el <b>reloj digital</b> (en punto, y media, AM y PM), <b>cuánto tiempo pasa</b>, medir con <b>clips</b> y con la <b>regla</b> en centímetros y metros. Seis islas con lección, juegos y un Gran Desafío. También entra al Repaso del día y a Mi avance.'],
     ['🗓️', 'Siempre distinto', 'Los calendarios son de meses reales y los ejercicios se sortean: relojes, objetos para medir y momentos del día cambian cada vez.'],

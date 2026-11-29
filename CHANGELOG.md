@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.0 — 2026-11-29 (archivos v38)
+Capítulo 4: **crear patrones** (temario de la prueba del 2-12: identificar, crear y continuar), en `js/patrones-crear.js`.
+- Dos islas nuevas al final del capítulo 4: **Crea patrones** (figuras y colores) y **Crea secuencias** (números), con lección, 2 juegos, sticker, Repaso, Mi avance y entrada al Gran Desafío (el desafío del capítulo sortea 8 de sus 15 tipos).
+- **Juego nuevo «arma»** (`buildRound`, `buildGame`): el niño arma el patrón o la secuencia tocando fichas o números en orden, con lo que se repite o el número inicial y la regla a la vista.
+- 10 tipos de pregunta nuevos según SM Savia 2° básico U4 (p126-137, Cuaderno p44): ¿qué fila sigue el patrón?, ¿qué fila tiene un error?, ¿cuántas veces se repite?, comienza en… y suma…, ¿cuál es la regla?, ¿qué número está mal? (bingo), patrón combinado, creciente o decreciente, el monedero y los fósforos (3, 6, 9…). `preguntas.js`: 3000 por tipo, ok.
+- Mismo formato que el resto del capítulo 4 (fichas planas, sin escenario); el paso del capítulo 4 al escenario y a fichas Gel queda pendiente.
+- Medallas: marca `c4b` para conservar «Mente brillante» y el rango más alto a quien tenía todo.
+
 ## 3.3.0 — 2026-12-01 (archivos v37)
 Entrega 5: **capítulo 6 «Medición»** (prueba del colegio del 2-12), en `js/medicion.js`, con el mismo motor de los capítulos 3 a 5 y el escenario (`STAGE_CH`).
 - **Contenido:** Bases Curriculares 2° básico OA 17 (calendario), OA 18 (horas y medias horas en reloj digital) y OA 19 (longitud con unidades no estandarizadas, cm y m); orden y forma de preguntar de SM Savia 2° básico, Unidad 5 (con peso mayor que los OA, decisión de la dueña). Peso y crear patrones quedan para después.
