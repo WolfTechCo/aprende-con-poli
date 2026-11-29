@@ -1486,6 +1486,12 @@ svg.mg:not(.arr){width:calc(var(--vw) * var(--u, .8px));height:auto;max-width:10
 @media (max-height:500px) and (orientation:landscape){.avwrap .tgrid{--cols:3;--g:6px}}
 @media (min-height:700px) and (min-width:641px){.avwrap .tgrid{--g:clamp(10px,2.4vh,22px);--top:170px;--rowH:min(170px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}}
 @media (max-width:640px) and (max-height:700px) and (orientation:portrait){.avwrap .tgrid{--g:5px}}
+/* capítulos con 6 temas o más (Medición) en celulares bajos: cada tarjeta en dos líneas (nombre y camino; el porcentaje se ve al tocar) */
+@media (max-width:640px) and (max-height:760px) and (orientation:portrait){
+  .avwrap .tgrid:is([style*="--n:6"],[style*="--n:7"],[style*="--n:8"]) .tcard{padding:3px 10px;gap:8px}
+  .avwrap .tgrid:is([style*="--n:6"],[style*="--n:7"],[style*="--n:8"]) .tcard small{display:none}
+  .avwrap .tgrid:is([style*="--n:6"],[style*="--n:7"],[style*="--n:8"]) .tcard .tbody b{font-size:15px;line-height:1.15}
+}
 /* tablet de pie: hay mucho alto; las tarjetas crecen más y su texto crece con ellas */
 @media (min-height:700px) and (min-width:641px) and (max-aspect-ratio:1/1){
   .avwrap .tgrid{--top:230px;--rowH:min(230px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}
@@ -1532,3 +1538,68 @@ svg.mg .bf-it.lit .bf-a{animation:mgLit .5s ease forwards}
 @keyframes mgLit{50%{transform:scale(1.25)}100%{transform:scale(1.08);filter:drop-shadow(0 0 2.5px #ffd23f) drop-shadow(0 0 1.5px #ffd23f)}}
 .memo .bf-st{width:1.15em;height:1.15em;vertical-align:middle}
 @media (prefers-reduced-motion:reduce){svg.mg .bf-a,svg.mg .bf-g.hop,svg.mg .bf-it.lit .bf-a{animation:none}}
+
+/* ---------- capítulo 6 · Medición (js/medicion.js) ---------- */
+.dtime{display:inline-flex;align-items:baseline;gap:.15em;background:#2a2238;color:#8dffc4;border-radius:.4em;padding:0 .4em;font-weight:800;letter-spacing:.02em;line-height:1.25;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.dtime small{font-size:.45em;color:#ffe28a}
+.fecha{font-size:clamp(34px,min(9vw,10vh),96px);font-weight:800;background:#fff;border-radius:24px;padding:4px 26px;box-shadow:0 6px 0 #c7c9f0;color:var(--ink);letter-spacing:.03em}
+.clk2{display:flex;align-items:center;gap:clamp(8px,2vw,24px)}
+.clk2>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clk2 .mrot{font-size:clamp(24px,4vw,44px);color:var(--ink2)}
+.mcomp{gap:6px}
+.opt .bf-st{vertical-align:-.2em}
+svg.meas .mu{transition:opacity .2s}
+svg.meas .mu.off{opacity:.2}
+.clkrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);justify-content:center;flex-wrap:wrap}
+.mbtn{font-size:clamp(18px,min(3vw,4vh),30px);padding:.35em .9em}
+.mbtn:disabled{opacity:.45}
+.fparts{display:flex;gap:clamp(10px,3vw,30px);justify-content:center}
+.fparts span{font-weight:800;font-size:clamp(16px,min(2.6vw,3.4vh),30px);background:#fff;border-radius:99px;padding:2px 16px;box-shadow:0 4px 0 #c7c9f0;color:var(--ink2)}
+.ttab.mdays{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ttab.mdays span{font-size:clamp(14px,min(2.4vw,3.4vh),28px);padding:2px 8px}
+.ttab.t1{grid-template-columns:minmax(0,1fr)!important}
+#app.stage .stepbody svg.week:not(.wfull){--k:2.2}
+@container (orientation:portrait){
+  #app.stage .stepbody .ttab.mdays{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app.stage .stepbody .ttab.mdays span{font-size:clamp(14px,min(3.4cqh,5.4cqw),34px)}
+  #app.stage .stepbody .qwrap .opt svg.meas.mgo,#app.stage .stepbody .qwrap .opt svg.rul.mgo{height:min(15cqh,150px);width:auto;max-width:78cqw;max-height:none}
+}
+@container (orientation:landscape){
+  #app.stage .stepbody .ttab.mdays{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app.stage .stepbody .ttab.mdays span{font-size:clamp(13px,min(6cqh,2.2cqw),30px)}
+  #app.stage .stepbody .qwrap .opt svg.meas.mgo,#app.stage .stepbody .qwrap .opt svg.rul.mgo{height:min(40cqh,200px);width:auto;max-width:30cqw;max-height:none}
+}
+.ttab.mdays b{color:#d63a5a}
+.opt small.apw{display:block;font-size:.5em;line-height:1.1;opacity:.75}
+.opt svg.bf-st,.panel p svg.bf-st,.opt .dtime svg{width:1.15em;height:1.15em;vertical-align:-.2em}
+.clk3 svg.mg{max-width:28vw}
+#app.stage .stepbody .clk2.clk3 svg.mg{--mw:25cqw}
+#app.stage .stepbody .clk2 .seq{font-size:.8em}
+@container (orientation:portrait){
+  #app.stage .qwrap .opts:has(.opt.vopt){flex-direction:column;align-items:stretch;gap:1.4cqh;width:min(92cqw,560px)}
+  #app.stage .qwrap .opt.vopt{padding:1.1cqh 3cqw;font-size:clamp(18px,min(3.6cqh,6.4cqw),40px)}
+  #app.stage .stepbody .qwrap:has(.opt.vopt)>.nshape svg.mg{--H:34cqh}
+  #app.stage .stepbody .qwrap:has(.opt.vopt)>.nshape.mcomp svg.mg{--H:15cqh}
+}
+@container (orientation:landscape){
+  #app.stage .stepbody svg.cal{--H:84cqh}
+  #app.stage .stepbody>.nshape:has(.seq) .clk2 svg.mg{--H:28cqh}
+  #app.stage .qwrap .opt.vopt{font-size:clamp(16px,min(7cqh,3.4cqw),40px)}
+}
+svg.rul .rn.on text{fill:#d42645}
+svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
+#app.stage .stepbody svg.week{--k:1.3}
+#app.stage .stepbody svg.week.wfull{--k:1.6;--mw:70cqw}
+#app.stage .stepbody svg.hor{--k:1.4}
+#app.stage .stepbody svg.salt{--k:1.3}
+#app.stage .stepbody svg.mstrip{--k:2}
+#app.stage .stepbody svg.cal{--k:1.5}
+@container (orientation:portrait){#app.stage .stepbody svg.cal{--H:52cqh}}
+#app.stage .stepbody svg.clk{--k:1.5}
+#app.stage .stepbody svg.meas{--k:1.8}
+#app.stage .stepbody svg.rul{--k:1.3}
+#app.stage .stepbody .clk2 svg.mg{--H:26cqh;--mw:36cqw}
+#app.stage .stepbody .mcomp svg.mg{--H:20cqh}
+@container (orientation:portrait){#app.stage .fecha{font-size:clamp(34px,min(10cqh,13cqw),110px)}}
+@container (orientation:landscape){#app.stage .fecha{font-size:clamp(30px,min(16cqh,7cqw),100px)} #app.stage .stepbody .clk2 svg.mg{--H:40cqh;--mw:22cqw} #app.stage .stepbody .mcomp svg.mg{--H:30cqh;--mw:50cqw}}
+@container (orientation:landscape){#app.stage .stepbody .nshape:has(>.mcap) svg.cal{--H:70cqh}}

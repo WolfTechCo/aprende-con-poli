@@ -1,0 +1,734 @@
+'use strict';
+/* =========================================================
+   Capítulo 6: Medición — el calendario, las fechas, el reloj digital, cuánto tiempo pasa, medir con objetos y
+   centímetros y metros (2° básico, OA 17, 18 y 19 de las Bases Curriculares).
+   Sigue el orden del texto de 2° básico (Unidad 5 «Medición», editorial SM) como referencia de método, con
+   ejercicios, textos y dibujos propios. Se enchufa al mismo motor de los capítulos 3 a 5 (islas tipo 'num', NQ,
+   NUMLESSON, NUMGAME, quizGame, runSteps) y usa el estilo Gel 3D del capítulo 5 (MG.KIT de js/multiplicacion.js).
+   Reglas para que siempre haya UNA sola respuesta correcta:
+   - Los calendarios son reales (se calculan con la fecha): la semana parte el lunes, como en el colegio.
+   - Las horas son en punto o y media (reloj digital), con AM (mañana) y PM (tarde y noche).
+   - Las medidas son números enteros: los objetos miden justo una cantidad de clips o de centímetros.
+   ========================================================= */
+
+/* ---------- dibujos propios: estilo Gel 3D ----------
+   El calendario, el reloj y la regla varían un poco el estilo a favor del contenido (CLAUDE.md: «es la base, no una camisa
+   de fuerza»): los números y las rayas deben leerse exactos, así que van planos y grandes; el relieve, el brillo y la carita
+   van en el cuerpo del objeto. Cada dibujo informa su ancho (--vw) y alto (--vh) para que el escenario lo escale parejo. */
+const MD = (() => {
+  const { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face } = MG.KIT;
+  const FONT = `font-family="'Baloo 2',Arial,sans-serif" font-weight="800"`;
+  const svg = (w, h, inner, cls = '', x0 = 0, y0 = 0) => `<svg viewBox="${x0} ${y0} ${w} ${h}" class="grp mg ${cls}" style="--vw:${Math.round(w)};--vh:${Math.round(h)}">${DEFS}${inner}</svg>`;
+  const T = (x, y, s, txt, fill = '#2b2d6e', extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" ${FONT} font-size="${s}" fill="${fill}" ${extra}>${txt}</text>`;
+
+  /* ---------- calendario de un mes ----------
+     m: 0-11, y: año. op: mark (días con sticker), hide (días con «?»), pick (días que se pueden tocar: data-d), col (color del mes) */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const MCOL = ['azul', 'rosa', 'naranja', 'menta', 'lila', 'rojo', 'azul', 'naranja', 'verde', 'rosa', 'lila', 'rojo'];
+  const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const daysIn = (m, y) => new Date(y, m + 1, 0).getDate();
+  const wd = (d, m, y) => (new Date(y, m, d).getDay() + 6) % 7; // 0 = lunes
+  function cal(m, y, { mark = [], hide = [], ring = [], tap = false, col = MCOL[m], title = true } = {}) {
+    const CW = 34, CH = 30, PX = 10, HEAD = title ? 44 : 14, start = wd(1, m, y), n = daysIn(m, y), rows = Math.ceil((start + n) / 7);
+    const W = 7 * CW + 2 * PX, H = HEAD + 26 + rows * CH + 12;
+    let g = `<rect x="2" y="6" width="${W - 4}" height="${H - 4}" rx="18" fill="${PAL[col][3]}" opacity=".35"/>` + gel(R(2, 2, W - 4, H - 4, 18), 'blanco', 1.6);
+    if (title) g += gel(R(2, 2, W - 4, HEAD, 18), col, 1.6) + `<rect x="3" y="${HEAD - 14}" width="${W - 6}" height="14" fill="url(#kg-${col})"/>`
+      + T(W / 2 - 8, 33, 23, cap(MESES[m]), '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
+      + `<g transform="translate(${W - 30} 24)">${face(0, 1.25)}</g>` + arc(`M16 14Q24 8 40 8`, 2.4, .7)
+      + [W * .3, W * .7].map(x => `<rect x="${x - 4}" y="-5" width="8" height="16" rx="4" fill="url(#kg-oscuro)" stroke="${PAL.oscuro[3]}" stroke-width="1"/>`).join('');
+    g += ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => T(PX + i * CW + CW / 2, HEAD + 20, 15, l, i === 6 ? PAL.rojo[2] : PAL[col][3])).join('');
+    for (let d = 1; d <= n; d++) {
+      const k = start + d - 1, x = PX + (k % 7) * CW, yy = HEAD + 26 + Math.floor(k / 7) * CH, sun = k % 7 === 6;
+      const isM = mark.includes(d), isH = hide.includes(d), isR = ring.includes(d);
+      g += `<g class="cd" data-d="${d}">` + (isM ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'amarillo', 1.2) + arc(`M${x + 7} ${yy + 7}Q${x + 10} ${yy + 4} ${x + 15} ${yy + 4}`, 1.4, .8)
+        : isH ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'lila', 1.2) : `<rect x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="${sun ? '#ffeef1' : '#f3f5ff'}"/>`)
+        + T(x + CW / 2, yy + 21, 17, isH ? '?' : d, isM ? PAL.amarillo[3] : isH ? '#fff' : sun ? PAL.rojo[2] : '#2b2d6e')
+        + (isR ? `<rect x="${x + 1}" y="${yy}" width="${CW - 2}" height="${CH - 1}" rx="10" fill="none" stroke="${PAL.rojo[1]}" stroke-width="3"/>` : '')
+        + (tap ? `<rect x="${x}" y="${yy}" width="${CW}" height="${CH}" fill="transparent"/>` : '') + '</g>';
+    }
+    return svg(W, H + 8, g, 'cal', 0, -8);
+  }
+
+  /* ---------- reloj digital gel ----------
+     h: 1-12, mi: 0 o 30, ap: 'AM' | 'PM' | '' ; hide: muestra «?» ; col: color del cuerpo */
+  const pad = mi => String(mi).padStart(2, '0');
+  /* lo que lleva arriba el reloj (se sortea para que no se repita): botón, orejas de gato, conejo u osito, o antena */
+  const TOPS = {
+    boton: c => gel(R(84 - 14, 2, 28, 10, 5), 'rojo', 1.2),
+    gato: c => [[28, 1], [140, -1]].map(([x, f]) => gel(P(`M${x - 16 * f} 24L${x - 6 * f} -6L${x + 14 * f} 14Z`), c, 1.6) + `<path d="M${x - 9 * f} 16L${x - 5 * f} 2L${x + 6 * f} 12Z" fill="#ffb8c8" opacity=".85"/>`).join(''),
+    conejo: c => [[50, -10], [118, 10]].map(([x, r]) => `<g transform="rotate(${r} ${x} 20)">${gel(E(x, -6, 10, 24), c, 1.6)}<ellipse cx="${x}" cy="-4" rx="4.6" ry="16" fill="#ffc8d6" opacity=".85"/></g>`).join(''),
+    oso: c => [32, 136].map(x => gel(C(x, 14, 14), c, 1.6) + `<circle cx="${x}" cy="14" r="7" fill="#ffd2b8" opacity=".9"/>`).join(''),
+    antena: c => `<path d="M84 12V-6" stroke="${PAL[c][3]}" stroke-width="3" stroke-linecap="round"/>` + gel(C(84, -8, 6), 'amarillo', 1.2) + dot(82, -10, 1.4),
+  };
+  const TOPK = Object.keys(TOPS);
+  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = pick(TOPK, 1)[0] } = {}) {
+    const W = 168, H = 112;
+    const txt = hide ? '?' : `${h}:${pad(mi)}`;
+    const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
+      + TOPS[top](col) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
+      + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
+      + `<rect x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
+      + T(ap ? W / 2 - 12 : W / 2, 63, 44, txt, '#8dffc4', 'letter-spacing="1"')
+      + (ap ? T(W - 42, 44, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<circle cx="${W - 42}" cy="58" r="5" fill="#ffd23c"/>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
+      + `<g transform="translate(${W / 2} 84)">${face(0, 1.9, { sep: 4 })}</g>`;
+    return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
+  }
+
+  /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
+  const LONG = {
+    lapiz: (L, c = 'azul') => gel(P(`M10 -8H${L - 14}L${L} 0L${L - 14} 8H10Q2 8 2 0Q2 -8 10 -8Z`), c, 1.2)
+      + `<path d="M${L - 14} -8L${L} 0L${L - 14} 8Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M${L - 5} -2.6L${L} 0L${L - 5} 2.6Z" fill="#4a4060"/>`
+      + gel(R(2, -8, 12, 16, 5), 'rosa', 1) + `<rect x="14" y="-8" width="5" height="16" fill="#d4d9ea"/>` + arc(`M22 -4H${L - 22}`, 1.8, .6) + `<g transform="translate(${L / 2} .5)">${face(0, .95, { sep: 3.6 })}</g>`,
+    cuncuna: (L, c = 'verde') => { const n = Math.max(3, Math.round(L / 13)), s = (L - 16) / (n - 1);
+      return Array.from({ length: n }, (_, i) => gel(C(8 + i * s, 0, i === n - 1 ? 9 : 7.5), i % 2 ? 'hoja' : c, 1)).join('')
+        + `<path d="M${L - 10} -8L${L - 13} -15M${L - 4} -8L${L - 2} -15" stroke="#2a7414" stroke-width="1.4" stroke-linecap="round"/><circle cx="${L - 13}" cy="-15" r="1.6" fill="#ff8cbf"/><circle cx="${L - 2}" cy="-15" r="1.6" fill="#ff8cbf"/>`
+        + `<g transform="translate(${8 + (n - 1) * s} .5)">${face(0, .78, { sep: 3.2 })}</g>`; },
+    cinta: (L, c = 'rosa') => gel(P(`M4 -6H${L - 4}Q${L} -6 ${L} -2V2Q${L} 6 ${L - 4} 6H4Q0 6 0 2V-2Q0 -6 4 -6Z`), c, 1.2) + arc(`M8 -3H${L - 8}`, 1.4, .7)
+      + `<g transform="translate(${L / 2} 0)">${gel(P('M0 0L-9 -8Q-12 0 -9 8Z'), c, 1)}${gel(P('M0 0L9 -8Q12 0 9 8Z'), c, 1)}${gel(C(0, 0, 3.6), c, 1)}</g>`,
+    tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n;
+      return Array.from({ length: n }, (_, i) => gel(R(i * s + 1.5, -9, s - 3, 15, 4), i ? ['azul', 'amarillo', 'menta', 'lila'][i % 4] : c, 1.1) + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
+        + `<g transform="translate(${s / 2} -1.5)">${face(0, .8, { sep: 3.4 })}</g>`; },
+  };
+  Object.assign(LONG, {
+    zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M4 -9Q${L * .3} -8.5 ${L - 2} -1Q${L} 0 ${L - 2} 1Q${L * .3} 8.5 4 9Q0 9 0 0Q0 -9 4 -9Z`), 'naranja', 1.2)
+      + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
+    pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
+      + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
+    serpiente: (L, c = 'menta') => { const n = Math.max(2, Math.round(L / 30)), s = (L - 18) / n;
+      let d = 'M0 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
+      return `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="12.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="10" stroke-linecap="round"/>`
+        + gel(E(L - 9, 0, 9.5, 7.5), c, 1.2) + `<path d="M${L} 1l4 0m-1 0l2 -2m-2 2l2 2" stroke="#ff4d64" stroke-width="1.2" stroke-linecap="round"/>` + `<g transform="translate(${L - 9} .5)">${face(0, .6, { sep: 3 })}</g>`; },
+    chocolate: L => { const n = Math.max(2, Math.round(L / 20)), s = L / n;
+      return gel(R(0, -9, L, 18, 4), 'cafe', 1.2) + Array.from({ length: n }, (_, i) => `<rect x="${i * s + 2.5}" y="-6.5" width="${s - 5}" height="13" rx="3" fill="#b9814c" stroke="#8a5a2b" stroke-width=".8"/>`).join('')
+        + gel(R(L * .55, -10, L * .45, 20, 4), 'rojo', 1.1) + arc(`M${L * .58} -6H${L * .9}`, 1.3, .7) + `<g transform="translate(${L * .77} 1)">${face(0, .7, { sep: 3.2 })}</g>`; },
+  });
+  const LONG_K = Object.keys(LONG);
+  const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
+    zanahoria: ['la zanahoria', 'zanahoria'], pincel: ['el pincel', 'pincel'], serpiente: ['la serpiente', 'serpiente'], chocolate: ['el chocolate', 'chocolate'] };
+
+  /* ---------- regla en centímetros ----------
+     cm: largo de la regla; obj: { k, from, len } objeto apoyado (desde la marca «from» y de «len» cm). U = unidades por cm */
+  function ruler(cm, { obj = null, U = 24, col = 'amarillo', show = true, tap = false } = {}) {
+    const W = cm * U + 50, X0 = 14, Y = obj ? 34 : 6;
+    let g = obj ? `<g class="mobj" transform="translate(${X0 + obj.from * U} 16)">${LONG[obj.k](obj.len * U, obj.c)}</g>`
+      + `<path d="M${X0 + obj.from * U} 28V${Y + 4}M${X0 + (obj.from + obj.len) * U} 28V${Y + 4}" stroke="${PAL.rojo[1]}" stroke-width="1.6" stroke-dasharray="3 2"/>` : '';
+    g += `<rect x="2" y="${Y + 4}" width="${W - 4}" height="44" rx="9" fill="${PAL[col][3]}" opacity=".3"/>` + gel(R(2, Y, W - 4, 44, 9), col, 1.6) + arc(`M10 ${Y + 6}H${W * .4}`, 2.4, .6);
+    for (let i = 0; i <= cm; i++) {
+      const x = X0 + i * U;
+      g += `<path d="M${x} ${Y}v14" stroke="${PAL[col][3]}" stroke-width="2"/>` + (show ? `<g class="rn" data-n="${i}">${T(x, Y + 34, 15, i, PAL[col][3])}${tap ? `<rect x="${x - U / 2}" y="${Y}" width="${U}" height="44" fill="transparent"/>` : ''}</g>` : '');
+      if (i < cm) g += `<path d="M${x + U / 2} ${Y}v8" stroke="${PAL[col][3]}" stroke-width="1.3"/>`;
+    }
+    g += T(W - 18, Y + 34, 14, 'cm', PAL[col][3]);
+    return svg(W, Y + 52, g, 'rul');
+  }
+
+  /* ---------- medir con objetos: el objeto y debajo la fila de unidades (clips, gomas, cubos) ---------- */
+  const UNIT = {
+    clip: (w, c) => `<path d="M${w - 4} -3.5H5Q1.5 -3.5 1.5 0Q1.5 3.5 5 3.5H${w - 7}Q${w - 4.5} 3.5 ${w - 4.5} 1.5Q${w - 4.5} -.5 ${w - 7} -.5H8" fill="none" stroke="${PAL[c][3]}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M${w - 4} -3.5H5Q1.5 -3.5 1.5 0Q1.5 3.5 5 3.5H${w - 7}Q${w - 4.5} 3.5 ${w - 4.5} 1.5Q${w - 4.5} -.5 ${w - 7} -.5H8" fill="none" stroke="${PAL[c][1]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    goma: (w, c) => gel(R(1, -6, w - 2, 12, 4), c, 1) + `<rect x="${w * .55}" y="-6" width="${w * .45 - 1}" height="12" rx="4" fill="#fff" opacity=".55"/>` + arc(`M4 -3H${w * .4}`, 1.2, .7),
+    cubo: (w, c) => gel(R(1, -(w - 2) / 2, w - 2, w - 2, 3.5), c, 1) + arc(`M4 ${-(w - 2) / 2 + 3}H${w * .5}`, 1.2, .7),
+  };
+  /* huella de pie: para medir con pasos (u = largo de un paso) */
+  UNIT.paso = (w, c) => `<g transform="scale(${(w / 41).toFixed(3)})">${gel(P('M2 0C2 -6 8 -7.4 14 -5.6C18 -4.4 20.5 -6.6 26 -7.2C31 -7.6 33.5 -3.6 33.5 0C33.5 3.6 31 7.6 26 7.2C20.5 6.6 18 4.4 14 5.6C8 7.4 2 6 2 0Z'), c, 1)}`
+    + [[36.4, -5.2, 2.6], [38.2, -1.2, 2.1], [38.2, 2.6, 1.9], [37, 5.6, 1.7], [35, 8, 1.5]].map(([x, y, r]) => gel(C(x, y, r), c, .8)).join('') + arc('M7 -3.4Q10 -5.4 14 -4.4', 1.1, .7) + '</g>';
+  const UNAME = { clip: ['clip', 'clips'], goma: ['goma', 'gomas'], cubo: ['cubo', 'cubos'], paso: ['paso', 'pasos'] };
+  /* bad: 'gap' (con espacios) · 'late' (no parte en la punta) · 'over' (encimados): para «¿quién midió bien?» */
+  function measure(k, n, unit, { u = 30, show = true, tap = false, cc = 'azul', bad = '', cls = '' } = {}) {
+    const L = n * u, X0 = 12, cols = ['rosa', 'azul', 'amarillo', 'menta', 'lila', 'naranja'];
+    const xs = bad === 'gap' ? Array.from({ length: n - 1 }, (_, i) => i * (L - u) / (n - 2)) // con espacios: caben menos
+      : bad === 'late' ? Array.from({ length: n }, (_, i) => u * .7 + i * u) // no parte en la punta: se pasa
+        : bad === 'over' ? Array.from({ length: Math.round((L - u) / (u * .7)) + 1 }, (_, i) => i * u * .7) // encimados: salen más
+          : Array.from({ length: n }, (_, i) => i * u);
+    const W = Math.max(L, xs[xs.length - 1] + u) + 24;
+    let g = `<g transform="translate(${X0} 18)">${LONG[k](L, cc)}</g>`
+      + `<path d="M${X0} 30V64M${X0 + L} 30V64" stroke="${PAL.rojo[1]}" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+    xs.forEach((x, i) => { g += `<g class="mu ${show ? '' : 'off'}" data-i="${i}" style="--d:${i}" transform="translate(${X0 + x} ${bad === 'over' ? 50 + (i % 2) * 5 : 50})">${UNIT[unit](u, cols[i % 6])}${tap ? `<rect x="0" y="-14" width="${u}" height="28" fill="transparent"/>` : ''}</g>`; });
+    return svg(W, 70, g, 'meas ' + cls);
+  }
+  /* la semana en fila (lunes a domingo); mark = días marcados (0 = lunes), hide = día con «?», tap: se pueden tocar */
+  function week({ mark = [], hide = -1, tap = false, full = false } = {}) {
+    const S = full ? 92 : 46, W = 7 * S + 8, H = 50;
+    const g = DIAS.map((nm, i) => { const x = 4 + i * S, on = mark.includes(i), c = on ? MCOL[(i * 2) % 12] : null;
+      return `<g class="wd" data-w="${i}">` + (on ? gel(R(x + 2, 4, S - 4, 42, 14), c, 1.4) : `<rect x="${x + 2}" y="4" width="${S - 4}" height="42" rx="14" fill="${i === 6 ? '#ffeef1' : '#fff'}" stroke="#c7c9f0" stroke-width="2"/>`)
+        + T(x + S / 2, 32, full ? 16 : 19, i === hide ? '?' : full ? cap(nm) : nm[0].toUpperCase(), on ? '#fff' : i === 6 ? PAL.rojo[2] : '#2b2d6e', on ? `stroke="${PAL[c][3]}" stroke-width="2.4" paint-order="stroke"` : '')
+        + (tap ? `<rect x="${x}" y="0" width="${S}" height="${H}" fill="transparent"/>` : '') + '</g>'; }).join('');
+    return svg(W, H, g, 'week' + (full ? ' wfull' : ''));
+  }
+  /* horario (por ejemplo de la biblioteca): días abiertos marcados y la hora de abrir y cerrar */
+  function horario(title, days, h1, h2, col = 'lila') {
+    const W = 7 * 40 + 24, H = 150;
+    const g = `<rect x="2" y="6" width="${W - 4}" height="${H - 8}" rx="18" fill="${PAL[col][3]}" opacity=".3"/>` + gel(R(2, 2, W - 4, H - 8, 18), 'blanco', 1.6) + gel(R(2, 2, W - 4, 38, 18), col, 1.6)
+      + `<rect x="3" y="26" width="${W - 6}" height="14" fill="url(#kg-${col})"/>` + T(W / 2, 29, 19, title, '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
+      + DIAS.map((nm, i) => { const x = 12 + i * 40, on = days.includes(i); return (on ? gel(R(x, 50, 36, 36, 11), 'menta', 1.2) : `<rect x="${x}" y="50" width="36" height="36" rx="11" fill="#f3f5ff"/>`)
+        + T(x + 18, 74, 17, nm[0].toUpperCase(), on ? '#fff' : '#b0b4d8', on ? `stroke="${PAL.menta[3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('')
+      + T(W / 2, 122, 24, `${h1} a ${h2}`, '#2b2d6e');
+    return svg(W, H, g, 'hor');
+  }
+  /* saltos de 1 metro: n arcos con su «1 m» */
+  function saltos(n) {
+    const S = 64, W = n * S + 40, H = 92;
+    let g = gel(R(4, 70, W - 8, 14, 7), 'hoja', 1.4);
+    for (let i = 0; i < n; i++) g += `<path d="M${20 + i * S} 70Q${20 + i * S + S / 2} 14 ${20 + (i + 1) * S} 70" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.4" stroke-dasharray="5 4"/>` + T(20 + i * S + S / 2, 52, 14, '1 m', PAL.azul[3]);
+    for (let i = 0; i <= n; i++) g += `<circle cx="${20 + i * S}" cy="72" r="3.4" fill="#fff" stroke="${PAL.hoja[3]}" stroke-width="1.4"/>`;
+    g += `<g transform="translate(${20 + n * S} 58)">${gel(C(0, 0, 12), 'verde')}${gel(C(-7, -10, 4.4), 'verde', 1)}${gel(C(7, -10, 4.4), 'verde', 1)}${face(1, .7)}</g>`;
+    return svg(W, H, g, 'salt');
+  }
+
+  /* ---------- íconos de momentos del día (AM o PM) ---------- */
+  const MOM = {
+    sol: () => Array.from({ length: 8 }, (_, i) => `<path d="M0 -15V-19" transform="rotate(${i * 45})" stroke="#f0a800" stroke-width="3" stroke-linecap="round"/>`).join('') + gel(C(0, 0, 12), 'amarillo') + arc('M-7 -4Q-6 -8 -2 -9', 1.6) + face(1, .62),
+    luna: () => gel(P('M4 -13A13 13 0 1 0 12 7A10 10 0 1 1 4 -13Z'), 'lila') + `<circle cx="11" cy="-10" r="1.6" fill="#ffd23c"/><circle cx="14" cy="-2" r="1.1" fill="#ffd23c"/>` + `<g transform="translate(-3 1)">${face(0, .55)}</g>`,
+  };
+  const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
+
+  return { MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+})();
+
+/* ---------- ayudas ---------- */
+const MES = MD.MESES, DIA = MD.DIAS;
+const Y0 = new Date().getFullYear();
+const randMonth = () => ({ m: rnd(0, 11), y: Y0 + rnd(0, 1) });
+const fecha = (d, m) => `${d} de ${MES[m]}`;
+const pad2 = n => String(n).padStart(2, '0');
+const hora = (h, mi) => `${h}:${pad2(mi)}`;
+const dt = (h, mi, ap = '') => `<span class="dtime">${hora(h, mi)}${ap ? `<small>${ap}</small>` : ''}</span>`;
+/* la hora en palabras, como se dice en Chile: «las cinco y media», «la una en punto» */
+const NUMW = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+const horaW = (h, mi) => `${h === 1 ? 'la' : 'las'} ${NUMW[h]} ${mi ? 'y media' : 'en punto'}`;
+/* sumar minutos en un reloj de 12 horas (h 1-12, mi 0 o 30) */
+const addMin = (h, mi, d) => { let t = ((h % 12) * 60 + mi + d) % 720; if (t < 0) t += 720; const hh = Math.floor(t / 60); return [hh === 0 ? 12 : hh, t % 60]; };
+const durW = min => min === 30 ? 'media hora' : min % 60 ? `${Math.floor(min / 60)} ${min < 120 ? 'hora' : 'horas'} y media` : `${min / 60} ${min === 60 ? 'hora' : 'horas'}`;
+/* opciones de texto: la correcta y dos distintas (sin repetir) */
+const tOpts = (right, wrongs, say, hint) => shuffle([right, ...pick([...new Set(wrongs)].filter(w => w !== right), 2)]).map(v => ({ html: v, ok: v === right, say, hint }));
+/* opciones de número (de 1 a 100) */
+function nOpts(right, cands, say, hint, max = 100) {
+  const w = [];
+  for (const v of [...shuffle(cands), right + 1, right - 1, right + 2, right - 2]) if (v !== right && v > 0 && v <= max && !w.includes(v) && w.length < 2) w.push(v);
+  return shuffle([right, ...w]).map(v => ({ html: v, ok: v === right, say, hint }));
+}
+const shp = (html, sub = '') => `<div class="nshape">${html}${sub ? `<span class="mcap">${sub}</span>` : ''}</div>`;
+const ord = ['', 'primer', 'segundo', 'tercer', 'cuarto'];
+
+/* ---------- isla 1: el calendario ---------- */
+function calQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y);
+  if (type === 'wd') { // ¿qué día de la semana es el 13?
+    const d = rnd(3, n), w = MD.wd(d, m, y);
+    return { prompt: `¿Qué día es el ${d}?`, voice: `Mira el calendario de ${MES[m]}. ¿Qué día de la semana es el ${d}?`, cls: 'txt', shape: shp(MD.cal(m, y, { ring: [d] })),
+      opts: tOpts(cap(DIA[w]), [cap(DIA[(w + 1) % 7]), cap(DIA[(w + 6) % 7]), cap(DIA[(w + 2) % 7])], `¡Sí! El ${d} de ${MES[m]} es ${DIA[w]}.`, 'Busca el número y sube por su columna hasta la letra del día.') };
+  }
+  if (type === 'nth') { // el segundo viernes, el último domingo
+    const w = rnd(0, 6), first = ((w - MD.wd(1, m, y)) + 7) % 7 + 1, all = []; for (let d = first; d <= n; d += 7) all.push(d);
+    const last = Math.random() < .35, k = rnd(1, 3), d = last ? all[all.length - 1] : all[k - 1], txt = last ? `el último ${DIA[w]}` : `el ${ord[k]} ${DIA[w]}`;
+    return { prompt: `¿Qué fecha es ${txt}?`, voice: `En ${MES[m]}, ¿qué fecha es ${txt}?`, shape: shp(MD.cal(m, y)),
+      opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], `¡Sí! ${cap(txt)} de ${MES[m]} es el ${d}.`, `Busca la columna del ${DIA[w]} y cuenta ${last ? 'hasta el último' : 'desde arriba'}.`, n) };
+  }
+  if (type === 'mes') { // ¿qué mes viene después / antes?
+    const after = Math.random() < .6, k = after ? rnd(1, 2) : 1, r = (m + (after ? k : -k) + 12) % 12;
+    const ask = after ? (k === 1 ? `¿Qué mes viene después de ${MES[m]}?` : `¿Qué mes viene 2 meses después de ${MES[m]}?`) : `¿Qué mes viene antes de ${MES[m]}?`;
+    return { prompt: ask, cls: 'txt', shape: shp(monthsStrip(m)),
+      opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[m])], `¡Sí! ${cap(MES[r])}.`, 'Los meses van en orden: enero, febrero, marzo…') };
+  }
+  // dias: ¿cuántos días tiene este mes?
+  return { prompt: `¿Cuántos días tiene ${MES[m]}?`, shape: shp(MD.cal(m, y)),
+    opts: shuffle([n, ...pick([28, 29, 30, 31].filter(v => v !== n && !(v === 29 && n === 28) && !(v === 28 && n === 29)), 2)])
+      .map(v => ({ html: v, ok: v === n, say: `¡Sí! ${cap(MES[m])} tiene ${n} días.`, hint: 'Mira el último número del mes.' })) };
+}
+/* los 12 meses en fila, el de la pregunta marcado */
+function monthsStrip(mk) {
+  const W = 4 * 76 + 8, H = 3 * 40 + 8;
+  const g = MES.map((nm, i) => { const x = 4 + (i % 4) * 76, yy = 4 + Math.floor(i / 4) * 40, on = i === mk;
+    return (on ? MD.gel(MD.R(x + 2, yy + 2, 72, 36, 12), MD.MCOL[i], 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="72" height="36" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
+      + MD.T(x + 38, yy + 27, on && nm.length > 7 ? 12 : 15, on ? cap(nm) : `${i + 1}`, on ? '#fff' : '#8a8fc0', on ? `stroke="${MD.PAL[MD.MCOL[i]][3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('');
+  return MD.svg(W, H, g, 'mstrip');
+}
+
+/* ---------- isla 2: fechas y semanas ---------- */
+function fechaQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y), yy = String(y).slice(2);
+  if (type === 'simp') { // 14/05/26 → 14 de mayo
+    const d = rnd(1, n);
+    return { prompt: `¿Qué fecha es ${pad2(d)}/${pad2(m + 1)}/${yy}?`, voice: '¿Qué fecha está escrita?', cls: 'txt', shape: shp(`<span class="fecha">${pad2(d)}/${pad2(m + 1)}/${yy}</span>`, 'día / mes / año'),
+      opts: tOpts(fecha(d, m), [fecha(d, (m + 1) % 12), fecha(d, (m + 11) % 12), ...(d <= 12 && d - 1 !== m ? [fecha(m + 1, d - 1)] : [])], `¡Sí! El ${d} de ${MES[m]} de ${y}.`, 'Primero va el día, después el mes y al final el año. El mes 1 es enero.') };
+  }
+  if (type === 'des') { // 3 de octubre → 03/10/26
+    const d = rnd(1, 28), f = (a, b) => `${pad2(a)}/${pad2(b)}/${yy}`;
+    const wr = [f(d, ((m + 1) % 12) + 1), f(d, ((m + 11) % 12) + 1)]; if (d <= 12 && d !== m + 1) wr.unshift(f(m + 1, d));
+    return { prompt: `¿Cómo se escribe corto el ${fecha(d, m)}?`, voice: `¿Cómo se escribe en forma corta el ${fecha(d, m)} de ${y}?`, cls: 'txt',
+      opts: tOpts(f(d, m + 1), wr, `¡Sí! ${f(d, m + 1)}: día, mes y año.`, `${cap(MES[m])} es el mes ${m + 1}. Primero va el día.`) };
+  }
+  if (type === 'sem') { // una o dos semanas después / una semana antes
+    const k = pick([1, 1, 2, -1], 1)[0], d = k > 0 ? rnd(1, n - 7 * k) : rnd(8, n), r = d + 7 * k;
+    const txt = k === 2 ? '2 semanas después' : k === 1 ? 'una semana después' : 'una semana antes';
+    return { prompt: `¿Qué fecha es ${txt} del ${d}?`, voice: `Hoy es ${fecha(d, m)}. ¿Qué fecha es ${txt}?`, shape: shp(MD.cal(m, y, { mark: [d] })),
+      opts: nOpts(r, [r + 1, r - 1, d + k, d + 7 * k + 7, d - 7 * k].filter(v => v !== d), `¡Sí! ${cap(txt)} es el ${r}: ${k > 0 ? 'bajas' : 'subes'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'}.`, `Una semana son 7 días: ${k > 0 ? 'baja' : 'sube'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'} en el calendario.`, n) };
+  }
+  // meses: 3 meses después de abril
+  const k = pick([2, 3, 4, -2, -3], 1)[0], r = (m + k + 12) % 12;
+  return { prompt: `¿Qué mes es ${Math.abs(k)} meses ${k > 0 ? 'después' : 'antes'} de ${MES[m]}?`, cls: 'txt', shape: shp(monthsStrip(m)),
+    opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[(m - k + 12) % 12])], `¡Sí! ${cap(MES[r])}.`, `Cuenta ${Math.abs(k)} meses hacia ${k > 0 ? 'adelante' : 'atrás'}, de uno en uno.`) };
+}
+
+/* ---------- isla 3: el reloj digital ---------- */
+const CCOL = ['menta', 'rosa', 'lila', 'azul', 'naranja', 'amarillo'];
+const MOMENTS = [
+  { t: 'toma desayuno', n: 'Desayuno', h: [7, 8], ap: 'AM' }, { t: 'se despierta', n: 'Despertar', h: [6, 7], ap: 'AM' }, { t: 'entra al colegio', n: 'Entrada al colegio', h: [8], ap: 'AM' },
+  { t: 'sale a recreo', n: 'Recreo', h: [10, 11], ap: 'AM' }, { t: 'se lava los dientes en la mañana', n: 'Lavarse los dientes', h: [7], ap: 'AM' }, { t: 'tiene clase de música', n: 'Clase de música', h: [9], ap: 'AM' },
+  { t: 'almuerza', n: 'Almuerzo', h: [1], ap: 'PM' }, { t: 'toma once', n: 'Once', h: [5, 6], ap: 'PM' }, { t: 'hace las tareas', n: 'Tareas', h: [3, 4], ap: 'PM' },
+  { t: 'se pone el pijama', n: 'Pijama', h: [8, 9], ap: 'PM' }, { t: 'se va a dormir', n: 'A dormir', h: [9], ap: 'PM' }, { t: 'juega en la plaza', n: 'Plaza', h: [4, 5], ap: 'PM' },
+  { t: 'mira las estrellas', n: 'Mirar estrellas', h: [10], ap: 'PM' }, { t: 'va a natación', n: 'Natación', h: [2, 3], ap: 'PM' }, { t: 'sale del colegio', n: 'Salida del colegio', h: [1, 3], ap: 'PM' },
+];
+const AMW = { AM: 'AM · de la mañana', PM: 'PM · de la tarde o noche' };
+function relojQ(type) {
+  const h = rnd(1, 12), mi = pick([0, 30], 1)[0], col = pick(CCOL, 1)[0];
+  if (type === 'leer') {
+    const [h2] = addMin(h, 0, 60);
+    return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
+      opts: tOpts(cap(horaW(h, mi)), [cap(horaW(h, mi ? 0 : 30)), cap(horaW(h2, mi)), cap(horaW(h2, mi ? 0 : 30))], `¡Sí! Son ${horaW(h, mi)}.`, mi ? 'Cuando dice 30, es y media.' : 'Cuando dice 00, es en punto.') };
+  }
+  if (type === 'pic') { // las ocho y media → ¿qué reloj?
+    const [h2] = addMin(h, 0, 60), cs = shuffle([[h, mi], [h, mi ? 0 : 30], [h2, mi]]);
+    return { prompt: `¿Qué reloj marca ${horaW(h, mi)}?`, cls: 'txt',
+      opts: cs.map(([a, b], i) => ({ html: dt(a, b), ok: a === h && b === mi, say: `¡Sí! ${cap(horaW(h, mi))} se escribe ${hora(h, mi)}.`, hint: mi ? 'Y media se escribe con 30.' : 'En punto se escribe con 00.' })) };
+  }
+  if (type === 'ampm') {
+    const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0];
+    return { prompt: `Poli ${M.t} a ${hh === 1 ? 'la' : 'las'} ${hora(hh, m2)}. ¿AM o PM?`, voice: `Poli ${M.t} a ${horaW(hh, m2)}. ¿Es AM o PM?`, cls: 'txt',
+      shape: shp(MD.clock(hh, m2, { col, ap: '?' })),
+      opts: [{ html: `${MD.mom('sol')} AM<small class="apw">de la mañana</small>`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM<small class="apw">de la tarde o noche</small>`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
+  }
+  if (type === 'ampm2') { // con palabras: «las nueve de la noche» → 9:00 PM
+    const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0], w = M.ap === 'AM' ? 'de la mañana' : hh >= 7 && hh !== 12 ? 'de la noche' : 'de la tarde';
+    const other = M.ap === 'AM' ? 'PM' : 'AM', [h2] = addMin(hh, 0, 60);
+    return { prompt: `¿Qué reloj marca ${horaW(hh, m2)} ${w}?`, cls: 'txt vopt',
+      opts: shuffle([[hh, m2, M.ap], [hh, m2, other], [h2, m2, M.ap]]).map(([a, b, c]) => ({ html: dt(a, b, c), ok: a === hh && c === M.ap, say: `¡Sí! ${cap(horaW(hh, m2))} ${w} es ${hora(hh, m2)} ${M.ap}.`, hint: `${cap(w)} es ${M.ap}. Fíjate también en la hora.` })) };
+  }
+  // datos: 1 día = 24 horas, 1 hora = 60 minutos, media hora = 30 minutos
+  const F = pick([['¿Cuántas horas tiene un día?', 24, [12, 30, 60], 'Un día completo, de noche a noche, tiene 24 horas.'], ['¿Cuántos minutos tiene una hora?', 60, [30, 24, 100], 'Una hora tiene 60 minutos.'], ['¿Cuántos minutos son media hora?', 30, [60, 15, 50], 'Media hora es la mitad de 60: 30 minutos.']], 1)[0];
+  return { prompt: F[0], shape: shp(MD.clock(h, mi, { col })), opts: shuffle([F[1], ...pick(F[2], 2)]).map(v => ({ html: v, ok: v === F[1], say: `¡Sí! ${F[3]}`, hint: F[3] })) };
+}
+
+/* ---------- isla 4: ¿cuánto tiempo pasa? ---------- */
+function tiempoQ(type) {
+  const col = pick(CCOL, 1)[0];
+  if (type === 'mas') { // media hora / una hora / dos horas después o antes
+    const h = rnd(1, 11), mi = pick([0, 30], 1)[0], d = pick([30, 30, 60, 120, -30, -60], 1)[0], [rh, rm] = addMin(h, mi, d);
+    const txt = `${durW(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
+    const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
+    return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
+      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? 'Media hora: de en punto a y media, o de y media a la hora siguiente.' : `Cuenta ${Math.abs(d) / 60 === 1 ? 'una hora' : 'las horas'} ${d > 0 ? 'hacia adelante' : 'hacia atrás'}.`) };
+  }
+  if (type === 'dura') { // de 9:00 a 11:00
+    const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([30, 60, 90, 120, 180], 1)[0], [eh, em] = addMin(h, mi, d);
+    return { prompt: '¿Cuánto tiempo duró?', voice: `Empezó a ${horaW(h, mi)} y terminó a ${horaW(eh, em)}. ¿Cuánto tiempo duró?`, cls: 'txt',
+      shape: `<div class="nshape"><div class="clk2"><div>${MD.clock(h, mi, { col, small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(eh, em, { col: 'rosa', small: true })}<span class="mcap">Termina</span></div></div></div>`,
+      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, 'Cuenta de media hora en media hora, desde que empieza hasta que termina.') };
+  }
+  // cuento: empieza y dura → ¿a qué hora termina?
+  const S = pick([['El taller de pintura', 'empieza'], ['La película', 'empieza'], ['El partido', 'empieza'], ['La clase de música', 'empieza']], 1)[0];
+  const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([60, 90, 120], 1)[0], [eh, em] = addMin(h, mi, d);
+  const wr = [addMin(h, mi, d - 30), addMin(h, mi, d + 30), addMin(h, mi, d + 60), addMin(h, mi, 60)].filter(([a, b]) => !(a === eh && b === em));
+  return { prompt: '¿A qué hora termina?', voice: `${S[0]} ${S[1]} a ${horaW(h, mi)} y dura ${durW(d)}. ¿A qué hora termina?`, cls: 'txt',
+    shape: shp(`<p class="mstory">${S[0]} ${S[1]} a ${h === 1 ? 'la' : 'las'} <b>${hora(h, mi)}</b> y dura <b>${durW(d)}</b>.</p>`),
+    opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durW(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
+}
+
+/* ---------- isla 5: medir con objetos ---------- */
+function objetoQ(type) {
+  const k = pick(MD.LONG_K, 1)[0], [art, nm] = MD.LONG_NAME[k], u = pick(['clip', 'goma', 'cubo'], 1)[0], [u1, uN] = MD.UNAME[u];
+  if (type === 'cuenta') {
+    const n = rnd(3, 8);
+    return { prompt: `¿Cuántos ${uN} mide ${art}?`, shape: shp(MD.measure(k, n, u, { u: u === 'cubo' ? 24 : 30 })),
+      opts: nOpts(n, [n + 1, n - 1, n + 2], `¡Sí! ${cap(art)} mide ${n} ${uN}.`, `Cuenta los ${uN} de una punta a la otra.`) };
+  }
+  if (type === 'comp') { // dos objetos medidos con lo mismo: ¿cuál es más largo?
+    const [k1, k2] = pick(MD.LONG_K, 2), a = rnd(3, 7); let b = rnd(3, 7); if (b === a) b = a + pick([-2, 2], 1)[0];
+    const big = a > b ? k1 : k2;
+    return { prompt: '¿Cuál es más largo?', voice: `Medimos con ${uN}. ¿Cuál es más largo?`, cls: 'txt',
+      shape: `<div class="nshape mcomp">${MD.measure(k1, a, u, { u: 26 })}${MD.measure(k2, b, u, { u: 26, cc: 'rosa' })}</div>`,
+      opts: [k1, k2].map(x => ({ html: cap(MD.LONG_NAME[x][1]), ok: x === big, say: `¡Sí! ${cap(MD.LONG_NAME[big][0])} mide ${Math.max(a, b)} ${uN} y ${MD.LONG_NAME[big === k1 ? k2 : k1][0]}, ${Math.min(a, b)}.`, hint: `Cuenta los ${uN} de cada uno. Más ${uN}, más largo.` })) };
+  }
+  // unidad: con unidades más chicas, ¿más o menos?
+  const n = rnd(3, 4);
+  return { prompt: `Ahora medimos con cubos chicos. ¿Cuántos salen?`, voice: `${cap(art)} mide ${n} gomas. Si lo medimos con cubos chicos, ¿salen más o menos?`, cls: 'txt',
+    shape: shp(MD.measure(k, n, 'goma', { u: 36 }), `${cap(art)} mide ${n} gomas`),
+    opts: [['Más de ' + n, true], ['Menos de ' + n, false], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok, say: '¡Sí! Con algo más chico, caben más veces.', hint: 'Los cubos son más chicos que las gomas: ¿caben más o menos veces?' })) };
+}
+
+/* ---------- isla 6: centímetros y metros ---------- */
+const BIGS = [['la puerta', 'm'], ['el patio', 'm'], ['una cancha', 'm'], ['el pasillo', 'm'], ['una piscina', 'm'], ['un bus', 'm']];
+const SMALLS = [['un lápiz', 'cm'], ['una goma', 'cm'], ['un clip', 'cm'], ['tu mano', 'cm'], ['un cuaderno', 'cm'], ['una hoja', 'cm']];
+function cmQ(type) {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
+  if (type === 'regla' || type === 'trampa') {
+    const tr = type === 'trampa', len = rnd(3, tr ? 8 : 10), from = tr ? rnd(1, 3) : 0, cm = Math.max(10, from + len + 1);
+    return { prompt: `¿Cuánto mide ${art}?`, voice: tr ? `${cap(art)} no empieza en el cero. ¿Cuánto mide?` : `¿Cuánto mide ${art}?`,
+      shape: shp(MD.ruler(cm, { obj: { k, from, len } })),
+      opts: nOpts(len, tr ? [from + len, len + 1, len - 1] : [len + 1, len - 1], `¡Sí! Mide ${len} centímetros.`, tr ? `Empieza en el ${from}: cuenta los centímetros desde el ${from} hasta el ${from + len}.` : 'Mira dónde termina: la regla parte en 0.', 20).map(o => ({ ...o, html: `${o.html} cm` })) };
+  }
+  if (type === 'um') { // ¿cm o m?
+    const [t, u] = pick(Math.random() < .5 ? BIGS : SMALLS, 1)[0];
+    return { prompt: `¿Con qué medirías ${t}?`, cls: 'txt', shape: shp(MD.ruler(10, {})),
+      opts: [['Centímetros (cm)', 'cm'], ['Metros (m)', 'm']].map(([h, x]) => ({ html: h, ok: x === u, say: u === 'm' ? '¡Sí! Las cosas grandes se miden en metros.' : '¡Sí! Las cosas chicas se miden en centímetros.', hint: 'Lo chico se mide en centímetros y lo grande en metros.' })) };
+  }
+  // metro: 1 m = 100 cm, más o menos de 1 metro
+  if (Math.random() < .35) return { prompt: '¿Cuántos centímetros tiene 1 metro?', shape: shp(MD.ruler(10, {}), '1 m = ? cm'),
+    opts: shuffle([100, 10, 50]).map(v => ({ html: v, ok: v === 100, say: '¡Sí! 1 metro tiene 100 centímetros.', hint: 'Un metro es largo: tiene 100 centímetros.' })) };
+  const a = pick([20, 30, 40, 50, 60, 70], 1)[0], b = pick([20, 30, 40, 50, 60], 1)[0], s = a + b;
+  if (s === 100) return cmQ('metro');
+  return { prompt: '¿Más o menos de 1 metro?', voice: `Juntamos ${a} centímetros y ${b} centímetros. ¿Es más o menos de un metro?`, cls: 'txt',
+    shape: shp(`<div class="mbig">${a} cm <i>+</i> ${b} cm</div>`, '1 metro = 100 cm'),
+    opts: [['Más de 1 metro', s > 100], ['Menos de 1 metro', s < 100]].map(([h, ok]) => ({ html: h, ok, say: `¡Sí! ${a} más ${b} es ${s}: ${s > 100 ? 'más' : 'menos'} de 100 centímetros.`, hint: `Suma ${a} más ${b} y compara con 100.` })) };
+}
+
+/* ---------- más preguntas sacadas de SM (Unidad 5: Texto y Cuaderno) ---------- */
+const EFEM = [[21, 4, 'el Día de las Glorias Navales'], [18, 8, 'Fiestas Patrias'], [12, 9, 'el Día del Encuentro de Dos Mundos'], [27, 3, 'el Día del Carabinero'], [30, 5, 'el Día del Bombero'],
+  [23, 3, 'el Día del Libro'], [1, 2, 'el inicio de las clases'], [25, 11, 'Navidad'], [31, 9, 'Halloween'], [21, 8, 'el Día de la Primavera']];
+function calMasQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y);
+  if (type === 'falta') { // completa el calendario
+    const d = rnd(2, n - 1);
+    return { prompt: '¿Qué número falta?', voice: `En el calendario de ${MES[m]} falta un número. ¿Cuál es?`, shape: shp(MD.cal(m, y, { hide: [d] })),
+      opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], `¡Sí! Entre el ${d - 1} y el ${d + 1} va el ${d}.`, 'Mira el número de antes y el de después, o el de arriba más 7.', n) };
+  }
+  if (type === 'inicio') { // abril terminó en jueves: ¿en qué día empieza mayo?
+    const w = MD.wd(MD.daysIn((m + 11) % 12, m ? y : y - 1), (m + 11) % 12, m ? y : y - 1), r = (w + 1) % 7;
+    return { prompt: `¿En qué día empieza ${MES[m]}?`, voice: `${cap(MES[(m + 11) % 12])} terminó un ${DIA[w]}. ¿En qué día de la semana empieza ${MES[m]}?`, cls: 'txt',
+      shape: shp(MD.week({ mark: [w] }), `${cap(MES[(m + 11) % 12])} terminó un ${DIA[w]}`),
+      opts: tOpts(cap(DIA[r]), [cap(DIA[w]), cap(DIA[(w + 2) % 7]), cap(DIA[(w + 6) % 7])], `¡Sí! Después del ${DIA[w]} viene el ${DIA[r]}: ahí empieza ${MES[m]}.`, `El mes nuevo empieza al día siguiente: ¿qué día viene después del ${DIA[w]}?`) };
+  }
+  if (type === 'verdad') { // ¿cuál es verdadera?
+    const ds = pick(Array.from({ length: n }, (_, i) => i + 1), 3), tr = rnd(0, 2);
+    const st = ds.map((d, i) => { const w = MD.wd(d, m, y); return { d, w: i === tr ? w : (w + rnd(1, 6)) % 7 }; });
+    return { prompt: '¿Cuál es verdadera?', voice: `Mira el calendario de ${MES[m]}. ¿Cuál es verdadera?`, cls: 'txt', shape: shp(MD.cal(m, y)),
+      opts: st.map((x, i) => ({ html: `El ${x.d} es ${DIA[x.w]}`, ok: i === tr, say: `¡Sí! El ${x.d} de ${MES[m]} es ${DIA[x.w]}.`, hint: 'Busca cada número y mira la letra de su columna.' })) };
+  }
+  // efem: fechas importantes de Chile
+  const [d, mm, t] = pick(EFEM, 1)[0], w = MD.wd(d, mm, y);
+  return { prompt: `¿Qué día cae ${t}?`, voice: `El ${fecha(d, mm)} es ${t}. ¿Qué día de la semana cae?`, cls: 'txt', shape: shp(MD.cal(mm, y, { ring: [d] }), `${fecha(d, mm)}`),
+    opts: tOpts(cap(DIA[w]), [cap(DIA[(w + 1) % 7]), cap(DIA[(w + 6) % 7]), cap(DIA[(w + 3) % 7])], `¡Sí! El ${fecha(d, mm)} de ${y} cae ${DIA[w]}.`, 'Busca el número marcado y sube hasta la letra del día.') };
+}
+function fechaMasQ(type) {
+  const { m, y } = randMonth(), n = MD.daysIn(m, y);
+  if (type === 'ayer') { // ayer, mañana, pasado mañana
+    const d = rnd(3, n - 2), w = MD.wd(d, m, y), k = pick([1, -1, 2, -2], 1)[0], r = d + k, wr = (w + k + 7) % 7;
+    const txt = { 1: 'mañana', '-1': 'ayer', 2: 'pasado mañana', '-2': 'anteayer' }[k];
+    const f = (dd, ww) => `${cap(DIA[ww])} ${dd}`;
+    return { prompt: `Hoy es ${DIA[w]} ${d}. ¿Y ${txt}?`, voice: `Hoy es ${DIA[w]} ${d} de ${MES[m]}. ¿Qué día es ${txt}?`, cls: 'txt', shape: shp(MD.cal(m, y, { mark: [d] })),
+      opts: tOpts(f(r, wr), [f(d - k, (w - k + 7) % 7), f(r + (k > 0 ? 1 : -1), (wr + (k > 0 ? 1 : 6)) % 7), f(d + 7, w)], `¡Sí! ${cap(txt)} es ${DIA[wr]} ${r}.`, k > 0 ? 'Mañana es el día que viene; pasado mañana, el que sigue.' : 'Ayer es el día que pasó; anteayer, el de antes.') };
+  }
+  // horario de la biblioteca
+  const days = pick([[0, 2, 4], [1, 3], [0, 1, 2, 3, 4], [1, 2, 3], [0, 4], [2, 3, 4, 5]], 1)[0], h1 = pick([9, 10, 2, 3], 1)[0], d = pick([1, 2, 3], 1)[0];
+  const [h2] = addMin(h1, 0, d * 60), place = pick(['Biblioteca', 'Taller de arte', 'Piscina', 'Ludoteca'], 1)[0];
+  if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
+    opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${days.map(i => DIA[i]).join(', ')}.`, 'Cuenta los días pintados.', 7) };
+  return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
+    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} son ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
+}
+const tkey = M => (M.ap === 'PM' ? 12 : 0) + (M.hh % 12) + M.m2 / 60;
+function relojMasQ() { // ¿qué pasa primero?
+  let ms; do { ms = pick(MOMENTS, 3).map(M => ({ ...M, hh: pick(M.h, 1)[0], m2: pick([0, 30], 1)[0] })); } while (new Set(ms.map(tkey)).size < 3);
+  const first = ms.reduce((a, b) => tkey(a) < tkey(b) ? a : b);
+  return { prompt: '¿Qué pasa primero en el día?', cls: 'txt',
+    opts: ms.map(M => ({ html: `${M.n} ${dt(M.hh, M.m2, M.ap)}`, ok: M === first, say: `¡Sí! ${first.n}, a ${horaW(first.hh, first.m2)} ${first.ap === 'AM' ? 'de la mañana' : 'de la tarde'} es lo más temprano.`, hint: 'Primero va la mañana (AM) y después la tarde (PM). Después mira la hora.' })) };
+}
+function sobraQ() { // ¿qué dato no necesitas?
+  const h = rnd(2, 5), d = pick([60, 90, 120], 1)[0], k = rnd(2, 6), S = pick([
+    { a: `Sofía entra a natación a las ${h}:00.`, b: `Lleva ${k} toallas.`, c: `La clase dura ${durW(d)}.`, q: '¿A qué hora sale?' },
+    { a: `La película empieza a las ${h}:00.`, b: `Compraron ${k} bolsas de cabritas.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El cumpleaños empieza a las ${h}:00.`, b: `Van ${k + 8} niños.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El tren sale a las ${h}:00.`, b: `Tiene ${k} vagones.`, c: `El viaje dura ${durW(d)}.`, q: '¿A qué hora llega?' },
+  ], 1)[0];
+  return { prompt: '¿Qué dato NO necesitas?', voice: `${S.a} ${S.b} ${S.c} ${S.q} ¿Qué dato no necesitas para responder?`, cls: 'txt',
+    shape: shp(`<p class="mstory">${S.a} ${S.b} ${S.c} <b>${S.q}</b></p>`),
+    opts: shuffle([[S.a, false], [S.b, true], [S.c, false]]).map(([t, ok]) => ({ html: t, ok, say: '¡Sí! Ese dato sobra: no sirve para saber la hora.', hint: 'Para saber la hora necesitas cuándo empieza y cuánto dura.' })) };
+}
+function objetoMasQ(type) {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
+  if (type === 'pasos') { // pasos largos y cortos
+    const n = rnd(3, 4), big = pick(['La profe', 'El papá', 'El abuelo', 'La tía'], 1)[0], kid = pick(['Ana', 'Tomás', 'Sofía', 'Benja', 'Poli'], 1)[0];
+    const ask = Math.random() < .5;
+    return { prompt: ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?', voice: `${big} y ${kid} miden la alfombra con pasos. ${big} da pasos largos y ${kid}, pasos cortos. ${ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?'}`, cls: 'txt',
+      shape: `<div class="nshape mcomp">${MD.measure('cinta', n, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', n * 2, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">${big}: pasos largos · ${kid}: pasos cortos</span></div>`,
+      opts: [[big, !ask], [kid, ask], ['Los dos igual', false]].map(([t, ok]) => ({ html: t, ok, say: ask ? `¡Sí! Con pasos cortos se necesitan más pasos.` : '¡Sí! Con pasos largos se necesitan menos pasos.', hint: 'Si el paso es más corto, cabe más veces.' })) };
+  }
+  // bien: ¿quién midió bien?
+  const n = rnd(4, 5), bads = pick(['gap', 'late', 'over'], 2), mk = b => MD.measure(k, n, 'clip', { u: 28, bad: b, cls: 'mgo' });
+  return { prompt: '¿Quién midió bien?', voice: `Tres amigos midieron ${art} con clips. ¿Quién midió bien?`,
+    opts: shuffle([{ html: mk(''), ok: true }, ...bads.map(b => ({ html: mk(b), ok: false, hint: b === 'gap' ? 'Ahí quedaron espacios entre los clips.' : b === 'late' ? 'Ahí no partió en la punta.' : 'Ahí los clips quedaron montados.' }))]).map(o => ({ ...o, say: '¡Sí! Desde la punta, uno al lado del otro, sin espacios y sin montarlos.' })) };
+}
+const MASM = [['una puerta', true], ['un bus', true], ['una cama', true], ['un árbol', true], ['la pizarra', true], ['un lápiz', false], ['una goma', false], ['un cuaderno', false], ['una cuchara', false], ['tu zapato', false], ['un plátano', false]];
+function cmMasQ(type) {
+  if (type === 'rep') { // la regla que calza con los datos
+    const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], len = rnd(3, 6), cm = 8, mk = (from, l) => MD.ruler(cm, { obj: { k, from, len: l }, U: 22 }).replace('class="grp mg rul', 'class="grp mg rul mgo');
+    return { prompt: `${cap(art)} mide ${len} cm. ¿Qué regla lo muestra?`, voice: `${cap(art)} mide ${len} centímetros. ¿Qué regla lo muestra bien?`,
+      opts: shuffle([[0, len, true], [0, len + 1, false], [2, len, false]].map(([f, l, ok]) => ({ html: mk(f, l), ok, say: `¡Sí! Parte en 0 y llega al ${len}.`, hint: ok ? '' : f ? `Esa mide ${len} cm, pero no parte en 0: llega al ${f + len}.` : `Esa llega al ${l}: mide ${l} cm.` }))) };
+  }
+  if (type === 'salto') {
+    const n = rnd(3, 7);
+    return { prompt: '¿Cuántos metros avanzó?', voice: `La ranita salta 1 metro en cada salto. Da ${n} saltos. ¿Cuántos metros avanzó?`, shape: shp(MD.saltos(n), `1 salto = 1 metro`),
+      opts: nOpts(n, [n + 1, n - 1, n * 2], `¡Sí! ${n} saltos de 1 metro son ${n} metros.`, 'Cuenta los saltos: cada uno es 1 metro.', 20).map(o => ({ ...o, html: `${o.html} m` })) };
+  }
+  // estima: ¿qué mide más (o menos) de 1 metro?
+  const more = Math.random() < .5, right = pick(MASM.filter(x => x[1] === more), 1)[0], wr = pick(MASM.filter(x => x[1] !== more), 2);
+  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt', shape: shp(MD.ruler(10, {}), '1 metro = 100 cm'),
+    opts: shuffle([right, ...wr]).map(([t, b]) => ({ html: cap(t), ok: t === right[0], say: `¡Sí! ${cap(right[0])} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es más o menos desde el suelo hasta tu cintura.' })) };
+}
+
+Object.assign(NQ, {
+  ca_falta: () => calMasQ('falta'), ca_inicio: () => calMasQ('inicio'), ca_verdad: () => calMasQ('verdad'), ca_efem: () => calMasQ('efem'),
+  fe_ayer: () => fechaMasQ('ayer'), fe_hor: () => fechaMasQ('hor'), re_orden: relojMasQ, ti_sobra: sobraQ,
+  ob_pasos: () => objetoMasQ('pasos'), ob_bien: () => objetoMasQ('bien'), cm_rep: () => cmMasQ('rep'), cm_salto: () => cmMasQ('salto'), cm_estima: () => cmMasQ('estima'),
+});
+Object.assign(N_TOPIC, { ca_falta: 'mcal', ca_inicio: 'mcal', ca_verdad: 'mcal', ca_efem: 'mcal', fe_ayer: 'mfecha', fe_hor: 'mfecha', re_orden: 'mreloj', ti_sobra: 'mtiempo',
+  ob_pasos: 'mobjeto', ob_bien: 'mobjeto', cm_rep: 'mcm', cm_salto: 'mcm', cm_estima: 'mcm' });
+
+Object.assign(NQ, {
+  ca_wd: () => calQ('wd'), ca_nth: () => calQ('nth'), ca_mes: () => calQ('mes'), ca_dias: () => calQ('dias'),
+  fe_simp: () => fechaQ('simp'), fe_des: () => fechaQ('des'), fe_sem: () => fechaQ('sem'), fe_mes: () => fechaQ('mes'),
+  re_leer: () => relojQ('leer'), re_pic: () => relojQ('pic'), re_ampm: () => relojQ('ampm'), re_ampm2: () => relojQ('ampm2'), re_dato: () => relojQ('dato'),
+  ti_mas: () => tiempoQ('mas'), ti_dura: () => tiempoQ('dura'), ti_cuento: () => tiempoQ('cuento'),
+  ob_cuenta: () => objetoQ('cuenta'), ob_comp: () => objetoQ('comp'), ob_unidad: () => objetoQ('unidad'),
+  cm_regla: () => cmQ('regla'), cm_trampa: () => cmQ('trampa'), cm_um: () => cmQ('um'), cm_metro: () => cmQ('metro'),
+});
+Object.assign(N_TOPIC, { ca_wd: 'mcal', ca_nth: 'mcal', ca_mes: 'mcal', ca_dias: 'mcal', fe_simp: 'mfecha', fe_des: 'mfecha', fe_sem: 'mfecha', fe_mes: 'mfecha',
+  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
+  ob_cuenta: 'mobjeto', ob_comp: 'mobjeto', ob_unidad: 'mobjeto', cm_regla: 'mcm', cm_trampa: 'mcm', cm_um: 'mcm', cm_metro: 'mcm' });
+
+/* respuestas largas: van en columna (clase vopt), para que quepan en el celular de pie */
+const txtLen = h => String(h).replace(/<[^>]+>/g, '').trim().length;
+for (const k of Object.keys(N_TOPIC).filter(k => /^(ca|fe|re|ti|ob|cm)_/.test(k))) {
+  const g = NQ[k];
+  NQ[k] = () => { const q = g(); if (q.opts.some(o => txtLen(o.html) > 11) || q.opts.reduce((t, o) => t + txtLen(o.html), 0) > 21) q.cls = (q.cls || '') + ' vopt'; return q; };
+}
+
+/* ---------- islas del capítulo ---------- */
+const MEDS = [
+  { id: 'mcal', title: 'El calendario', short: 'Calendario', isle: 'el calendario', c: '#ff5c7a', d: '#d63a5a', l: '#ffd3dc', chips: ['7 días', '12 meses'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'Días, semanas y meses' }, { k: 'g1', t: '¿Qué día es?', sub: 'Busca en el calendario' }, { k: 'g2', t: 'Los meses', sub: 'Antes, después y sus días' }] },
+  { id: 'mfecha', title: 'Fechas y semanas', short: 'Fechas', isle: 'las fechas', c: '#ff9f1c', d: '#e07b00', l: '#ffe3bf', chips: ['14/05/26', '+7 días'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'Escribir fechas' }, { k: 'g1', t: 'Fechas cortas', sub: 'Día, mes y año' }, { k: 'g2', t: 'Salta semanas', sub: 'Una semana después' }] },
+  { id: 'mreloj', title: 'El reloj digital', short: 'Reloj', isle: 'el reloj digital', c: '#2ec4b6', d: '#1f9e92', l: '#c3f1ec', chips: ['7:00', '7:30'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'En punto y y media' }, { k: 'g1', t: '¿Qué hora es?', sub: 'Lee el reloj' }, { k: 'g2', t: 'Mañana y noche', sub: 'AM y PM' }] },
+  { id: 'mtiempo', title: '¿Cuánto tiempo pasa?', short: '¿Cuánto pasa?', isle: 'el tiempo que pasa', c: '#4ea8ff', d: '#2a7fd6', l: '#cfe6ff', chips: ['Media hora', 'Duró 2 horas'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'Antes, después y cuánto dura' }, { k: 'g1', t: 'Avanza el reloj', sub: 'Media hora y una hora' }, { k: 'g2', t: '¿Cuánto duró?', sub: 'Cuentos con horas' }] },
+  { id: 'mobjeto', title: 'Medir con objetos', short: 'Con objetos', isle: 'medir con objetos', c: '#9b6bff', d: '#7447e0', l: '#e0d3ff', chips: ['5 clips', 'Más largo'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'Cuántas veces cabe' }, { k: 'g1', t: 'Cuenta clips', sub: 'Mide con clips, gomas y cubos' }, { k: 'g2', t: '¿Cuál es más largo?', sub: 'Compara medidas' }] },
+  { id: 'mcm', title: 'Centímetros y metros', short: 'cm y m', isle: 'los centímetros y metros', c: '#22c58b', d: '#14996a', l: '#c9f5e4', chips: ['1 m = 100 cm', 'Regla'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'La regla y el metro' }, { k: 'g1', t: 'Usa la regla', sub: 'Mide en centímetros' }, { k: 'g2', t: '¿cm o m?', sub: 'Elige la unidad' }] },
+].map(T => ({ ...T, kind: 'num', name: T.title, ch: 6 }));
+/* íconos: tarjeta del juego, mapa, isla y stickers (white = blanco sobre el color de la burbuja del mapa) */
+const MEICON = {
+  mcal: w => `<rect x="12" y="18" width="76" height="70" rx="12" fill="${w ? 'rgba(255,255,255,.25)' : '#fff'}" stroke="${w ? '#fff' : '#d63a5a'}" stroke-width="5"/><path d="M12 30Q12 18 24 18H76Q88 18 88 30V38H12Z" fill="${w ? '#fff' : '#ff5c7a'}"/><rect x="30" y="8" width="8" height="18" rx="4" fill="${w ? '#fff' : '#4a4060'}"/><rect x="62" y="8" width="8" height="18" rx="4" fill="${w ? '#fff' : '#4a4060'}"/>`
+    + Array.from({ length: 9 }, (_, i) => `<rect x="${22 + (i % 3) * 20}" y="${46 + Math.floor(i / 3) * 13}" width="14" height="9" rx="3" fill="${w ? '#fff' : i === 4 ? '#ffc233' : '#dfe3ff'}"/>`).join(''),
+  mfecha: w => `<rect x="10" y="22" width="80" height="56" rx="14" fill="${w ? 'rgba(255,255,255,.25)' : '#fff'}" stroke="${w ? '#fff' : '#e07b00'}" stroke-width="5"/><text x="50" y="60" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="24" fill="${w ? '#fff' : '#e07b00'}">14/05</text>`,
+  mreloj: w => `<rect x="8" y="20" width="84" height="58" rx="18" fill="${w ? 'rgba(255,255,255,.25)' : '#2ec4b6'}" stroke="${w ? '#fff' : '#1f9e92'}" stroke-width="5"/><rect x="18" y="30" width="64" height="32" rx="9" fill="${w ? '#fff' : '#2a2238'}"/><text x="50" y="56" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="25" fill="${w ? '#1f9e92' : '#8dffc4'}">7:30</text><rect x="26" y="78" width="12" height="8" rx="4" fill="${w ? '#fff' : '#1f9e92'}"/><rect x="62" y="78" width="12" height="8" rx="4" fill="${w ? '#fff' : '#1f9e92'}"/>`,
+  mtiempo: w => `<path d="M28 12H72M28 88H72M32 12Q32 40 50 50Q32 60 32 88M68 12Q68 40 50 50Q68 60 68 88" fill="none" stroke="${w ? '#fff' : '#2a7fd6'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 28Q50 36 62 28Q58 42 50 46Q42 42 38 28ZM36 84Q38 66 50 62Q62 66 64 84Z" fill="${w ? '#fff' : '#ffc233'}"/>`,
+  mobjeto: w => `<rect x="10" y="26" width="80" height="16" rx="8" fill="${w ? '#fff' : '#9b6bff'}" stroke="${w ? '#fff' : '#7447e0'}" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<rect x="${12 + i * 20}" y="58" width="16" height="10" rx="5" fill="none" stroke="${w ? '#fff' : ['#ff8cbf', '#5fb0ff', '#ffd23c', '#5fd6b0'][i]}" stroke-width="4"/>`).join('') + `<path d="M10 48V74M90 48V74" stroke="${w ? '#fff' : '#ff4d64'}" stroke-width="3" stroke-dasharray="4 3"/>`,
+  mcm: w => `<rect x="6" y="34" width="88" height="32" rx="8" fill="${w ? 'rgba(255,255,255,.25)' : '#ffd23c'}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${14 + i * 9} 34v${i % 2 ? 7 : 13}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="3"/>`).join('') + `<text x="50" y="62" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="15" fill="${w ? '#fff' : '#a87200'}">cm</text>`,
+};
+MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
+const _numIconMed = numIcon;
+numIcon = (id, white) => MEICON[id] ? `<svg viewBox="0 0 100 100">${MEICON[id](white)}</svg>` : _numIconMed(id, white);
+CH[6] = {
+  nodes: ['intro6', ...MEDS.map(T => T.id), 'challengeMed'], intro: 'intro6', chal: 'challengeMed', figs: MEDS, label: '<span class="cn">6 · </span>Medición', nm: 'Medición',
+  ico: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#22c58b"/><rect x="4" y="9" width="16" height="7" rx="2" fill="#ffd23c"/><path d="M6 9v3M9 9v2M12 9v3M15 9v2M18 9v3" stroke="#a87200" stroke-width="1.2"/></svg>',
+  introLabel: 'Medir', sticker: () => [gx('Medidora', 'Medidor'), 'Qué es medir'], chalTitle: 'Gran Desafío de Medición', champ: () => gx('una campeona', 'un campeón') + ' de la medición',
+  hello: n => `¡${gx('Bienvenida', 'Bienvenido')} al capítulo de la medición, ${n}! Toca la isla verde.`,
+  chalN: 10, types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
+};
+
+/* ---------- juegos ---------- */
+/* cada juego: 5 preguntas sacadas al azar de su bolsa (sin repetir tipo seguido), para que se sienta siempre nuevo */
+const bag = (gens, n = 5) => { const out = []; let last = null; while (out.length < n) { const g = pick(gens, 1)[0]; if (g !== last || gens.length === 1) { out.push(g); last = g; } } return out; };
+NUMGAME.mcal = {
+  g1: F => quizGame(F, 'g1', bag([NQ.ca_wd, NQ.ca_nth, NQ.ca_efem, NQ.ca_verdad, NQ.ca_falta]), '¡Encontraste todos los días!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ca_mes, NQ.ca_dias, NQ.ca_inicio, NQ.ca_falta]), '¡Ya conoces los meses!'),
+};
+NUMGAME.mfecha = {
+  g1: F => quizGame(F, 'g1', bag([NQ.fe_simp, NQ.fe_des, NQ.fe_ayer]), '¡Leíste todas las fechas!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.fe_sem, NQ.fe_mes, NQ.fe_hor]), '¡Saltaste semanas y meses!'),
+};
+NUMGAME.mreloj = {
+  g1: F => quizGame(F, 'g1', bag([NQ.re_leer, NQ.re_pic]), '¡Leíste todos los relojes!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_ampm2, NQ.re_orden, NQ.re_dato]), '¡Ya sabes de la mañana a la noche!'),
+};
+NUMGAME.mtiempo = {
+  g1: F => quizGame(F, 'g1', bag([NQ.ti_mas]), '¡Moviste todos los relojes!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra]), '¡Calculaste todo el tiempo!'),
+};
+NUMGAME.mobjeto = {
+  g1: F => quizGame(F, 'g1', bag([NQ.ob_cuenta, NQ.ob_bien, NQ.ob_unidad, NQ.ob_cuenta]), '¡Mediste todo!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.ob_comp, NQ.ob_pasos, NQ.ob_unidad]), gx('¡Comparaste como experta!', '¡Comparaste como experto!')),
+};
+NUMGAME.mcm = {
+  g1: F => quizGame(F, 'g1', bag([NQ.cm_regla, NQ.cm_trampa, NQ.cm_rep, NQ.cm_regla]), '¡Mediste con la regla!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima]), '¡Ya sabes cuándo usar cm y m!'),
+};
+
+/* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
+const MEGEN = {
+  mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias, NQ.ca_falta, NQ.ca_inicio, NQ.ca_verdad, NQ.ca_efem], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes, NQ.fe_ayer, NQ.fe_hor],
+  mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
+  mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima],
+};
+for (const T of MEDS) {
+  const topic = { id: T.id, ch: 6, name: T.title, learned: () => !!prog(T.id).lesson, gen: () => pick(MEGEN[T.id], 1)[0]() };
+  TOPICS.push(topic); TOP[T.id] = topic;
+}
+
+/* ---------- lección de inicio: ¿qué es medir? ---------- */
+/* tocar cada unidad bajo el objeto para medirlo (se encienden y se cuentan) */
+function stepTapUnits(b, ctx, k, n, unit, done) {
+  const [, uN] = MD.UNAME[unit];
+  b.innerHTML = `<div class="col">${MD.measure(k, n, unit, { show: false, tap: true, u: unit === 'cubo' ? 26 : 32 })}<div class="counter"><b class="cnt">0</b> ${uN}</div></div>`;
+  let c = 0;
+  $$('.mu', b).forEach(u => u.onclick = () => {
+    if (+u.dataset.i !== c) { sfx.bad(); poli.oops('Empieza por la punta de la izquierda, uno al lado del otro.'); return; }
+    u.classList.remove('off'); u.classList.add('lit'); c++;
+    $('.cnt', b).textContent = c; sfx.tap(c); speak(String(c));
+    if (c === n) setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer(done); ctx.unlock(); }, 450);
+  });
+}
+function lessonIntroMed() {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], n = rnd(4, 6);
+  runSteps([
+    { say: `¡Hola, ${save.name}! Medir es saber cuánto. Cuánto mide algo de largo, o cuánto tiempo pasa.`,
+      render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.ruler(8, { obj: { k: 'lapiz', from: 0, len: 6 } })}<p>¿Cuánto mide?</p></div><div class="panel">${MD.clock(9, 30, { col: 'rosa' })}<p>¿Cuánto tiempo pasa?</p></div></div>` },
+    { gate: true, say: `Midamos ${art} con clips. Toca cada clip, desde la punta de la izquierda.`,
+      render: (b, c) => stepTapUnits(b, c, k, n, 'clip', `¡${cap(art)} mide ${n} clips! Medir es contar cuántas veces cabe algo.`) },
+    { say: 'El tiempo también se mide. Con el calendario contamos los días, las semanas y los meses. Con el reloj, las horas.',
+      render: b => { const d = new Date(); b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.cal(d.getMonth(), d.getFullYear(), { mark: [d.getDate()] })}<p>Hoy</p></div><div class="panel">${MD.clock(8, 0, { ap: 'AM' })}<p>Las ocho en punto</p></div></div>`; } },
+    askStep('Ahora tú. ¿Cuál es más largo?', NQ.ob_comp),
+    doneStep('intro6', '¡Muy bien!', 'Se abre la isla del calendario', `¡Genial, ${save.name}! Ya sabes qué es medir.`),
+  ], () => go('map'), '#1b9f72');
+}
+
+/* ---------- pasos que se tocan (lecciones) ---------- */
+/* tocar los días de la semana en orden */
+function stepTapWeek(b, ctx) {
+  const full = innerWidth > innerHeight;
+  b.innerHTML = `<div class="col">${MD.week({ tap: true, full })}<div class="counter"><b class="cnt">0</b> días</div></div>`;
+  let c = 0;
+  const bind = () => $$('.wd', b).forEach(g => g.onclick = () => {
+    const i = +g.dataset.w; if (i < c) return;
+    if (i > c) { sfx.bad(); poli.oops(`Toca primero el ${DIA[c]}.`); return; }
+    c++; $('.cnt', b).textContent = c; sfx.tap(c); speak(cap(DIA[i]));
+    $('svg.week', b).outerHTML = MD.week({ tap: true, full, mark: Array.from({ length: c }, (_, k) => k) }); bind();
+    if (c === 7) setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡7 días! Lunes, martes, miércoles, jueves, viernes, sábado y domingo: eso es una semana.'); ctx.unlock(); }, 400);
+  });
+  bind();
+}
+/* tocar un día en el calendario */
+function stepTapCal(b, ctx, m, y, target, { mark = [], right, wrong } = {}) {
+  b.innerHTML = `<div class="col">${MD.cal(m, y, { tap: true, mark })}</div>`;
+  $$('.cd', b).forEach(g => g.onclick = () => {
+    const d = +g.dataset.d;
+    if (d !== target) { sfx.bad(); poli.oops(wrong(d)); return; }
+    $('svg.cal', b).outerHTML = MD.cal(m, y, { mark, ring: [target] }); sfx.ok(); poli.cheer(right); ctx.unlock();
+  });
+}
+/* reloj que avanza de media hora en media hora con un botón, hasta llegar a la hora pedida */
+function stepClock(b, ctx, h, mi, n, { col = 'menta', top = 'boton', done }) {
+  let k = 0, [hh, mm] = [h, mi];
+  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${durW(k * 30) || '0'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
+    $('.mbtn', b).onclick = () => { if (k >= n) return; k++; [hh, mm] = addMin(h, mi, k * 30); sfx.tap(k); draw(); speak(cap(horaW(hh, mm)));
+      if (k === n) { $('.mbtn', b).disabled = true; setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer(done(hh, mm)); ctx.unlock(); }, 450); } };
+    if (k >= n) $('.mbtn', b).disabled = true; };
+  draw();
+}
+/* tocar el número de la regla donde termina el objeto */
+function stepTapRuler(b, ctx, k, from, len, done) {
+  b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k, from, len }, tap: true })}</div>`;
+  $$('.rn', b).forEach(g => g.onclick = () => {
+    const n = +g.dataset.n;
+    if (n !== from + len) { sfx.bad(); poli.oops(n < from + len ? 'Sigue un poco más: mira dónde termina la punta.' : 'Te pasaste: mira dónde termina la punta.'); return; }
+    sfx.ok(); g.classList.add('on'); poli.cheer(done); ctx.unlock();
+  });
+}
+const tagOk = (ok, html, p) => `<div class="panel"><span class="tagx" style="background:${ok ? 'var(--good)' : '#ff8a3d'}">${ok ? '✓ Bien' : '✗ Mal'}</span>${html}<p>${p}</p></div>`;
+
+/* ---------- lecciones de las islas ---------- */
+NUMLESSON.mcal = F => {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear(), t = rnd(10, 20), w = MD.wd(t, m, y);
+  runSteps([
+    { gate: true, say: 'Una semana tiene 7 días. Tócalos en orden, desde el lunes.', render: (b, c) => stepTapWeek(b, c) },
+    { say: 'Un año tiene 12 meses: enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre y diciembre.',
+      render: b => b.innerHTML = `<div class="col">${monthsStrip(m)}<span class="sub">12 meses · el pintado es este mes</span></div>` },
+    { say: 'Los meses tienen 30 o 31 días. Febrero es el más corto: tiene 28, y cada 4 años, 29.',
+      render: b => b.innerHTML = `<div class="ttab mdays">${MES.map((nm, i) => `<span>${cap(nm)} <b>${MD.daysIn(i, y)}</b></span>`).join('')}</div>` },
+    { gate: true, say: `En el calendario, cada columna es un día de la semana. Toca el ${t}.`,
+      render: (b, c) => stepTapCal(b, c, m, y, t, { right: `¡Ahí está! Sube por su columna: el ${t} es ${DIA[w]}.`, wrong: d => `Ese es el ${d}. Busca el ${t}.` }) },
+    askStep('Ahora tú. ¿Qué día de la semana es?', NQ.ca_wd),
+    doneStep(F.id, '¡Lección completa!', 'Días, semanas y meses', `¡Muy bien, ${save.name}! Ya sabes leer el calendario.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mfecha = F => {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear(), yy = String(y).slice(2), d = rnd(3, 12), n0 = rnd(2, 6);
+  runSteps([
+    { say: `Una fecha dice el día, el mes y el año. Por ejemplo: ${d} de ${MES[m]} de ${y}.`, render: b => b.innerHTML = mBig6(`${d} de ${MES[m]} de ${y}`, 'Forma larga') },
+    { say: `También se escribe corta, con números: día, mes y año. ${cap(MES[m])} es el mes ${m + 1}.`,
+      render: b => b.innerHTML = `<div class="col"><span class="fecha">${pad2(d)}/${pad2(m + 1)}/${yy}</span><div class="fparts"><span>día</span><span>mes</span><span>año</span></div></div>` },
+    { gate: true, say: `Una semana son 7 días. En el calendario, una semana después queda justo abajo. Toca la fecha una semana después del ${n0}.`,
+      render: (b, c) => stepTapCal(b, c, m, y, n0 + 7, { mark: [n0], right: `¡Sí! ${n0} más 7 es ${n0 + 7}: justo abajo.`, wrong: x => x === n0 ? `Ese es el ${n0}. Baja una fila.` : 'Busca justo abajo, en la misma columna.' }) },
+    askStep('Ahora tú. ¿Qué fecha es?', NQ.fe_simp),
+    askStep('¿Y una semana después?', NQ.fe_sem),
+    doneStep(F.id, '¡Lección completa!', 'Fechas largas, cortas y semanas', `¡Excelente, ${save.name}! Ya sabes escribir fechas.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mreloj = F => runSteps([
+  { say: 'Este es un reloj digital. Antes de los dos puntos va la hora; después, los minutos.',
+    render: b => b.innerHTML = `<div class="col">${MD.clock(3, 0, { col: 'azul', top: 'gato' })}<div class="fparts"><span>hora</span><span>:</span><span>minutos</span></div></div>` },
+  { say: 'Si dice cero cero, es en punto. Si dice treinta, es y media.',
+    render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(4, 0, { col: 'menta', top: 'oso' })}<p>Las cuatro en punto</p></div><div class="panel">${MD.clock(4, 30, { col: 'rosa', top: 'conejo' })}<p>Las cuatro y media</p></div></div>` },
+  { gate: true, say: 'Toca el botón para que el reloj avance media hora. Llega hasta las nueve.', render: (b, c) => stepClock(b, c, 7, 0, 4, { col: 'lila', done: () => '¡Las nueve en punto! Cada media hora son 30 minutos.' }) },
+  { say: 'AM es de la mañana, antes del mediodía. PM es de la tarde y de la noche, después del mediodía.',
+    render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(8, 0, { ap: 'AM', col: 'amarillo', top: 'antena' })}<p>${MD.mom('sol')} 8:00 AM · desayuno</p></div><div class="panel">${MD.clock(8, 0, { ap: 'PM', col: 'lila', top: 'gato' })}<p>${MD.mom('luna')} 8:00 PM · pijama</p></div></div>` },
+  { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
+    render: b => b.innerHTML = `<div class="ttab t1"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
+  askStep('Ahora tú. ¿Qué hora marca?', NQ.re_leer),
+  askStep('¿Es AM o PM?', NQ.re_ampm),
+  doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
+], () => go('island', { id: F.id }), F.d);
+NUMLESSON.mtiempo = F => runSteps([
+  { say: 'Media hora después de las tres son las tres y media. Y media hora después, ¡las cuatro!',
+    render: b => b.innerHTML = `<div class="nshape"><div class="clk2 clk3"><div>${MD.clock(3, 0, { col: 'azul', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(3, 30, { col: 'menta', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(4, 0, { col: 'rosa', top: 'boton', small: true })}</div></div><span class="mcap">+ media hora · + media hora</span></div>` },
+  { gate: true, say: 'El taller empieza a las dos y dura una hora y media. Avanza el reloj de media hora en media hora.',
+    render: (b, c) => stepClock(b, c, 2, 0, 3, { col: 'naranja', done: () => '¡Termina a las tres y media! Media hora, una hora, una hora y media.' }) },
+  { say: 'Para saber cuánto duró algo, cuenta desde que empieza hasta que termina. De las nueve a las once: diez, once. ¡Dos horas!',
+    render: b => b.innerHTML = `<div class="nshape"><div class="clk2"><div>${MD.clock(9, 0, { col: 'azul', top: 'oso', small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(11, 0, { col: 'rosa', top: 'oso', small: true })}<span class="mcap">Termina</span></div></div>${seqHtml([9, 10, 11], { hops: true })}<span class="mcap">Duró 2 horas</span></div>` },
+  askStep('Ahora tú. ¿Qué hora es?', NQ.ti_mas),
+  askStep('¿Cuánto tiempo duró?', NQ.ti_dura),
+  doneStep(F.id, '¡Lección completa!', 'Antes, después y cuánto dura', `¡Lo lograste, ${save.name}! Ya sabes cuánto tiempo pasa.`),
+], () => go('island', { id: F.id }), F.d);
+NUMLESSON.mobjeto = F => {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], n = rnd(3, 5), k2 = pick(MD.LONG_K.filter(x => x !== k), 1)[0];
+  runSteps([
+    { gate: true, say: `Midamos ${art} con gomas. Toca cada goma, desde la punta de la izquierda.`, render: (b, c) => stepTapUnits(b, c, k, n, 'goma', `¡${cap(art)} mide ${n} gomas!`) },
+    { say: 'Para medir bien: desde la punta, una al lado de la otra, sin espacios y sin montarlas.',
+      render: b => b.innerHTML = `<div class="duo mduo">${tagOk(true, MD.measure(k2, 4, 'clip', { u: 28 }), 'Sin espacios')}${tagOk(false, MD.measure(k2, 4, 'clip', { u: 28, bad: 'gap' }), 'Con espacios')}</div>` },
+    { say: 'Si mides con algo más chico, cabe más veces. Esta cinta mide 3 gomas, pero 6 cubos.',
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'goma', { u: 44, cc: 'rosa' })}${MD.measure('cinta', 6, 'cubo', { u: 22, cc: 'rosa' })}<span class="mcap">3 gomas · 6 cubos</span></div>` },
+    { say: 'Con los pasos pasa lo mismo: los de un adulto son largos y los tuyos, cortos. Por eso tú das más pasos.',
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">3 pasos largos · 6 pasos cortos</span></div>` },
+    askStep('Ahora tú. ¿Cuánto mide?', NQ.ob_cuenta),
+    askStep('¿Quién midió bien?', NQ.ob_bien),
+    doneStep(F.id, '¡Lección completa!', 'Cuántas veces cabe', `¡Excelente, ${save.name}! Ya sabes medir con objetos.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mcm = F => {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], len = rnd(4, 8);
+  runSteps([
+    { say: 'Para que todos midamos igual, usamos el centímetro. En la regla, de un número al siguiente hay 1 centímetro.',
+      render: b => b.innerHTML = `<div class="col">${MD.ruler(10, {})}<div class="mbig">1 cm</div></div>` },
+    { gate: true, say: `${cap(art)} parte en el cero. Toca el número donde termina.`, render: (b, c) => stepTapRuler(b, c, k, 0, len, `¡Mide ${len} centímetros!`) },
+    { say: '¡Cuidado! Si no parte en el cero, cuenta los centímetros desde donde empieza. De 2 a 7 hay 5 centímetros.',
+      render: b => b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k: 'lapiz', from: 2, len: 5 } })}<span class="mcap">De 2 a 7: 5 cm</span></div>` },
+    { say: 'Para cosas grandes, como una puerta o el patio, usamos el metro. Un metro tiene 100 centímetros.',
+      render: b => b.innerHTML = mBig6('1 m <i>=</i> 100 cm', 'Lo chico en cm, lo grande en m') },
+    askStep('Ahora tú. ¿Cuánto mide?', NQ.cm_trampa),
+    askStep('¿Con qué medirías?', NQ.cm_um),
+    doneStep(F.id, '¡Lección completa!', 'La regla y el metro', `¡Muy bien, ${save.name}! Ya sabes medir en centímetros y metros.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+const mBig6 = (html, sub) => `<div class="col"><div class="mbig">${html}</div>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;

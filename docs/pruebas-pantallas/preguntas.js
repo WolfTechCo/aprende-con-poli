@@ -4,7 +4,8 @@ const { chromium } = require('playwright');
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8766/'); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
-    const keys = Object.keys(N_TOPIC).filter(k => /^m[s2e5]_/.test(k)), out = {};
+    const keys = Object.keys(N_TOPIC).filter(k => /^m[s2e5]_|^(ca|fe|re|ti|ob|cm)_/.test(k)), out = {};
+    const twoOk = new Set(['re_ampm', 'cm_um', 'cm_metro', 'ob_comp']); // preguntas de 2 opciones (AM o PM, cm o m, más o menos de 1 metro, cuál de los dos)
     const txt = h => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     for (const k of keys) {
       let bad = 0, ex = '';
@@ -14,7 +15,8 @@ const { chromium } = require('playwright');
         let prob = '';
         if (oks.length !== 1) prob = 'correctas=' + oks.length;
         else if (new Set(hs.map(String)).size !== hs.length) prob = 'repetidas';
-        else if (q.opts.length !== 3) prob = 'opciones=' + q.opts.length;
+        else if (q.opts.length !== 3 && !(twoOk.has(k) && q.opts.length === 2)) prob = 'opciones=' + q.opts.length;
+        else if (/undefined|NaN/.test(txt(q.prompt) + (q.voice || '') + hs.map(txt).join('') + (q.shape || ''))) prob = 'undefined';
         else if (nums.some(v => !Number.isInteger(v) || v <= 0 || v > 100)) prob = 'numero fuera ' + nums;
         else if (/[·]/.test((q.voice || '') + q.opts.map(o => (o.say || '') + (o.hint || '')).join(''))) prob = 'voz con punto';
         else { // nunca la multiplicación dada vuelta como opción incorrecta

@@ -17,7 +17,7 @@ const DEV = { tabV: [820, 1180], tabH: [1180, 820], celV: [390, 844], celH: [844
 const MODOS = { rapido: ['tabV', 'celV', 'celH'], completo: ['tabV', 'tabH', 'celV', 'celH', 'bajoV', 'bajoH1', 'bajoH2', 'pc', 'celV2'] };
 const [modo = 'rapido', capsArg = '5', tamArg] = process.argv.slice(2);
 const SIZES = tamArg ? tamArg.split(',') : MODOS[modo] || modo.split(',');
-const CAPS = capsArg === 'todos' ? ['general', 1, 2, 3, 4, 5] : capsArg.split(',').map(x => x === 'general' ? x : +x);
+const CAPS = capsArg === 'todos' ? ['general', 1, 2, 3, 4, 5, 6] : capsArg.split(',').map(x => x === 'general' ? x : +x);
 const PARALELO = Math.max(1, Math.min(SIZES.length, os.cpus().length));
 // pantallas donde se permite deslizar (CLAUDE.md): el mapa en celular, el Rincón de adultos y las novedades
 const DESLIZA = n => /^mapa|^adultos|^novedades/.test(n);
@@ -25,8 +25,8 @@ const DESLIZA = n => /^mapa|^adultos|^novedades/.test(n);
 const seed = () => { localStorage.clear(); for (const [k, v] of [['poli-recorrido-visto', '99'], ['poli-recorrido-ajustes-visto', '99'], ['poli-novedades-visto', '9.9.9']]) localStorage.setItem(k, v); };
 const fill = () => {
   addProfile('Ana', 'a'); save.voice = false;
-  for (const ch of [1, 2, 3, 4]) { const C = CH[ch]; prog(C.intro).lesson = true; C.figs.forEach(F => Object.assign(prog(F.id), { lesson: true, build: true, paint: true, hunt: true, g1: true, g2: true })); }
-  Object.assign(save, { challenge: 3, challenge3d: 3, challengeNum: 3, challengePat: 3, ch: 4 });
+  for (const ch of [1, 2, 3, 4, 5]) { const C = CH[ch]; prog(C.intro).lesson = true; C.figs.forEach(F => Object.assign(prog(F.id), { lesson: true, build: true, paint: true, hunt: true, g1: true, g2: true })); }
+  Object.assign(save, { challenge: 3, challenge3d: 3, challengeNum: 3, challengePat: 3, challengeMul: 3, ch: 4 });
   const now = Date.now(); save.stats = { udc: { n: 30, h: '111101111011111', last: now }, valor: { n: 8, h: '10101100', last: now }, poli: { n: 40, h: '11111111110111111111', last: now } };
   persist();
 };

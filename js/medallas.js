@@ -29,15 +29,21 @@ const MEDALS = [
 ];
 /* lo ganado no se pierde: una medalla que Poli ya anunció (save.badges) queda para siempre, aunque lleguen temas nuevos */
 const medalsEarned = () => MEDALS.filter(m => (save.badges || []).includes(m.id) || m.ok()).map(m => m.id);
-/* al llegar el capítulo 5, quien ya tenía todo lo de los capítulos 1 a 4 conserva «Mente brillante» y el rango más alto.
-   Se revisa una sola vez por jugador ('c5' en save.badges). Para otro capítulo nuevo: otra marca y el capítulo anterior */
+/* al llegar un capítulo nuevo, quien ya tenía todo lo de los capítulos anteriores conserva «Mente brillante» y el rango más alto.
+   Se revisa una sola vez por jugador y capítulo (marca 'c5', 'c6'… en save.badges). Para otro capítulo nuevo: agregar su número a NEWMARK */
+const NEWMARK = [5, 6];
 function keepEarned() {
   if (demoMode) return;
   const b = save.badges ||= [];
-  if (b.includes('c5')) return;
-  if (TOPICS.filter(T => T.ch <= 4).every(T => T.learned()) && !b.includes('mente')) b.push('mente');
-  if ([1, 2, 3, 4].every(k => chStars(k) === CH[k].figs.length * 3 + 4) && !b.includes('rey')) b.push('rey');
-  b.push('c5'); persist();
+  let changed = false;
+  for (const n of NEWMARK) {
+    if (b.includes('c' + n)) continue;
+    const prev = Object.keys(CH).map(Number).filter(k => k < n);
+    if (TOPICS.filter(T => T.ch < n).every(T => T.learned()) && !b.includes('mente')) b.push('mente');
+    if (prev.every(k => chStars(k) === CH[k].figs.length * 3 + 4) && !b.includes('rey')) b.push('rey');
+    b.push('c' + n); changed = true;
+  }
+  if (changed) persist();
 }
 
 /* anuncio de Poli en el mapa: medallas nuevas (una sola vez, con confeti) o la racha.
