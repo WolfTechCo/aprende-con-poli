@@ -1544,6 +1544,34 @@ svg.mg .bf-it.lit .bf-a{animation:mgLit .5s ease forwards}
 .opt .bf-st{vertical-align:-.2em}
 svg.meas .mu{transition:opacity .2s}
 svg.meas .mu.off{opacity:.2}
+.clkrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);justify-content:center;flex-wrap:wrap}
+.mbtn{font-size:clamp(18px,min(3vw,4vh),30px);padding:.35em .9em}
+.mbtn:disabled{opacity:.45}
+.fparts{display:flex;gap:clamp(10px,3vw,30px);justify-content:center}
+.fparts span{font-weight:800;font-size:clamp(16px,min(2.6vw,3.4vh),30px);background:#fff;border-radius:99px;padding:2px 16px;box-shadow:0 4px 0 #c7c9f0;color:var(--ink2)}
+.ttab.mdays{grid-template-columns:repeat(3,auto)}
+.ttab.mdays b{color:#d63a5a}
+.opt small.apw{display:block;font-size:.5em;line-height:1.1;opacity:.75}
+.opt svg.bf-st,.panel p svg.bf-st,.opt .dtime svg{width:1.15em;height:1.15em;vertical-align:-.2em}
+.clk3 svg.mg{max-width:28vw}
+#app.stage .stepbody .clk2.clk3 svg.mg{--mw:25cqw}
+#app.stage .stepbody .clk2 .seq{font-size:.8em}
+@container (orientation:portrait){
+  #app.stage .qwrap .opts:has(.opt.vopt){flex-direction:column;align-items:stretch;gap:1.4cqh;width:min(92cqw,560px)}
+  #app.stage .qwrap .opt.vopt{padding:1.1cqh 3cqw;font-size:clamp(18px,min(3.6cqh,6.4cqw),40px)}
+}
+@container (orientation:landscape){
+  #app.stage .stepbody svg.cal{--H:84cqh}
+  #app.stage .stepbody>.nshape:has(.seq) .clk2 svg.mg{--H:28cqh}
+  #app.stage .qwrap .opt.vopt{font-size:clamp(16px,min(7cqh,3.4cqw),40px)}
+}
+svg.rul .rn.on text{fill:#d42645}
+svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
+#app.stage .stepbody svg.week{--k:1.3}
+#app.stage .stepbody svg.week.wfull{--k:.9}
+#app.stage .stepbody svg.hor{--k:1.4}
+#app.stage .stepbody svg.salt{--k:1.3}
+#app.stage .stepbody svg.mstrip{--k:2}
 #app.stage .stepbody svg.cal{--k:1.5;--H:52cqh}
 #app.stage .stepbody svg.clk{--k:1.5}
 #app.stage .stepbody svg.meas{--k:1.8}

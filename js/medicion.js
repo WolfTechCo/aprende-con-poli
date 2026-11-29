@@ -238,7 +238,7 @@ function monthsStrip(mk) {
   const W = 4 * 76 + 8, H = 3 * 40 + 8;
   const g = MES.map((nm, i) => { const x = 4 + (i % 4) * 76, yy = 4 + Math.floor(i / 4) * 40, on = i === mk;
     return (on ? MD.gel(MD.R(x + 2, yy + 2, 72, 36, 12), MD.MCOL[i], 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="72" height="36" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
-      + MD.T(x + 38, yy + 27, 15, on ? cap(nm) : `${i + 1}`, on ? '#fff' : '#8a8fc0', on ? `stroke="${MD.PAL[MD.MCOL[i]][3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('');
+      + MD.T(x + 38, yy + 27, on && nm.length > 7 ? 12 : 15, on ? cap(nm) : `${i + 1}`, on ? '#fff' : '#8a8fc0', on ? `stroke="${MD.PAL[MD.MCOL[i]][3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('');
   return MD.svg(W, H, g, 'mstrip');
 }
 
@@ -295,6 +295,12 @@ function relojQ(type) {
     return { prompt: `Poli ${M.t} a ${hh === 1 ? 'la' : 'las'} ${hora(hh, m2)}. ¿AM o PM?`, voice: `Poli ${M.t} a ${horaW(hh, m2)}. ¿Es AM o PM?`, cls: 'txt',
       shape: shp(MD.clock(hh, m2, { col, ap: '?' })),
       opts: [{ html: `${MD.mom('sol')} AM<small class="apw">de la mañana</small>`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM<small class="apw">de la tarde o noche</small>`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
+  }
+  if (type === 'ampm2') { // con palabras: «las nueve de la noche» → 9:00 PM
+    const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0], w = M.ap === 'AM' ? 'de la mañana' : hh >= 7 && hh !== 12 ? 'de la noche' : 'de la tarde';
+    const other = M.ap === 'AM' ? 'PM' : 'AM', [h2] = addMin(hh, 0, 60);
+    return { prompt: `¿Qué reloj marca ${horaW(hh, m2)} ${w}?`, cls: 'txt vopt',
+      opts: shuffle([[hh, m2, M.ap], [hh, m2, other], [h2, m2, M.ap]]).map(([a, b, c]) => ({ html: dt(a, b, c), ok: a === hh && c === M.ap, say: `¡Sí! ${cap(horaW(hh, m2))} ${w} es ${hora(hh, m2)} ${M.ap}.`, hint: `${cap(w)} es ${M.ap}. Fíjate también en la hora.` })) };
   }
   // datos: 1 día = 24 horas, 1 hora = 60 minutos, media hora = 30 minutos
   const F = pick([['¿Cuántas horas tiene un día?', 24, [12, 30, 60], 'Un día completo, de noche a noche, tiene 24 horas.'], ['¿Cuántos minutos tiene una hora?', 60, [30, 24, 100], 'Una hora tiene 60 minutos.'], ['¿Cuántos minutos son media hora?', 30, [60, 15, 50], 'Media hora es la mitad de 60: 30 minutos.']], 1)[0];
@@ -479,14 +485,21 @@ Object.assign(N_TOPIC, { ca_falta: 'mcal', ca_inicio: 'mcal', ca_verdad: 'mcal',
 Object.assign(NQ, {
   ca_wd: () => calQ('wd'), ca_nth: () => calQ('nth'), ca_mes: () => calQ('mes'), ca_dias: () => calQ('dias'),
   fe_simp: () => fechaQ('simp'), fe_des: () => fechaQ('des'), fe_sem: () => fechaQ('sem'), fe_mes: () => fechaQ('mes'),
-  re_leer: () => relojQ('leer'), re_pic: () => relojQ('pic'), re_ampm: () => relojQ('ampm'), re_dato: () => relojQ('dato'),
+  re_leer: () => relojQ('leer'), re_pic: () => relojQ('pic'), re_ampm: () => relojQ('ampm'), re_ampm2: () => relojQ('ampm2'), re_dato: () => relojQ('dato'),
   ti_mas: () => tiempoQ('mas'), ti_dura: () => tiempoQ('dura'), ti_cuento: () => tiempoQ('cuento'),
   ob_cuenta: () => objetoQ('cuenta'), ob_comp: () => objetoQ('comp'), ob_unidad: () => objetoQ('unidad'),
   cm_regla: () => cmQ('regla'), cm_trampa: () => cmQ('trampa'), cm_um: () => cmQ('um'), cm_metro: () => cmQ('metro'),
 });
 Object.assign(N_TOPIC, { ca_wd: 'mcal', ca_nth: 'mcal', ca_mes: 'mcal', ca_dias: 'mcal', fe_simp: 'mfecha', fe_des: 'mfecha', fe_sem: 'mfecha', fe_mes: 'mfecha',
-  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_dato: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
+  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
   ob_cuenta: 'mobjeto', ob_comp: 'mobjeto', ob_unidad: 'mobjeto', cm_regla: 'mcm', cm_trampa: 'mcm', cm_um: 'mcm', cm_metro: 'mcm' });
+
+/* respuestas largas: van en columna (clase vopt), para que quepan en el celular de pie */
+const txtLen = h => String(h).replace(/<[^>]+>/g, '').trim().length;
+for (const k of Object.keys(N_TOPIC).filter(k => /^(ca|fe|re|ti|ob|cm)_/.test(k))) {
+  const g = NQ[k];
+  NQ[k] = () => { const q = g(); if (q.opts.some(o => txtLen(o.html) > 11) || q.opts.reduce((t, o) => t + txtLen(o.html), 0) > 21) q.cls = (q.cls || '') + ' vopt'; return q; };
+}
 
 /* ---------- islas del capítulo ---------- */
 const MEDS = [
@@ -537,7 +550,7 @@ NUMGAME.mfecha = {
 };
 NUMGAME.mreloj = {
   g1: F => quizGame(F, 'g1', bag([NQ.re_leer, NQ.re_pic]), '¡Leíste todos los relojes!'),
-  g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_orden, NQ.re_dato, NQ.re_ampm]), '¡Ya sabes de la mañana a la noche!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_ampm2, NQ.re_orden, NQ.re_dato]), '¡Ya sabes de la mañana a la noche!'),
 };
 NUMGAME.mtiempo = {
   g1: F => quizGame(F, 'g1', bag([NQ.ti_mas]), '¡Moviste todos los relojes!'),
@@ -555,7 +568,7 @@ NUMGAME.mcm = {
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 const MEGEN = {
   mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias, NQ.ca_falta, NQ.ca_inicio, NQ.ca_verdad, NQ.ca_efem], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes, NQ.fe_ayer, NQ.fe_hor],
-  mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
+  mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
   mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima],
 };
 for (const T of MEDS) {
@@ -589,3 +602,132 @@ function lessonIntroMed() {
     doneStep('intro6', '¡Muy bien!', 'Se abre la isla del calendario', `¡Genial, ${save.name}! Ya sabes qué es medir.`),
   ], () => go('map'), '#1b9f72');
 }
+
+/* ---------- pasos que se tocan (lecciones) ---------- */
+/* tocar los días de la semana en orden */
+function stepTapWeek(b, ctx) {
+  const full = innerWidth > innerHeight;
+  b.innerHTML = `<div class="col">${MD.week({ tap: true, full })}<div class="counter"><b class="cnt">0</b> días</div></div>`;
+  let c = 0;
+  const bind = () => $$('.wd', b).forEach(g => g.onclick = () => {
+    const i = +g.dataset.w; if (i < c) return;
+    if (i > c) { sfx.bad(); poli.oops(`Toca primero el ${DIA[c]}.`); return; }
+    c++; $('.cnt', b).textContent = c; sfx.tap(c); speak(cap(DIA[i]));
+    $('svg.week', b).outerHTML = MD.week({ tap: true, full, mark: Array.from({ length: c }, (_, k) => k) }); bind();
+    if (c === 7) setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡7 días! Lunes, martes, miércoles, jueves, viernes, sábado y domingo: eso es una semana.'); ctx.unlock(); }, 400);
+  });
+  bind();
+}
+/* tocar un día en el calendario */
+function stepTapCal(b, ctx, m, y, target, { mark = [], right, wrong } = {}) {
+  b.innerHTML = `<div class="col">${MD.cal(m, y, { tap: true, mark })}</div>`;
+  $$('.cd', b).forEach(g => g.onclick = () => {
+    const d = +g.dataset.d;
+    if (d !== target) { sfx.bad(); poli.oops(wrong(d)); return; }
+    $('svg.cal', b).outerHTML = MD.cal(m, y, { mark, ring: [target] }); sfx.ok(); poli.cheer(right); ctx.unlock();
+  });
+}
+/* reloj que avanza de media hora en media hora con un botón, hasta llegar a la hora pedida */
+function stepClock(b, ctx, h, mi, n, { col = 'menta', top = 'boton', done }) {
+  let k = 0, [hh, mm] = [h, mi];
+  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${durW(k * 30) || '0'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
+    $('.mbtn', b).onclick = () => { if (k >= n) return; k++; [hh, mm] = addMin(h, mi, k * 30); sfx.tap(k); draw(); speak(cap(horaW(hh, mm)));
+      if (k === n) { $('.mbtn', b).disabled = true; setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer(done(hh, mm)); ctx.unlock(); }, 450); } };
+    if (k >= n) $('.mbtn', b).disabled = true; };
+  draw();
+}
+/* tocar el número de la regla donde termina el objeto */
+function stepTapRuler(b, ctx, k, from, len, done) {
+  b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k, from, len }, tap: true })}</div>`;
+  $$('.rn', b).forEach(g => g.onclick = () => {
+    const n = +g.dataset.n;
+    if (n !== from + len) { sfx.bad(); poli.oops(n < from + len ? 'Sigue un poco más: mira dónde termina la punta.' : 'Te pasaste: mira dónde termina la punta.'); return; }
+    sfx.ok(); g.classList.add('on'); poli.cheer(done); ctx.unlock();
+  });
+}
+const tagOk = (ok, html, p) => `<div class="panel"><span class="tagx" style="background:${ok ? 'var(--good)' : '#ff8a3d'}">${ok ? '✓ Bien' : '✗ Mal'}</span>${html}<p>${p}</p></div>`;
+
+/* ---------- lecciones de las islas ---------- */
+NUMLESSON.mcal = F => {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear(), t = rnd(10, 20), w = MD.wd(t, m, y);
+  runSteps([
+    { gate: true, say: 'Una semana tiene 7 días. Tócalos en orden, desde el lunes.', render: (b, c) => stepTapWeek(b, c) },
+    { say: 'Un año tiene 12 meses: enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre y diciembre.',
+      render: b => b.innerHTML = `<div class="col">${monthsStrip(m)}<span class="sub">12 meses · el pintado es este mes</span></div>` },
+    { say: 'Los meses tienen 30 o 31 días. Febrero es el más corto: tiene 28, y cada 4 años, 29.',
+      render: b => b.innerHTML = `<div class="ttab mdays">${MES.map((nm, i) => `<span>${cap(nm)} <b>${MD.daysIn(i, y)}</b></span>`).join('')}</div>` },
+    { gate: true, say: `En el calendario, cada columna es un día de la semana. Toca el ${t}.`,
+      render: (b, c) => stepTapCal(b, c, m, y, t, { right: `¡Ahí está! Sube por su columna: el ${t} es ${DIA[w]}.`, wrong: d => `Ese es el ${d}. Busca el ${t}.` }) },
+    askStep('Ahora tú. ¿Qué día de la semana es?', NQ.ca_wd),
+    doneStep(F.id, '¡Lección completa!', 'Días, semanas y meses', `¡Muy bien, ${save.name}! Ya sabes leer el calendario.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mfecha = F => {
+  const now = new Date(), m = now.getMonth(), y = now.getFullYear(), yy = String(y).slice(2), d = rnd(3, 12), n0 = rnd(2, 6);
+  runSteps([
+    { say: `Una fecha dice el día, el mes y el año. Por ejemplo: ${d} de ${MES[m]} de ${y}.`, render: b => b.innerHTML = mBig6(`${d} de ${MES[m]} de ${y}`, 'Forma larga') },
+    { say: `También se escribe corta, con números: día, mes y año. ${cap(MES[m])} es el mes ${m + 1}.`,
+      render: b => b.innerHTML = `<div class="col"><span class="fecha">${pad2(d)}/${pad2(m + 1)}/${yy}</span><div class="fparts"><span>día</span><span>mes</span><span>año</span></div></div>` },
+    { gate: true, say: `Una semana son 7 días. En el calendario, una semana después queda justo abajo. Toca la fecha una semana después del ${n0}.`,
+      render: (b, c) => stepTapCal(b, c, m, y, n0 + 7, { mark: [n0], right: `¡Sí! ${n0} más 7 es ${n0 + 7}: justo abajo.`, wrong: x => x === n0 ? `Ese es el ${n0}. Baja una fila.` : 'Busca justo abajo, en la misma columna.' }) },
+    askStep('Ahora tú. ¿Qué fecha es?', NQ.fe_simp),
+    askStep('¿Y una semana después?', NQ.fe_sem),
+    doneStep(F.id, '¡Lección completa!', 'Fechas largas, cortas y semanas', `¡Excelente, ${save.name}! Ya sabes escribir fechas.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mreloj = F => runSteps([
+  { say: 'Este es un reloj digital. Antes de los dos puntos va la hora; después, los minutos.',
+    render: b => b.innerHTML = `<div class="col">${MD.clock(3, 0, { col: 'azul', top: 'gato' })}<div class="fparts"><span>hora</span><span>:</span><span>minutos</span></div></div>` },
+  { say: 'Si dice cero cero, es en punto. Si dice treinta, es y media.',
+    render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(4, 0, { col: 'menta', top: 'oso' })}<p>Las cuatro en punto</p></div><div class="panel">${MD.clock(4, 30, { col: 'rosa', top: 'conejo' })}<p>Las cuatro y media</p></div></div>` },
+  { gate: true, say: 'Toca el botón para que el reloj avance media hora. Llega hasta las nueve.', render: (b, c) => stepClock(b, c, 7, 0, 4, { col: 'lila', done: () => '¡Las nueve en punto! Cada media hora son 30 minutos.' }) },
+  { say: 'AM es de la mañana, antes del mediodía. PM es de la tarde y de la noche, después del mediodía.',
+    render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(8, 0, { ap: 'AM', col: 'amarillo', top: 'antena' })}<p>${MD.mom('sol')} 8:00 AM · desayuno</p></div><div class="panel">${MD.clock(8, 0, { ap: 'PM', col: 'lila', top: 'gato' })}<p>${MD.mom('luna')} 8:00 PM · pijama</p></div></div>` },
+  { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
+    render: b => b.innerHTML = `<div class="ttab t2"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
+  askStep('Ahora tú. ¿Qué hora marca?', NQ.re_leer),
+  askStep('¿Es AM o PM?', NQ.re_ampm),
+  doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
+], () => go('island', { id: F.id }), F.d);
+NUMLESSON.mtiempo = F => runSteps([
+  { say: 'Media hora después de las tres son las tres y media. Y media hora después, ¡las cuatro!',
+    render: b => b.innerHTML = `<div class="nshape"><div class="clk2 clk3"><div>${MD.clock(3, 0, { col: 'azul', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(3, 30, { col: 'menta', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(4, 0, { col: 'rosa', top: 'boton', small: true })}</div></div><span class="mcap">+ media hora · + media hora</span></div>` },
+  { gate: true, say: 'El taller empieza a las dos y dura una hora y media. Avanza el reloj de media hora en media hora.',
+    render: (b, c) => stepClock(b, c, 2, 0, 3, { col: 'naranja', done: () => '¡Termina a las tres y media! Media hora, una hora, una hora y media.' }) },
+  { say: 'Para saber cuánto duró algo, cuenta desde que empieza hasta que termina. De las nueve a las once: diez, once. ¡Dos horas!',
+    render: b => b.innerHTML = `<div class="nshape"><div class="clk2"><div>${MD.clock(9, 0, { col: 'azul', top: 'oso', small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(11, 0, { col: 'rosa', top: 'oso', small: true })}<span class="mcap">Termina</span></div></div>${seqHtml([9, 10, 11], { hops: true })}<span class="mcap">Duró 2 horas</span></div>` },
+  askStep('Ahora tú. ¿Qué hora es?', NQ.ti_mas),
+  askStep('¿Cuánto tiempo duró?', NQ.ti_dura),
+  doneStep(F.id, '¡Lección completa!', 'Antes, después y cuánto dura', `¡Lo lograste, ${save.name}! Ya sabes cuánto tiempo pasa.`),
+], () => go('island', { id: F.id }), F.d);
+NUMLESSON.mobjeto = F => {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], n = rnd(3, 5), k2 = pick(MD.LONG_K.filter(x => x !== k), 1)[0];
+  runSteps([
+    { gate: true, say: `Midamos ${art} con gomas. Toca cada goma, desde la punta de la izquierda.`, render: (b, c) => stepTapUnits(b, c, k, n, 'goma', `¡${cap(art)} mide ${n} gomas!`) },
+    { say: 'Para medir bien: desde la punta, una al lado de la otra, sin espacios y sin montarlas.',
+      render: b => b.innerHTML = `<div class="duo mduo">${tagOk(true, MD.measure(k2, 4, 'clip', { u: 28 }), 'Sin espacios')}${tagOk(false, MD.measure(k2, 4, 'clip', { u: 28, bad: 'gap' }), 'Con espacios')}</div>` },
+    { say: 'Si mides con algo más chico, cabe más veces. Esta cinta mide 3 gomas, pero 6 cubos.',
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'goma', { u: 44, cc: 'rosa' })}${MD.measure('cinta', 6, 'cubo', { u: 22, cc: 'rosa' })}<span class="mcap">3 gomas · 6 cubos</span></div>` },
+    { say: 'Con los pasos pasa lo mismo: los de un adulto son largos y los tuyos, cortos. Por eso tú das más pasos.',
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">3 pasos largos · 6 pasos cortos</span></div>` },
+    askStep('Ahora tú. ¿Cuánto mide?', NQ.ob_cuenta),
+    askStep('¿Quién midió bien?', NQ.ob_bien),
+    doneStep(F.id, '¡Lección completa!', 'Cuántas veces cabe', `¡Excelente, ${save.name}! Ya sabes medir con objetos.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+NUMLESSON.mcm = F => {
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], len = rnd(4, 8);
+  runSteps([
+    { say: 'Para que todos midamos igual, usamos el centímetro. En la regla, de un número al siguiente hay 1 centímetro.',
+      render: b => b.innerHTML = `<div class="col">${MD.ruler(10, {})}<div class="mbig">1 cm</div></div>` },
+    { gate: true, say: `${cap(art)} parte en el cero. Toca el número donde termina.`, render: (b, c) => stepTapRuler(b, c, k, 0, len, `¡Mide ${len} centímetros!`) },
+    { say: '¡Cuidado! Si no parte en el cero, cuenta los centímetros desde donde empieza. De 2 a 7 hay 5 centímetros.',
+      render: b => b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k: 'lapiz', from: 2, len: 5 } })}<span class="mcap">De 2 a 7: 5 cm</span></div>` },
+    { say: 'Para cosas grandes, como una puerta o el patio, usamos el metro. Un metro tiene 100 centímetros.',
+      render: b => b.innerHTML = mBig6('1 m <i>=</i> 100 cm', 'Lo chico en cm, lo grande en m') },
+    askStep('Ahora tú. ¿Cuánto mide?', NQ.cm_trampa),
+    askStep('¿Con qué medirías?', NQ.cm_um),
+    doneStep(F.id, '¡Lección completa!', 'La regla y el metro', `¡Muy bien, ${save.name}! Ya sabes medir en centímetros y metros.`),
+  ], () => go('island', { id: F.id }), F.d);
+};
+const mBig6 = (html, sub) => `<div class="col"><div class="mbig">${html}</div>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
