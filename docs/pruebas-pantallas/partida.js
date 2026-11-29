@@ -51,7 +51,7 @@ const N = +(process.argv[2] || 5);
     }
   }
   await p.evaluate(n => go('challenge', { ch: n }), N); await p.waitForTimeout(400);
-  await play(8); await p.waitForTimeout(900);
+  await play(await p.evaluate(n => CH[n].chalN || 8, N)); await p.waitForTimeout(900);
   out.push(`Gran Desafío ${N} estrellas: ` + await p.evaluate(k => save[k], C.chal));
   out.push('estrellas: ' + await p.evaluate(() => totalStars() + ' de ' + maxStars()) + ' · stickers ' + await p.evaluate(() => stickerCount() + ' de ' + stickerMax()) + ' · rango ' + await p.evaluate(() => rankOf()));
   out.push('respaldo conserva desafío: ' + await p.evaluate(k => restoreFrom({ app: 'aprende-con-poli', perfiles: [JSON.parse(JSON.stringify(save))] })[0][k], C.chal));

@@ -1370,7 +1370,7 @@ function makeQuestion(type) {
 }
 function viewChallenge() {
   const ch = CH[cur.ch] ? cur.ch : 1, key = CH[ch].chal;
-  const ts = shuffle(CH[ch].types), qs = ts.map(makeQuestion);
+  const ts = shuffle(CH[ch].types).slice(0, CH[ch].chalN || 8), qs = ts.map(makeQuestion); // chalN: preguntas del desafío (8; Medición 10, sorteadas de su lista)
   const res = []; let qi = 0;
   const show = () => {
     const q = qs[qi];
@@ -1379,7 +1379,7 @@ function viewChallenge() {
     poli.say(q.voice || q.prompt);
   };
   const finish = () => {
-    const good = res.filter(Boolean).length, stars = good >= 7 ? 3 : good >= 5 ? 2 : 1;
+    const good = res.filter(Boolean).length, n = qs.length, stars = good >= Math.ceil(n * 7 / 8) ? 3 : good >= Math.ceil(n * 5 / 8) ? 2 : 1; // con 8: 7 y 5
     if (stars > (save[key] || 0)) { save[key] = stars; persist(); refreshStars(true); }
     sfx.win(); confetti(160);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Terminaste el desafío!</h2><div style="display:flex;gap:6px">${[0, 1, 2].map(i => `<div class="star-big" style="animation-delay:${.2 + i * .25}s">${starSvg(i < stars, 110)}</div>`).join('')}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);

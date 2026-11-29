@@ -534,7 +534,7 @@ CH[6] = {
   ico: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#22c58b"/><rect x="4" y="9" width="16" height="7" rx="2" fill="#ffd23c"/><path d="M6 9v3M9 9v2M12 9v3M15 9v2M18 9v3" stroke="#a87200" stroke-width="1.2"/></svg>',
   introLabel: 'Medir', sticker: () => [gx('Medidora', 'Medidor'), 'Qué es medir'], chalTitle: 'Gran Desafío de Medición', champ: () => gx('una campeona', 'un campeón') + ' de la medición',
   hello: n => `¡${gx('Bienvenida', 'Bienvenido')} al capítulo de la medición, ${n}! Toca la isla verde.`,
-  types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
+  chalN: 10, types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
 };
 
 /* ---------- juegos ---------- */
