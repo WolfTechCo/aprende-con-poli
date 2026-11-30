@@ -78,7 +78,7 @@ const CSS = '.memo{gap:6px 10px}.memo .bf-st{width:clamp(56px,min(15vw,11vh),120
         let s = k === 'm5_prob' ? 9 : 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; // mismo ejercicio en todos los estilos
         if (cur.name !== 'lesson') go('lesson', { id: 'mtabla510' });
         const q = NQ[k](); const el = frame('<div class="progress"><i class="now"></i><i></i><i></i><i></i><i></i></div><div class="stepbody"></div>');
-        choice(el.querySelector('.stepbody'), { prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', onRight() { } });
+        choice(el.querySelector('.stepbody'), { ...qArgs(q), onRight() { } });
         $('#action').hidden = true; $('#title').textContent = 'Sumas que se repiten'; poli.say('¿Cuál es la respuesta? Mira bien el dibujo.');
       }, k);
       await rec(name);

@@ -539,11 +539,25 @@ function pickVoice() {
   voice = es.sort((a, b) => score(b) - score(a))[0] || null;
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
+/* lo que se escribe no siempre se lee bien: la voz del aparato adivina las abreviaturas («AM» sonaba «ames», la hora o
+   un «m» suelto podían sonar como «mañana»). vozTxt traduce lo escrito a cómo se dice; el texto en pantalla no cambia.
+   La revisa docs/pruebas-pantallas/voz.js (busca lo que la voz podría leer mal en todos los textos de la app). */
+const vozTxt = t => String(t)
+  .replace(/\$\s?(\d+)/g, (_, n) => `${n} ${n === '1' ? 'peso' : 'pesos'}`)                        // $45 → 45 pesos (no «dólares»)
+  .replace(/\b(\d{1,2}):00\b/g, (_, h) => `${h} en punto`)                                         // 9:00 → 9 en punto
+  .replace(/\b(\d{1,2}):30\b/g, (_, h) => `${h} y media`)                                          // 9:30 → 9 y media
+  .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => `${h} y ${+m}`)
+  .replace(/\bAM\b/g, 'a eme').replace(/\bPM\b/g, 'pe eme')                                       // AM se leía «ames»
+  .replace(/\b(\d+)\s?cm\b/g, (_, n) => `${n} ${n === '1' ? 'centímetro' : 'centímetros'}`)       // 5 cm → 5 centímetros
+  .replace(/\b(\d+)\s?m\b(?![a-záéíóúñ])/gi, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'}`)  // 3 m → 3 metros (no «mañana»)
+  .replace(/\bcm\b/g, 'centímetros').replace(/(\d)\s?·\s?(\d)/g, '$1 por $2')                    // 2 · 3 → 2 por 3
+  .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
+  .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 function speak(text) {
   if (!save.voice || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(vozTxt(text));
     u.lang = voice ? voice.lang : 'es-ES'; if (voice) u.voice = voice;
     u.rate = 1.12; u.pitch = 1.15;
     const el = $('#poli'); el.classList.add('talk');
@@ -1019,17 +1033,35 @@ function stepCount(body, ctx, S, kind) {
 }
 
 /* elegir entre opciones */
-function choice(body, { prompt, shape = '', opts, onRight, cls = '' }) {
-  body.innerHTML = `<div class="qwrap"><h2 class="q">${prompt}</h2>${shape}<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div></div>`;
+/* tap (opcional): la respuesta se toca en el mismo dibujo (por ejemplo un día del calendario), sin botones.
+     { sel, val(el), ans, say, hint(v), label } · opts se mantiene igual (preguntas.js y freshQ la usan)
+   reveal(body): al acertar, muestra la respuesta en el dibujo (el número que faltaba aparece en el calendario)
+   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueña, 30-11) */
+function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null, reveal = null, hintFx = null }) {
+  body.innerHTML = `<div class="qwrap${tap ? ' tapq' : ''}"><h2 class="q">${prompt}</h2>${shape}${tap ? `<p class="taphint">${tap.label || 'Toca la respuesta en el dibujo'}</p>`
+    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div>`}</div>`;
   mount3D(body);
   let missed = false, solved = false;
+  const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };
+  const miss = hint => { missed = true; sfx.bad(); if (hintFx) hintFx(body); poli.oops(hint || 'Casi. ¡Inténtalo otra vez!'); };
+  if (tap) {
+    $$(tap.sel, body).forEach(el => el.onclick = () => {
+      if (solved) return;
+      const v = tap.val(el);
+      if (v === tap.ans) { el.classList.add('right'); win(tap.say); }
+      else { el.classList.remove('bad'); void el.getBoundingClientRect(); el.classList.add('bad'); miss(tap.hint ? tap.hint(v) : ''); }
+    });
+    return;
+  }
   $$('.opt', body).forEach(b => b.onclick = () => {
     if (solved || b.classList.contains('wrong')) return;
     const o = opts[+b.dataset.i];
-    if (o.ok) { solved = true; b.classList.add('right'); sfx.ok(); poli.cheer(o.say || '¡Muy bien!'); onRight(!missed); }
-    else { missed = true; b.classList.add('wrong'); sfx.bad(); poli.oops(o.hint || 'Casi. ¡Inténtalo otra vez!'); }
+    if (o.ok) { b.classList.add('right'); win(o.say); }
+    else { b.classList.add('wrong'); miss(o.hint); }
   });
 }
+/* pasa a choice lo que trae una pregunta (enunciado, dibujo, opciones y, si tiene, tocar en el dibujo y pistas que se ven) */
+const qArgs = q => ({ prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', tap: q.tap || null, reveal: q.reveal || null, hintFx: q.hintFx || null });
 const optSvg = inner => `<svg viewBox="0 0 200 200">${inner}</svg>`;
 const polyOpt = (S, c) => optSvg(`<polygon points="${ps(S.pts)}" fill="${c || S.c}" stroke="#2b2d6e" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round"/>`);
 const flatOpt = (k, c) => k === 'circ' ? optSvg(NONPOLY.circle.svg(c)) : polyOpt(SH[k], c);
@@ -1393,7 +1425,7 @@ function viewChallenge() {
   const show = () => {
     const q = qs[qi];
     const el = frame(`<div class="progress">${qs.map((_, i) => `<i class="${i < qi ? (res[i] ? 'ok' : 'meh') : i === qi ? 'now' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
-    choice($('.stepbody', el), { prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
+    choice($('.stepbody', el), { ...qArgs(q), onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
     poli.say(q.voice || q.prompt);
   };
   const finish = () => {

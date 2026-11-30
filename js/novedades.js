@@ -4,8 +4,12 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.4.3';
+const APPVER = '3.4.4';
 const NEWS = [
+  { v: '3.4.4', date: '2026-11-30', items: [
+    ['🗓️', 'El calendario se toca', 'En Medición, las fechas se responden tocando el día en el calendario y los meses en la lista (con su número y su nombre). Si hay un error, Poli muestra dónde mirar.'],
+    ['🔊', 'Poli lee mejor', 'Poli dice bien las horas, AM y PM, los centímetros, los metros y los pesos.'],
+  ] },
   { v: '3.4.3', date: '2026-11-29', items: [
     ['✨', 'Lo nuevo se ve en el mapa', 'Las islas que llegan a un capítulo ya jugado aparecen con la marca <b>¡Nuevo!</b>. El Gran Desafío ya ganado sigue abierto y conserva sus estrellas, y avisa cuando trae preguntas nuevas.'],
   ] },

@@ -28,7 +28,9 @@ const MD = (() => {
   const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
   const daysIn = (m, y) => new Date(y, m + 1, 0).getDate();
   const wd = (d, m, y) => (new Date(y, m, d).getDay() + 6) % 7; // 0 = lunes
-  function cal(m, y, { mark = [], hide = [], ring = [], tap = false, col = MCOL[m], title = true } = {}) {
+  /* got: días que el niño o la niña acaba de encontrar (verde, con su número: el «?» que se completó). Cada día y cada letra
+     llevan su columna (data-w) para iluminarla como pista */
+  function cal(m, y, { mark = [], hide = [], ring = [], got = [], tap = false, col = MCOL[m], title = true } = {}) {
     const CW = 34, CH = 30, PX = 10, HEAD = title ? 44 : 14, start = wd(1, m, y), n = daysIn(m, y), rows = Math.ceil((start + n) / 7);
     const W = 7 * CW + 2 * PX, H = HEAD + 26 + rows * CH + 12;
     let g = `<rect x="2" y="6" width="${W - 4}" height="${H - 4}" rx="18" fill="${PAL[col][3]}" opacity=".35"/>` + gel(R(2, 2, W - 4, H - 4, 18), 'blanco', 1.6);
@@ -36,13 +38,15 @@ const MD = (() => {
       + T(W / 2 - 8, 33, 23, cap(MESES[m]), '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
       + `<g transform="translate(${W - 30} 24)">${face(0, 1.25)}</g>` + arc(`M16 14Q24 8 40 8`, 2.4, .7)
       + [W * .3, W * .7].map(x => `<rect x="${x - 4}" y="-5" width="8" height="16" rx="4" fill="url(#kg-oscuro)" stroke="${PAL.oscuro[3]}" stroke-width="1"/>`).join('');
-    g += ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => T(PX + i * CW + CW / 2, HEAD + 20, 15, l, i === 6 ? PAL.rojo[2] : PAL[col][3])).join('');
+    g += ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => `<g class="cw" data-w="${i}"><rect x="${PX + i * CW + 3}" y="${HEAD + 4}" width="${CW - 6}" height="22" rx="8" fill="transparent"/>${T(PX + i * CW + CW / 2, HEAD + 20, 15, l, i === 6 ? PAL.rojo[2] : PAL[col][3])}</g>`).join('');
     for (let d = 1; d <= n; d++) {
       const k = start + d - 1, x = PX + (k % 7) * CW, yy = HEAD + 26 + Math.floor(k / 7) * CH, sun = k % 7 === 6;
-      const isM = mark.includes(d), isH = hide.includes(d), isR = ring.includes(d);
-      g += `<g class="cd" data-d="${d}">` + (isM ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'amarillo', 1.2) + arc(`M${x + 7} ${yy + 7}Q${x + 10} ${yy + 4} ${x + 15} ${yy + 4}`, 1.4, .8)
-        : isH ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'lila', 1.2) : `<rect x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="${sun ? '#ffeef1' : '#f3f5ff'}"/>`)
-        + T(x + CW / 2, yy + 21, 17, isH ? '?' : d, isM ? PAL.amarillo[3] : isH ? '#fff' : sun ? PAL.rojo[2] : '#2b2d6e')
+      const isG = got.includes(d), isM = !isG && mark.includes(d), isH = !isG && hide.includes(d), isR = ring.includes(d);
+      g += `<g class="cd${isG ? ' got' : ''}" data-d="${d}" data-w="${k % 7}">` + (isG ? `<rect class="cbg" x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="#e6f9dc"/>`
+        : isM ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'amarillo', 1.2) + arc(`M${x + 7} ${yy + 7}Q${x + 10} ${yy + 4} ${x + 15} ${yy + 4}`, 1.4, .8)
+        : isH ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'lila', 1.2) : `<rect class="cbg" x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="${sun ? '#ffeef1' : '#f3f5ff'}"/>`)
+        + T(x + CW / 2, yy + 21, 17, isH ? '?' : d, isG ? PAL.verde[3] : isM ? PAL.amarillo[3] : isH ? '#fff' : sun ? PAL.rojo[2] : '#2b2d6e')
+        + (isG ? `<rect class="gfr" pathLength="100" x="${x + .5}" y="${yy - .5}" width="${CW - 1}" height="${CH}" rx="10" fill="none" stroke="${PAL.verde[2]}" stroke-width="3.6"/>` : '')
         + (isR ? `<rect x="${x + 1}" y="${yy}" width="${CW - 2}" height="${CH - 1}" rx="10" fill="none" stroke="${PAL.rojo[1]}" stroke-width="3"/>` : '')
         + (tap ? `<rect x="${x}" y="${yy}" width="${CW}" height="${CH}" fill="transparent"/>` : '') + '</g>';
     }
@@ -61,14 +65,16 @@ const MD = (() => {
     antena: c => `<path d="M84 12V-6" stroke="${PAL[c][3]}" stroke-width="3" stroke-linecap="round"/>` + gel(C(84, -8, 6), 'amarillo', 1.2) + dot(82, -10, 1.4),
   };
   const TOPK = Object.keys(TOPS);
-  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = pick(TOPK, 1)[0] } = {}) {
+  /* el adorno sale de la hora (no al azar): así la misma pregunta dibuja el mismo reloj y freshQ la reconoce si se repite */
+  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = TOPK[(h * 2 + (mi ? 1 : 0)) % TOPK.length] } = {}) {
     const W = 168, H = 112;
     const txt = hide ? '?' : `${h}:${pad(mi)}`;
     const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
       + TOPS[top](col) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
       + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
-      + `<rect x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
-      + T(ap ? W / 2 - 12 : W / 2, 63, 44, txt, '#8dffc4', 'letter-spacing="1"')
+      + `<rect class="scr" x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
+      /* con AM o PM la hora usa el espacio de la izquierda (de 22 a W-58) y se achica si tiene dos cifras: así no se sale de la pantalla */
+      + T(ap ? 22 + (W - 80) / 2 : W / 2, 63, ap ? (txt.length > 4 ? 33 : 38) : (txt.length > 4 ? 40 : 44), txt, '#8dffc4', 'class="scrt" letter-spacing="1"')
       + (ap ? T(W - 42, 44, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<circle cx="${W - 42}" cy="58" r="5" fill="#ffd23c"/>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
       + `<g transform="translate(${W / 2} 84)">${face(0, 1.9, { sep: 4 })}</g>`;
     return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
@@ -85,22 +91,47 @@ const MD = (() => {
         + `<g transform="translate(${8 + (n - 1) * s} .5)">${face(0, .78, { sep: 3.2 })}</g>`; },
     cinta: (L, c = 'rosa') => gel(P(`M4 -6H${L - 4}Q${L} -6 ${L} -2V2Q${L} 6 ${L - 4} 6H4Q0 6 0 2V-2Q0 -6 4 -6Z`), c, 1.2) + arc(`M8 -3H${L - 8}`, 1.4, .7)
       + `<g transform="translate(${L / 2} 0)">${gel(P('M0 0L-9 -8Q-12 0 -9 8Z'), c, 1)}${gel(P('M0 0L9 -8Q12 0 9 8Z'), c, 1)}${gel(C(0, 0, 3.6), c, 1)}</g>`,
-    tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n;
-      return Array.from({ length: n }, (_, i) => gel(R(i * s + 1.5, -9, s - 3, 15, 4), i ? ['azul', 'amarillo', 'menta', 'lila'][i % 4] : c, 1.1) + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
-        + `<g transform="translate(${s / 2} -1.5)">${face(0, .8, { sep: 3.4 })}</g>`; },
+    /* tren: vagones y, adelante (a la derecha), la locomotora con chimenea, ventana y cara (antes todos los carros iguales; 30-11) */
+    tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n, x0 = (n - 1) * s;
+      return Array.from({ length: n - 1 }, (_, i) => gel(R(i * s + 1.5, -7, s - 3, 13, 3.6), ['azul', 'amarillo', 'menta', 'lila'][i % 4], 1.1)
+          + `<path d="M${i * s + s - 1.5} 1H${i * s + s + 1.5}" stroke="#4a4060" stroke-width="1.6"/>` + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
+        + gel(R(x0 + s * .5, -13, 5, 7, 1.5), 'oscuro', .9) + gel(R(x0 + 1.5, -15, s * .38, 21, 3.2), c, 1.1) + `<rect x="${x0 + 3.4}" y="-12.6" width="${s * .38 - 3.8}" height="5.4" rx="1.6" fill="#cdeeff" stroke="${PAL[c][3]}" stroke-width=".8"/>`
+        + gel(R(x0 + s * .36, -7, s * .64 - 1, 13, 5.5), c, 1.1) + gel(C(x0 + s - 2.2, -1, 2), 'amarillo', .7)
+        + gel(C(x0 + s * .3, 8, 3.4), 'oscuro', .8) + gel(C(x0 + s * .72, 8, 3.4), 'oscuro', .8)
+        + `<g transform="translate(${x0 + s * .66} -.6)">${face(0, .72, { sep: 3.2 })}</g>`; },
   };
   Object.assign(LONG, {
     zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M4 -9Q${L * .3} -8.5 ${L - 2} -1Q${L} 0 ${L - 2} 1Q${L * .3} 8.5 4 9Q0 9 0 0Q0 -9 4 -9Z`), 'naranja', 1.2)
       + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
     pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
       + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
-    serpiente: (L, c = 'menta') => { const n = Math.max(2, Math.round(L / 30)), s = (L - 18) / n;
-      let d = 'M0 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
-      return `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="12.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="10" stroke-linecap="round"/>`
-        + gel(E(L - 9, 0, 9.5, 7.5), c, 1.2) + `<path d="M${L} 1l4 0m-1 0l2 -2m-2 2l2 2" stroke="#ff4d64" stroke-width="1.2" stroke-linecap="round"/>` + `<g transform="translate(${L - 9} .5)">${face(0, .6, { sep: 3 })}</g>`; },
-    chocolate: L => { const n = Math.max(2, Math.round(L / 20)), s = L / n;
-      return gel(R(0, -9, L, 18, 4), 'cafe', 1.2) + Array.from({ length: n }, (_, i) => `<rect x="${i * s + 2.5}" y="-6.5" width="${s - 5}" height="13" rx="3" fill="#b9814c" stroke="#8a5a2b" stroke-width=".8"/>`).join('')
-        + gel(R(L * .55, -10, L * .45, 20, 4), 'rojo', 1.1) + arc(`M${L * .58} -6H${L * .9}`, 1.3, .7) + `<g transform="translate(${L * .77} 1)">${face(0, .7, { sep: 3.2 })}</g>`; },
+    /* serpiente: UNA sola pieza (dueña, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
+       ensancha suave en la cabeza, como las mascotas. Se calcula punto a punto a lo largo de la línea del centro. */
+    serpiente: (L, c = 'menta') => { const HL = Math.min(26, L * .3), BL = L - HL, A = 5, lam = Math.max(34, BL / Math.max(1.5, Math.round(BL / 40))), WB = 9.5, WH = 17;
+      const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+      const cy = x => x < BL ? A * Math.sin(2 * Math.PI * x / lam) * ease((BL - x) / (lam * .6)) : 0; // la onda se calma suave antes de la cabeza
+      const half = x => { if (x < BL) return Math.max(.4, WB / 2 * Math.min(1, x / (L * .22)) ** .7); // cola en punta
+        const t = (x - BL) / HL; return t < .5 ? WB / 2 + (WH - WB) / 2 * ease(t / .5) : WH / 2 * Math.sqrt(Math.max(0, 1 - ((t - .5) / .5) ** 2)); };
+      const N = 160, top = [], bot = [];
+      for (let k = 0; k <= N; k++) { const x = L * (1 - Math.cos(Math.PI * k / N)) / 2 * .25 + L * k / N * .75, /* más puntos en la cola y la cabeza */ d = .5, sl = (cy(x + d) - cy(x - d)) / (2 * d), nl = Math.hypot(1, sl), nx = -sl / nl, ny = 1 / nl, h = half(x), y = cy(x);
+        top.push([x - nx * h, y - ny * h]); bot.push([x + nx * h, y + ny * h]); }
+      /* contorno con curvas suaves (Catmull-Rom → Bézier), no con tramos rectos: la cabeza se veía con líneas rectas (dueña, 30-11) */
+      const ring = [...top, ...bot.reverse()], n2 = ring.length, f = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+      let body = `M${f(ring[0])}`;
+      for (let k = 0; k < n2; k++) { const p0 = ring[(k - 1 + n2) % n2], p1 = ring[k], p2 = ring[(k + 1) % n2], p3 = ring[(k + 2) % n2];
+        body += `C${f([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${f([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${f(p2)}`; }
+      body += 'Z';
+      const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
+      return gel(P(body), c, 1.2) + spots + arc(`M${BL + 3} ${-WH / 2 + 3.4}Q${L - HL * .45} ${-WH / 2 + .8} ${L - 4} ${-WH / 2 + 4.4}`, 1.4, .8)
+        + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
+    /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
+    chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
+      return gel(R(0, -10, W0 + 6, 20, 3.5), 'cafe', 1.2)
+        + Array.from({ length: n * 2 }, (_, i) => { const x = 2.5 + (i % n) * s, y = i < n ? -8 : .5;
+          return `<rect x="${x}" y="${y}" width="${s - 2.4}" height="7.4" rx="1.8" fill="#9c6436" stroke="#6b3f1d" stroke-width=".7"/><path d="M${x + 1.2} ${y + 1.6}H${x + s - 4.6}" stroke="#d9a877" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`; }).join('')
+        + `<path d="M${W0} -11L${W0 - 3} -7.5L${W0} -4L${W0 - 3} -.5L${W0} 3L${W0 - 3} 6.5L${W0} 10.5L${W0 + 5} 10.5V-11Z" fill="#e6e9f5" stroke="#9aa1bf" stroke-width=".8"/>`
+        + gel(R(W0 + 3, -11, L - W0 - 3, 22, 3.5), 'rojo', 1.2) + `<rect x="${W0 + 7}" y="-5" width="${L - W0 - 11}" height="10" rx="5" fill="#fff" opacity=".9"/>`
+        + arc(`M${W0 + 6} -8H${L - 4}`, 1.3, .7) + `<g transform="translate(${(W0 + 3 + L) / 2} .4)">${face(0, .66, { sep: 3.2 })}</g>`; },
   });
   const LONG_K = Object.keys(LONG);
   const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
@@ -206,6 +237,13 @@ function nOpts(right, cands, say, hint, max = 100) {
   for (const v of [...shuffle(cands), right + 1, right - 1, right + 2, right - 2]) if (v !== right && v > 0 && v <= max && !w.includes(v) && w.length < 2) w.push(v);
   return shuffle([right, ...w]).map(v => ({ html: v, ok: v === right, say, hint }));
 }
+/* pistas que se ven y respuestas que aparecen en el dibujo (dueña, 30-11): iluminar una columna del calendario, cambiar el
+   dibujo por uno con la respuesta puesta, y las preguntas que se responden tocando el calendario o la lista de meses */
+const colHl = w => body => { $$('.hl', body).forEach(e => e.classList.toggle('hl', false)); $$(`svg.cal [data-w="${w}"]`, body).forEach(e => e.classList.add('hl')); };
+const swapSvg = (sel, html) => body => { const v = $(sel, body); if (v) v.outerHTML = html; };
+const pulse = sel => body => $$(sel, body).forEach(e => { e.classList.toggle('hl', false); void e.getBoundingClientRect(); e.classList.add('hl'); });
+const tapCal = (ans, say, hint, label = 'Toca la fecha en el calendario') => ({ sel: 'svg.cal .cd', val: el => +el.dataset.d, ans, say, hint, label });
+const tapMes = (ans, say, hint) => ({ sel: 'svg.mstrip .ms', val: el => +el.dataset.m, ans, say, hint, label: 'Toca el mes en la lista' });
 const shp = (html, sub = '') => `<div class="nshape">${html}${sub ? `<span class="mcap">${sub}</span>` : ''}</div>`;
 const ord = ['', 'primer', 'segundo', 'tercer', 'cuarto'];
 
@@ -214,32 +252,41 @@ function calQ(type) {
   const { m, y } = randMonth(), n = MD.daysIn(m, y);
   if (type === 'wd') { // ¿qué día de la semana es el 13?
     const d = rnd(3, n), w = MD.wd(d, m, y);
-    return { prompt: `¿Qué día es el ${d}?`, voice: `Mira el calendario de ${MES[m]}. ¿Qué día de la semana es el ${d}?`, cls: 'txt', shape: shp(MD.cal(m, y, { ring: [d] })),
+    return { prompt: `¿Qué día es el ${d}?`, voice: `Mira el calendario de ${MES[m]}. ¿Qué día de la semana es el ${d}?`, cls: 'txt', shape: shp(MD.cal(m, y, { ring: [d] })), hintFx: colHl(w), reveal: colHl(w),
       opts: tOpts(cap(DIA[w]), [cap(DIA[(w + 1) % 7]), cap(DIA[(w + 6) % 7]), cap(DIA[(w + 2) % 7])], `¡Sí! El ${d} de ${MES[m]} es ${DIA[w]}.`, 'Busca el número y sube por su columna hasta la letra del día.') };
   }
   if (type === 'nth') { // el segundo viernes, el último domingo
     const w = rnd(0, 6), first = ((w - MD.wd(1, m, y)) + 7) % 7 + 1, all = []; for (let d = first; d <= n; d += 7) all.push(d);
     const last = Math.random() < .35, k = rnd(1, 3), d = last ? all[all.length - 1] : all[k - 1], txt = last ? `el último ${DIA[w]}` : `el ${ord[k]} ${DIA[w]}`;
-    return { prompt: `¿Qué fecha es ${txt}?`, voice: `En ${MES[m]}, ¿qué fecha es ${txt}?`, shape: shp(MD.cal(m, y)),
-      opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], `¡Sí! ${cap(txt)} de ${MES[m]} es el ${d}.`, `Busca la columna del ${DIA[w]} y cuenta ${last ? 'hasta el último' : 'desde arriba'}.`, n) };
+    const sayR = `¡Sí! ${cap(txt)} de ${MES[m]} es el ${d}.`, hintW = `Busca la columna del ${DIA[w]} y cuenta ${last ? 'hasta el último' : 'desde arriba'}.`;
+    return { prompt: `¿Qué fecha es ${txt}?`, voice: `En ${MES[m]}, ¿qué fecha es ${txt}? Tócala en el calendario.`, cls: 'tapcal', shape: shp(MD.cal(m, y, { tap: true })),
+      opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], sayR, hintW, n),
+      tap: tapCal(d, sayR, v => MD.wd(v, m, y) === w ? `Ese es un ${DIA[w]}, pero no ${txt}. Cuenta ${last ? 'hasta el último' : 'desde arriba'}.` : `Ese es ${DIA[MD.wd(v, m, y)]}. ${hintW}`),
+      hintFx: colHl(w), reveal: swapSvg('svg.cal', MD.cal(m, y, { got: [d] })) };
   }
   if (type === 'mes') { // ¿qué mes viene después / antes?
     const after = Math.random() < .6, k = after ? rnd(1, 2) : 1, r = (m + (after ? k : -k) + 12) % 12;
     const ask = after ? (k === 1 ? `¿Qué mes viene después de ${MES[m]}?` : `¿Qué mes viene 2 meses después de ${MES[m]}?`) : `¿Qué mes viene antes de ${MES[m]}?`;
-    return { prompt: ask, cls: 'txt', shape: shp(monthsStrip(m)),
-      opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[m])], `¡Sí! ${cap(MES[r])}.`, 'Los meses van en orden: enero, febrero, marzo…') };
+    const sayM = `¡Sí! ${cap(MES[r])}.`;
+    return { prompt: ask, voice: `${ask} Tócalo en la lista.`, cls: 'tapcal', shape: shp(monthsStrip(m)),
+      opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[m])], sayM, 'Los meses van en orden: enero, febrero, marzo…'),
+      tap: tapMes(r, sayM, v => v === m ? `Ese es ${MES[m]}. Busca el que viene ${after ? 'después' : 'antes'}.` : `Ese es ${MES[v]}. Parte en ${MES[m]} y ${after ? 'avanza' : 'retrocede'} ${k === 1 ? 'uno' : 'dos'}.`),
+      reveal: swapSvg('svg.mstrip', monthsStrip(m, { got: r })) };
   }
   // dias: ¿cuántos días tiene este mes?
   return { prompt: `¿Cuántos días tiene ${MES[m]}?`, shape: shp(MD.cal(m, y)),
     opts: shuffle([n, ...pick([28, 29, 30, 31].filter(v => v !== n && !(v === 29 && n === 28) && !(v === 28 && n === 29)), 2)])
       .map(v => ({ html: v, ok: v === n, say: `¡Sí! ${cap(MES[m])} tiene ${n} días.`, hint: 'Mira el último número del mes.' })) };
 }
-/* los 12 meses en fila, el de la pregunta marcado */
-function monthsStrip(mk) {
-  const W = 4 * 76 + 8, H = 3 * 40 + 8;
-  const g = MES.map((nm, i) => { const x = 4 + (i % 4) * 76, yy = 4 + Math.floor(i / 4) * 40, on = i === mk;
-    return (on ? MD.gel(MD.R(x + 2, yy + 2, 72, 36, 12), MD.MCOL[i], 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="72" height="36" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
-      + MD.T(x + 38, yy + 27, on && nm.length > 7 ? 12 : 15, on ? cap(nm) : `${i + 1}`, on ? '#fff' : '#8a8fc0', on ? `stroke="${MD.PAL[MD.MCOL[i]][3]}" stroke-width="2.4" paint-order="stroke"` : ''); }).join('');
+/* los 12 meses: número y nombre (así no hay que saberse el número de cada mes; dueña, 30-11).
+   mk: el mes de la pregunta (pintado) · got: el mes encontrado (verde) · cada mes se puede tocar (data-m) */
+function monthsStrip(mk, { got = -1, done = 0, dim = false } = {}) {
+  const NC = innerWidth > innerHeight ? 4 : 3, CWm = 80, CHm = 46, W = NC * CWm + 8, H = (12 / NC) * CHm + 8; // de pie: 3 columnas (más grande)
+  const g = MES.map((nm, i) => { const x = 4 + (i % NC) * CWm, yy = 4 + Math.floor(i / NC) * CHm, on = i === mk || (i < done && mk < 0), c = MD.MCOL[i];
+    const ink = on ? '#fff' : '#2b2d6e', st = on ? `stroke="${MD.PAL[c][3]}" stroke-width="2.4" paint-order="stroke"` : '';
+    return `<g class="ms" data-m="${i}"${dim && !on ? ' opacity=".38"' : ''}>` + (on ? MD.gel(MD.R(x + 2, yy + 2, CWm - 4, CHm - 4, 12), c, 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="${CWm - 4}" height="${CHm - 4}" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
+      + MD.T(x + 14, yy + 19, 13, i + 1, on ? '#fff' : '#8a8fc0', st) + MD.T(x + CWm / 2, yy + 35, nm.length > 7 ? 13 : 15, cap(nm), ink, st)
+      + (i === got ? `<rect class="gfr" pathLength="100" x="${x}" y="${yy}" width="${CWm}" height="${CHm}" rx="14" fill="none" stroke="${MD.PAL.verde[2]}" stroke-width="4"/>` : '') + '</g>'; }).join('');
   return MD.svg(W, H, g, 'mstrip');
 }
 
@@ -260,13 +307,18 @@ function fechaQ(type) {
   if (type === 'sem') { // una o dos semanas después / una semana antes
     const k = pick([1, 1, 2, -1], 1)[0], d = k > 0 ? rnd(1, n - 7 * k) : rnd(8, n), r = d + 7 * k;
     const txt = k === 2 ? '2 semanas después' : k === 1 ? 'una semana después' : 'una semana antes';
-    return { prompt: `¿Qué fecha es ${txt} del ${d}?`, voice: `Hoy es ${fecha(d, m)}. ¿Qué fecha es ${txt}?`, shape: shp(MD.cal(m, y, { mark: [d] })),
-      opts: nOpts(r, [r + 1, r - 1, d + k, d + 7 * k + 7, d - 7 * k].filter(v => v !== d), `¡Sí! ${cap(txt)} es el ${r}: ${k > 0 ? 'bajas' : 'subes'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'}.`, `Una semana son 7 días: ${k > 0 ? 'baja' : 'sube'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'} en el calendario.`, n) };
+    const sayS = `¡Sí! ${cap(txt)} es el ${r}: ${k > 0 ? 'bajas' : 'subes'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'}.`, rows = `${k > 0 ? 'baja' : 'sube'} ${Math.abs(k) === 2 ? 'dos filas' : 'una fila'}`;
+    return { prompt: `¿Qué fecha es ${txt} del ${d}?`, voice: `Hoy es ${fecha(d, m)}. ¿Qué fecha es ${txt}? Tócala en el calendario.`, cls: 'tapcal', shape: shp(MD.cal(m, y, { mark: [d], tap: true })),
+      opts: nOpts(r, [r + 1, r - 1, d + k, d + 7 * k + 7, d - 7 * k].filter(v => v !== d), sayS, `Una semana son 7 días: ${rows} en el calendario.`, n),
+      tap: tapCal(r, sayS, v => v === d ? `Ese es el ${d}, hoy. Desde ahí, ${rows}.` : `Ese es el ${v}. Desde el ${d}, ${rows} en la misma columna.`),
+      hintFx: colHl(MD.wd(d, m, y)), reveal: swapSvg('svg.cal', MD.cal(m, y, { mark: [d], got: [r] })) };
   }
   // meses: 3 meses después de abril
   const k = pick([2, 3, 4, -2, -3], 1)[0], r = (m + k + 12) % 12;
-  return { prompt: `¿Qué mes es ${Math.abs(k)} meses ${k > 0 ? 'después' : 'antes'} de ${MES[m]}?`, cls: 'txt', shape: shp(monthsStrip(m)),
-    opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[(m - k + 12) % 12])], `¡Sí! ${cap(MES[r])}.`, `Cuenta ${Math.abs(k)} meses hacia ${k > 0 ? 'adelante' : 'atrás'}, de uno en uno.`) };
+  const askF = `¿Qué mes es ${Math.abs(k)} meses ${k > 0 ? 'después' : 'antes'} de ${MES[m]}?`, hintF = `Parte en ${MES[m]} y cuenta ${Math.abs(k)} meses hacia ${k > 0 ? 'adelante' : 'atrás'}, de uno en uno.`;
+  return { prompt: askF, voice: `${askF} Tócalo en la lista.`, cls: 'tapcal', shape: shp(monthsStrip(m)),
+    opts: tOpts(cap(MES[r]), [cap(MES[(r + 1) % 12]), cap(MES[(r + 11) % 12]), cap(MES[(m - k + 12) % 12])], `¡Sí! ${cap(MES[r])}.`, hintF),
+    tap: tapMes(r, `¡Sí! ${cap(MES[r])}.`, v => v === m ? `Ese es ${MES[m]}, donde partimos. ${hintF}` : `Ese es ${MES[v]}. ${hintF}`), reveal: swapSvg('svg.mstrip', monthsStrip(m, { got: r })) };
 }
 
 /* ---------- isla 3: el reloj digital ---------- */
@@ -283,7 +335,7 @@ function relojQ(type) {
   const h = rnd(1, 12), mi = pick([0, 30], 1)[0], col = pick(CCOL, 1)[0];
   if (type === 'leer') {
     const [h2] = addMin(h, 0, 60);
-    return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
+    return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })), hintFx: pulse('svg.clk .scrt'),
       opts: tOpts(cap(horaW(h, mi)), [cap(horaW(h, mi ? 0 : 30)), cap(horaW(h2, mi)), cap(horaW(h2, mi ? 0 : 30))], `¡Sí! Son ${horaW(h, mi)}.`, mi ? 'Cuando dice 30, es y media.' : 'Cuando dice 00, es en punto.') };
   }
   if (type === 'pic') { // las ocho y media → ¿qué reloj?
@@ -294,7 +346,7 @@ function relojQ(type) {
   if (type === 'ampm') {
     const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0];
     return { prompt: `Poli ${M.t} a ${hh === 1 ? 'la' : 'las'} ${hora(hh, m2)}. ¿AM o PM?`, voice: `Poli ${M.t} a ${horaW(hh, m2)}. ¿Es AM o PM?`, cls: 'txt',
-      shape: shp(MD.clock(hh, m2, { col, ap: '?' })),
+      shape: shp(MD.clock(hh, m2, { col, ap: '?' })), hintFx: pulse('svg.clk .scrt'),
       opts: [{ html: `${MD.mom('sol')} AM<small class="apw">de la mañana</small>`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM<small class="apw">de la tarde o noche</small>`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
   }
   if (type === 'ampm2') { // con palabras: «las nueve de la noche» → 9:00 PM
@@ -316,13 +368,13 @@ function tiempoQ(type) {
     const txt = `${durW(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
     const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
     return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
-      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? 'Media hora: de en punto a y media, o de y media a la hora siguiente.' : `Cuenta ${Math.abs(d) / 60 === 1 ? 'una hora' : 'las horas'} ${d > 0 ? 'hacia adelante' : 'hacia atrás'}.`) };
+      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durW(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
   }
   if (type === 'dura') { // de 9:00 a 11:00
     const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([30, 60, 90, 120, 180], 1)[0], [eh, em] = addMin(h, mi, d);
     return { prompt: '¿Cuánto tiempo duró?', voice: `Empezó a ${horaW(h, mi)} y terminó a ${horaW(eh, em)}. ¿Cuánto tiempo duró?`, cls: 'txt',
       shape: `<div class="nshape"><div class="clk2"><div>${MD.clock(h, mi, { col, small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(eh, em, { col: 'rosa', small: true })}<span class="mcap">Termina</span></div></div></div>`,
-      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, 'Cuenta de media hora en media hora, desde que empieza hasta que termina.') };
+      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, `Cuenta desde ${hora(h, mi)} hasta ${hora(eh, em)}, de media hora en media hora.`), hintFx: pulse('svg.clk .scrt') };
   }
   // cuento: empieza y dura → ¿a qué hora termina?
   const S = pick([['El taller de pintura', 'empieza'], ['La película', 'empieza'], ['El partido', 'empieza'], ['La clase de música', 'empieza']], 1)[0];
@@ -388,7 +440,7 @@ function calMasQ(type) {
   const { m, y } = randMonth(), n = MD.daysIn(m, y);
   if (type === 'falta') { // completa el calendario
     const d = rnd(2, n - 1);
-    return { prompt: '¿Qué número falta?', voice: `En el calendario de ${MES[m]} falta un número. ¿Cuál es?`, shape: shp(MD.cal(m, y, { hide: [d] })),
+    return { prompt: '¿Qué número falta?', voice: `En el calendario de ${MES[m]} falta un número. ¿Cuál es?`, shape: shp(MD.cal(m, y, { hide: [d] })), reveal: swapSvg('svg.cal', MD.cal(m, y, { got: [d] })),
       opts: nOpts(d, [d + 7, d - 7, d + 1, d - 1], `¡Sí! Entre el ${d - 1} y el ${d + 1} va el ${d}.`, 'Mira el número de antes y el de después, o el de arriba más 7.', n) };
   }
   if (type === 'inicio') { // abril terminó en jueves: ¿en qué día empieza mayo?
@@ -405,7 +457,7 @@ function calMasQ(type) {
   }
   // efem: fechas importantes de Chile
   const [d, mm, t] = pick(EFEM, 1)[0], w = MD.wd(d, mm, y);
-  return { prompt: `¿Qué día cae ${t}?`, voice: `El ${fecha(d, mm)} es ${t}. ¿Qué día de la semana cae?`, cls: 'txt', shape: shp(MD.cal(mm, y, { ring: [d] }), `${fecha(d, mm)}`),
+  return { prompt: `¿Qué día cae ${t}?`, voice: `El ${fecha(d, mm)} es ${t}. ¿Qué día de la semana cae?`, cls: 'txt', shape: shp(MD.cal(mm, y, { ring: [d] }), `${fecha(d, mm)}`), hintFx: colHl(w), reveal: colHl(w),
     opts: tOpts(cap(DIA[w]), [cap(DIA[(w + 1) % 7]), cap(DIA[(w + 6) % 7]), cap(DIA[(w + 3) % 7])], `¡Sí! El ${fecha(d, mm)} de ${y} cae ${DIA[w]}.`, 'Busca el número marcado y sube hasta la letra del día.') };
 }
 function fechaMasQ(type) {
@@ -414,8 +466,11 @@ function fechaMasQ(type) {
     const d = rnd(3, n - 2), w = MD.wd(d, m, y), k = pick([1, -1, 2, -2], 1)[0], r = d + k, wr = (w + k + 7) % 7;
     const txt = { 1: 'mañana', '-1': 'ayer', 2: 'pasado mañana', '-2': 'anteayer' }[k];
     const f = (dd, ww) => `${cap(DIA[ww])} ${dd}`;
-    return { prompt: `Hoy es ${DIA[w]} ${d}. ¿Y ${txt}?`, voice: `Hoy es ${DIA[w]} ${d} de ${MES[m]}. ¿Qué día es ${txt}?`, cls: 'txt', shape: shp(MD.cal(m, y, { mark: [d] })),
-      opts: tOpts(f(r, wr), [f(d - k, (w - k + 7) % 7), f(r + (k > 0 ? 1 : -1), (wr + (k > 0 ? 1 : 6)) % 7), f(d + 7, w)], `¡Sí! ${cap(txt)} es ${DIA[wr]} ${r}.`, k > 0 ? 'Mañana es el día que viene; pasado mañana, el que sigue.' : 'Ayer es el día que pasó; anteayer, el de antes.') };
+    const sayA = `¡Sí! ${cap(txt)} es ${DIA[wr]} ${r}.`, hintA = k > 0 ? 'Mañana es el día que viene; pasado mañana, el que sigue.' : 'Ayer es el día que pasó; anteayer, el de antes.';
+    return { prompt: `Hoy es ${DIA[w]} ${d}. ¿Y ${txt}?`, voice: `Hoy es ${DIA[w]} ${d} de ${MES[m]}. ¿Qué día es ${txt}? Tócalo en el calendario.`, cls: 'tapcal', shape: shp(MD.cal(m, y, { mark: [d], tap: true })),
+      opts: tOpts(f(r, wr), [f(d - k, (w - k + 7) % 7), (r + (k > 0 ? 1 : -1) >= 1 && r + (k > 0 ? 1 : -1) <= n ? f(r + (k > 0 ? 1 : -1), (wr + (k > 0 ? 1 : 6)) % 7) : f(r - (k > 0 ? 1 : -1), (wr + (k > 0 ? 6 : 1)) % 7)), d + 7 <= n ? f(d + 7, w) : f(d - 7, w)], sayA, hintA),
+      tap: tapCal(r, sayA, v => v === d ? `Ese es hoy. ${hintA}` : `Ese es el ${v}. Parte en el ${d}, que es hoy. ${hintA}`, 'Toca el día en el calendario'),
+      reveal: swapSvg('svg.cal', MD.cal(m, y, { mark: [d], got: [r] })) };
   }
   // horario de la biblioteca
   const days = pick([[0, 2, 4], [1, 3], [0, 1, 2, 3, 4], [1, 2, 3], [0, 4], [2, 3, 4, 5]], 1)[0], h1 = pick([9, 10, 2, 3], 1)[0], d = pick([1, 2, 3], 1)[0];
@@ -423,7 +478,7 @@ function fechaMasQ(type) {
   if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
     opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${days.map(i => DIA[i]).join(', ')}.`, 'Cuenta los días pintados.', 7) };
   return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
-    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} son ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
+    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} hay ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
 }
 const tkey = M => (M.ap === 'PM' ? 12 : 0) + (M.hh % 12) + M.m2 / 60;
 function relojMasQ() { // ¿qué pasa primero?
@@ -619,6 +674,24 @@ function stepTapWeek(b, ctx) {
   });
   bind();
 }
+/* tocar los 12 meses en orden: Poli dice cada uno y al final muestra en qué mes estamos (dueña, 30-11) */
+function stepTapMonths(b, ctx, now) {
+  b.innerHTML = `<div class="col">${monthsStrip(-1)}<div class="counter"><b class="cnt">0</b> meses</div></div>`;
+  let c = 0;
+  const bind = () => $$('svg.mstrip .ms', b).forEach(g => g.onclick = () => {
+    const i = +g.dataset.m; if (i < c) { speak(cap(MES[i])); return; }
+    if (i > c) { sfx.bad(); g.classList.remove('bad'); void g.getBoundingClientRect(); g.classList.add('bad'); poli.oops(`Toca primero ${MES[c]}, el mes ${c + 1}.`); return; }
+    c++; $('.cnt', b).textContent = c; sfx.tap(c % 8); speak(cap(MES[i]));
+    $('svg.mstrip', b).outerHTML = monthsStrip(-1, { done: c }); bind();
+    /* pausa: primero se celebra que son 12 y, un momento después, aparece el marco del mes en que estamos (dueña, 30-11: era muy rápido) */
+    if (c === 12) setTimeout(() => { if (!b.isConnected) return;
+      $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡Muy bien! Un año tiene 12 meses.');
+      setTimeout(() => { if (!b.isConnected) return;
+        $('svg.mstrip', b).outerHTML = monthsStrip(now, { got: now, dim: true }); sfx.star(); // los demás en gris: el foco queda en el mes actual
+        poli.say(`Y ahora estamos en ${MES[now]}, el mes ${now + 1}.`); ctx.unlock(); }, 1700); }, 900);
+  });
+  bind();
+}
 /* tocar un día en el calendario */
 function stepTapCal(b, ctx, m, y, target, { mark = [], right, wrong } = {}) {
   b.innerHTML = `<div class="col">${MD.cal(m, y, { tap: true, mark })}</div>`;
@@ -631,7 +704,7 @@ function stepTapCal(b, ctx, m, y, target, { mark = [], right, wrong } = {}) {
 /* reloj que avanza de media hora en media hora con un botón, hasta llegar a la hora pedida */
 function stepClock(b, ctx, h, mi, n, { col = 'menta', top = 'boton', done }) {
   let k = 0, [hh, mm] = [h, mi];
-  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${durW(k * 30) || '0'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
+  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${k ? durW(k * 30) : '0 minutos'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
     $('.mbtn', b).onclick = () => { if (k >= n) return; k++; [hh, mm] = addMin(h, mi, k * 30); sfx.tap(k); draw(); speak(cap(horaW(hh, mm)));
       if (k === n) { $('.mbtn', b).disabled = true; setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer(done(hh, mm)); ctx.unlock(); }, 450); } };
     if (k >= n) $('.mbtn', b).disabled = true; };
@@ -653,8 +726,7 @@ NUMLESSON.mcal = F => {
   const now = new Date(), m = now.getMonth(), y = now.getFullYear(), t = rnd(10, 20), w = MD.wd(t, m, y);
   runSteps([
     { gate: true, say: 'Una semana tiene 7 días. Tócalos en orden, desde el lunes.', render: (b, c) => stepTapWeek(b, c) },
-    { say: 'Un año tiene 12 meses: enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre y diciembre.',
-      render: b => b.innerHTML = `<div class="col">${monthsStrip(m)}<span class="sub">12 meses · el pintado es este mes</span></div>` },
+    { gate: true, say: 'Un año tiene 12 meses. Tócalos en orden, desde enero, y escucha cómo se llaman.', render: (b, c) => stepTapMonths(b, c, m) },
     { say: 'Los meses tienen 30 o 31 días. Febrero es el más corto: tiene 28, y cada 4 años, 29.',
       render: b => b.innerHTML = `<div class="ttab mdays">${MES.map((nm, i) => `<span>${cap(nm)} <b>${MD.daysIn(i, y)}</b></span>`).join('')}</div>` },
     { gate: true, say: `En el calendario, cada columna es un día de la semana. Toca el ${t}.`,

@@ -114,7 +114,10 @@ function freshQ(gen) {
   let q;
   for (let t = 0; t < 30; t++) {
     q = gen();
-    const key = q.prompt + '|' + (q.shape || '') + '|' + q.opts.find(o => o.ok).html;
+    /* la clave usa lo que se lee (enunciado, voz, números y palabras del dibujo), no el adorno: el color o las orejas de un
+       reloj cambian al azar y antes hacían creer que «¿Cuánto duró?» era nueva aunque fuera la misma (30-11) */
+    const sh = String(q.shape || ''), shTxt = sh.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const key = q.prompt + '|' + (q.voice || '') + '|' + (shTxt || sh) + '|' + q.opts.find(o => o.ok).html;
     if (!NSEEN.has(key)) { NSEEN.add(key); break; }
   }
   return q;
@@ -327,7 +330,7 @@ function quizGame(F, k, gens, msg) {
     const q = qs[qi];
     const el = frame(`${progressBar(qs.length, qi, res)}<div class="stepbody"></div>`);
     choice($('.stepbody', el), {
-      prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '',
+      ...qArgs(q),
       onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg); }, el); },
     });
     poli.say(q.voice || q.prompt);

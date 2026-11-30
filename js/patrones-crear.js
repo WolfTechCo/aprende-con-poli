@@ -139,7 +139,7 @@ function creaSeqQ(type) {
     const ans = v[6], shown = v.slice(0, 6);
     return { prompt: '¿Qué número sigue?', voice: `Esta secuencia suma ${p} y resta ${m}, una y otra vez. ¿Qué número sigue?`,
       shape: `<div class="nshape">${seqHtml([...shown, ans], { miss: [6] })}<span class="mcap">Suma ${p} y resta ${m}</span></div>`,
-      opts: smallChoices(ans, `¡Sí! ${shown[5]} más ${p} es ${ans}.`, `Toca sumar ${p}: después de restar viene sumar.`) };
+      opts: smallChoices(ans, `¡Sí! ${shown[5]} menos ${m} es ${ans}.`, `Toca restar ${m}: después de sumar viene restar.`) };
   }
   if (type === 'crece') { // ¿creciente o decreciente?
     return { prompt: '¿Cómo es la secuencia?', cls: 'txt', shape: `<div class="nshape">${seqHtml(vals, {})}</div>`,
