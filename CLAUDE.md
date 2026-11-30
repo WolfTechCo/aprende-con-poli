@@ -34,6 +34,7 @@ Nunca dar por hecho que «lo último» está en `main`.
 - **Probar siempre en este orden: tablet → celular → PC** (Playwright, vertical y horizontal). La dueña prueba rápido en su celular.
   Herramienta: `node docs/pruebas-pantallas/revisar.js` (rápida) o `revisar.js completo todos` (ver su `LEEME.md`). Además de las pruebas, **mirar las láminas de capturas**; cada error que se escape se agrega como regla nueva.
 - **Novedades** (`js/novedades.js`): solo lo importante o valioso para las familias; lo interno va solo en `CHANGELOG.md`.
+  **Una tarjeta por entrega, no por versión** (dueña, 30-11-2026): mientras dure una entrega se **actualiza la misma tarjeta**, sin subir su `v`. Los arreglos y mejoras chicas no llevan tarjeta propia: a lo más una línea «Además». `APPVER` sube (y la ventana se abre otra vez) **solo cuando llega algo nuevo de verdad**, a lo más una vez por entrega. La fecha es la del día en que llega a las familias.
 - **Textos de Poli:** el nombre se usa al saludar y al celebrar; no repetirlo dentro de una frase ni en pantallas seguidas.
 - **Modelos:** al empezar cada etapa, avisar a la dueña si conviene Sonnet u Opus y esperar su confirmación (reglas en `planes/PLAN.md` de `poli-referencias`, sección 2).
 
