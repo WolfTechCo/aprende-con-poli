@@ -6,6 +6,11 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.6 — 2026-11-30 (archivos v44)
+Tercera ronda de la dueña.
+- **Serpiente sin lengua suelta:** la boca ya está en la cara; la lengua fuera de la boca se veía como una pieza aparte.
+- **Lección de los 12 meses:** al mostrar el mes actual, los demás quedan en gris para enfocarlo (`monthsStrip`, opción `dim`); la pausa baja de 2,6 a 1,7 segundos.
+
 ## 3.4.5 — 2026-11-30 (archivos v43)
 Segunda ronda de la dueña tras probar la 3.4.4 en el celular.
 - **Lo encontrado se marca con un marco verde que se dibuja despacio** (como el aro rojo), en vez de un cuadro verde que aparecía de golpe: días del calendario, el número que faltaba y el mes en la lista (`.gfr`).

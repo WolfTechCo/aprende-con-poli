@@ -117,8 +117,7 @@ const MD = (() => {
       const f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
       const body = `M${f(top[0])}` + top.slice(1).map(q => 'L' + f(q)).join('') + bot.reverse().map(q => 'L' + f(q)).join('') + 'Z';
       const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
-      return `<path d="M${L - .5} 1l4.6 0m-1.4 0l2.2 -2.2m-2.2 2.2l2.2 2.2" stroke="#ff4d64" stroke-width="1.3" stroke-linecap="round" fill="none"/>`
-        + gel(P(body), c, 1.2) + spots + arc(`M${BL - 4} ${cy(BL - 4) - 3.2}Q${BL + 4} -6.4 ${L - 9} -5.6`, 1.4, .8)
+      return gel(P(body), c, 1.2) + spots + arc(`M${BL - 4} ${cy(BL - 4) - 3.2}Q${BL + 4} -6.4 ${L - 9} -5.6`, 1.4, .8)
         + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
     /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
     chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
@@ -276,11 +275,11 @@ function calQ(type) {
 }
 /* los 12 meses: número y nombre (así no hay que saberse el número de cada mes; dueña, 30-11).
    mk: el mes de la pregunta (pintado) · got: el mes encontrado (verde) · cada mes se puede tocar (data-m) */
-function monthsStrip(mk, { got = -1, done = 0 } = {}) {
+function monthsStrip(mk, { got = -1, done = 0, dim = false } = {}) {
   const NC = innerWidth > innerHeight ? 4 : 3, CWm = 80, CHm = 46, W = NC * CWm + 8, H = (12 / NC) * CHm + 8; // de pie: 3 columnas (más grande)
   const g = MES.map((nm, i) => { const x = 4 + (i % NC) * CWm, yy = 4 + Math.floor(i / NC) * CHm, on = i === mk || (i < done && mk < 0), c = MD.MCOL[i];
     const ink = on ? '#fff' : '#2b2d6e', st = on ? `stroke="${MD.PAL[c][3]}" stroke-width="2.4" paint-order="stroke"` : '';
-    return `<g class="ms" data-m="${i}">` + (on ? MD.gel(MD.R(x + 2, yy + 2, CWm - 4, CHm - 4, 12), c, 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="${CWm - 4}" height="${CHm - 4}" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
+    return `<g class="ms" data-m="${i}"${dim && !on ? ' opacity=".38"' : ''}>` + (on ? MD.gel(MD.R(x + 2, yy + 2, CWm - 4, CHm - 4, 12), c, 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="${CWm - 4}" height="${CHm - 4}" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
       + MD.T(x + 14, yy + 19, 13, i + 1, on ? '#fff' : '#8a8fc0', st) + MD.T(x + CWm / 2, yy + 35, nm.length > 7 ? 13 : 15, cap(nm), ink, st)
       + (i === got ? `<rect class="gfr" pathLength="100" x="${x}" y="${yy}" width="${CWm}" height="${CHm}" rx="14" fill="none" stroke="${MD.PAL.verde[2]}" stroke-width="4"/>` : '') + '</g>'; }).join('');
   return MD.svg(W, H, g, 'mstrip');
@@ -683,8 +682,8 @@ function stepTapMonths(b, ctx, now) {
     if (c === 12) setTimeout(() => { if (!b.isConnected) return;
       $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡Muy bien! Un año tiene 12 meses.');
       setTimeout(() => { if (!b.isConnected) return;
-        $('svg.mstrip', b).outerHTML = monthsStrip(-1, { done: 12, got: now }); sfx.star();
-        poli.say(`Y ahora estamos en ${MES[now]}, el mes ${now + 1}.`); ctx.unlock(); }, 2600); }, 900);
+        $('svg.mstrip', b).outerHTML = monthsStrip(now, { got: now, dim: true }); sfx.star(); // los demás en gris: el foco queda en el mes actual
+        poli.say(`Y ahora estamos en ${MES[now]}, el mes ${now + 1}.`); ctx.unlock(); }, 1700); }, 900);
   });
   bind();
 }
