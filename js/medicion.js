@@ -232,6 +232,7 @@ function nOpts(right, cands, say, hint, max = 100) {
    dibujo por uno con la respuesta puesta, y las preguntas que se responden tocando el calendario o la lista de meses */
 const colHl = w => body => { $$('.hl', body).forEach(e => e.classList.toggle('hl', false)); $$(`svg.cal [data-w="${w}"]`, body).forEach(e => e.classList.add('hl')); };
 const swapSvg = (sel, html) => body => { const v = $(sel, body); if (v) v.outerHTML = html; };
+const pulse = sel => body => $$(sel, body).forEach(e => { e.classList.toggle('hl', false); void e.getBoundingClientRect(); e.classList.add('hl'); });
 const tapCal = (ans, say, hint, label = 'Toca la fecha en el calendario') => ({ sel: 'svg.cal .cd', val: el => +el.dataset.d, ans, say, hint, label });
 const tapMes = (ans, say, hint) => ({ sel: 'svg.mstrip .ms', val: el => +el.dataset.m, ans, say, hint, label: 'Toca el mes en la lista' });
 const shp = (html, sub = '') => `<div class="nshape">${html}${sub ? `<span class="mcap">${sub}</span>` : ''}</div>`;
@@ -324,7 +325,7 @@ function relojQ(type) {
   const h = rnd(1, 12), mi = pick([0, 30], 1)[0], col = pick(CCOL, 1)[0];
   if (type === 'leer') {
     const [h2] = addMin(h, 0, 60);
-    return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
+    return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })), hintFx: pulse('svg.clk .scrt'),
       opts: tOpts(cap(horaW(h, mi)), [cap(horaW(h, mi ? 0 : 30)), cap(horaW(h2, mi)), cap(horaW(h2, mi ? 0 : 30))], `¡Sí! Son ${horaW(h, mi)}.`, mi ? 'Cuando dice 30, es y media.' : 'Cuando dice 00, es en punto.') };
   }
   if (type === 'pic') { // las ocho y media → ¿qué reloj?
@@ -335,7 +336,7 @@ function relojQ(type) {
   if (type === 'ampm') {
     const M = pick(MOMENTS, 1)[0], hh = pick(M.h, 1)[0], m2 = pick([0, 30], 1)[0];
     return { prompt: `Poli ${M.t} a ${hh === 1 ? 'la' : 'las'} ${hora(hh, m2)}. ¿AM o PM?`, voice: `Poli ${M.t} a ${horaW(hh, m2)}. ¿Es AM o PM?`, cls: 'txt',
-      shape: shp(MD.clock(hh, m2, { col, ap: '?' })),
+      shape: shp(MD.clock(hh, m2, { col, ap: '?' })), hintFx: pulse('svg.clk .scrt'),
       opts: [{ html: `${MD.mom('sol')} AM<small class="apw">de la mañana</small>`, ok: M.ap === 'AM' }, { html: `${MD.mom('luna')} PM<small class="apw">de la tarde o noche</small>`, ok: M.ap === 'PM' }].map(o => ({ ...o, say: M.ap === 'AM' ? '¡Sí! AM es en la mañana, antes del mediodía.' : '¡Sí! PM es en la tarde y en la noche, después del mediodía.', hint: 'AM es en la mañana. PM es en la tarde y en la noche.' })) };
   }
   if (type === 'ampm2') { // con palabras: «las nueve de la noche» → 9:00 PM
@@ -357,13 +358,13 @@ function tiempoQ(type) {
     const txt = `${durW(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
     const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
     return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
-      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? 'Media hora: de en punto a y media, o de y media a la hora siguiente.' : `Cuenta ${Math.abs(d) / 60 === 1 ? 'una hora' : 'las horas'} ${d > 0 ? 'hacia adelante' : 'hacia atrás'}.`) };
+      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durW(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
   }
   if (type === 'dura') { // de 9:00 a 11:00
     const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([30, 60, 90, 120, 180], 1)[0], [eh, em] = addMin(h, mi, d);
     return { prompt: '¿Cuánto tiempo duró?', voice: `Empezó a ${horaW(h, mi)} y terminó a ${horaW(eh, em)}. ¿Cuánto tiempo duró?`, cls: 'txt',
       shape: `<div class="nshape"><div class="clk2"><div>${MD.clock(h, mi, { col, small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(eh, em, { col: 'rosa', small: true })}<span class="mcap">Termina</span></div></div></div>`,
-      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, 'Cuenta de media hora en media hora, desde que empieza hasta que termina.') };
+      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, `Cuenta desde ${hora(h, mi)} hasta ${hora(eh, em)}, de media hora en media hora.`), hintFx: pulse('svg.clk .scrt') };
   }
   // cuento: empieza y dura → ¿a qué hora termina?
   const S = pick([['El taller de pintura', 'empieza'], ['La película', 'empieza'], ['El partido', 'empieza'], ['La clase de música', 'empieza']], 1)[0];

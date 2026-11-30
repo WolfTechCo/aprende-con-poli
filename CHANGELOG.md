@@ -6,6 +6,17 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.4 — 2026-11-30 (archivos v42)
+Ajustes que encontró la dueña al probar en el celular (lista completa y análisis en `poli-referencias`, `planes/entrega-5/ajustes-30-11.md`).
+- **Responder tocando el dibujo:** `choice` acepta `tap` (la respuesta se toca en el dibujo), `reveal` (al acertar, la respuesta aparece en el dibujo) y `hintFx` (al equivocarse, se ilumina dónde mirar). `qArgs(q)` lo pasa desde quizGame, Repaso, askStep y las herramientas.
+- **Medición:** «el segundo viernes», «una semana después», «ayer y mañana» se responden tocando el calendario; «meses antes y después» tocando la lista de meses, que ahora muestra número y nombre (3 columnas de pie). En «¿Qué número falta?» el número aparece en verde en el calendario. Las preguntas del día de la semana iluminan la columna como pista. Lección del calendario: se tocan los 12 meses en orden y termina en el mes actual.
+- **Reloj:** la hora ya no se sale de la pantalla del reloj con AM o PM (dos cifras más chicas); botón «+ media hora» alineado con el contador («0 minutos» al partir); la hora se ilumina como pista; pistas más cortas en «¿Cuánto tiempo pasa?».
+- **Voz:** `vozTxt` (en `speak`) traduce lo escrito a cómo se dice: AM/PM («a eme», «pe eme»), 9:00 y 9:30, $ (pesos), cm, m, NO. Herramienta nueva `docs/pruebas-pantallas/voz.js`.
+- **Patrones:** las torres de «patrones que crecen» ya no se salen por los lados en celular (alto según la proporción del dibujo, `--ar`). En «patrón combinado», Poli decía una cuenta falsa («21 más 6 es 19»): ahora dice la resta que toca.
+- **Repetidas:** `freshQ` reconoce una pregunta repetida por lo que se lee y no por el adorno (los relojes cambiaban de color y orejas y «¿Cuánto duró?» se repetía).
+- **Dibujos con su forma real:** serpiente (cabeza, cola en punta y manchas), chocolate (tableta y envoltorio), tren con locomotora; en el capítulo 5, pez con aletas y dino de lado.
+- `revisar.js` detecta dibujos que se salen de la pantalla por los lados y la hora fuera del reloj.
+
 ## 3.4.3 — 2026-11-29 (archivos v41)
 **Islas nuevas marcadas en el mapa** (opción A, elegida por la dueña): lo ganado nunca se pierde y lo nuevo se ve.
 - `save.isles` (islas que el niño ya conocía) se arma la primera vez que abre el mapa (`knowIsles`, `js/app.js`): un jugador nuevo conoce todas; uno que ya jugaba, todas menos las de la 3.4.0 (`ISLES_340`). Toda isla que se agregue después sale con la cinta **«¡Nuevo!»** para quienes ya jugaban, hasta que hagan su lección. Poli lo avisa en el mapa.

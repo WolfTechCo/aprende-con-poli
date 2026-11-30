@@ -37,7 +37,7 @@ function patWorld() {
   const one = (g, nm) => `<span class="pw"><svg viewBox="0 0 60 56">${K.DEFS}${g}</svg><small>${nm}</small></span>`;
   return `<div class="pworld">${one(collar, 'Collar')}${one(polera, 'Polera')}${one(baldosa, 'Baldosas')}${one(semana, 'Semana')}</div>`;
 }
-const patHtml = (toks, hole = -1, tail = false) => `<div class="pat">${toks.map((t, i) => i === hole ? '<span class="ptq">?</span>' : tokSvg(t)).join('')}${tail ? '<span class="ptq">?</span>' : ''}</div>`;
+const patHtml = (toks, hole = -1, tail = false) => `<div class="pat" style="--n:${toks.length + (tail ? 1 : 0)}">${toks.map((t, i) => i === hole ? '<span class="ptq">?</span>' : tokSvg(t)).join('')}${tail ? '<span class="ptq">?</span>' : ''}</div>`;
 const patSmall = toks => `<span class="pat sm">${toks.map(t => tokSvg(t, 34)).join('')}</span>`;
 
 /* una "unidad" que se repite: AB, AAB, ABB, ABC, AABB… */
