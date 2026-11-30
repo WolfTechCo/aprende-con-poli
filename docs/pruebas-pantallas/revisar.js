@@ -62,6 +62,16 @@ const recortes = () => {
       }
     }
   });
+  // dibujos que se salen de la pantalla por los lados (la caja de la pregunta los recorta y no se ven enteros: torres de 30-11)
+  document.querySelectorAll('.stepbody svg').forEach(v => {
+    if (v.parentElement.closest('svg') || !vis(v)) return; const r = v.getBoundingClientRect(); if (r.width < 4) return;
+    for (let a = v.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowX === 'auto' || s.overflowX === 'scroll') return; }
+    const nm = ((v.className && v.className.baseVal) || 'svg').split(' ').filter(c => !/^(grp|mg)$/.test(c))[0] || 'svg';
+    if (r.left < -2 || r.right > innerWidth + 2) out.push(`dibujo fuera de la pantalla ${nm} ${Math.round(Math.max(-r.left, r.right - innerWidth))}px`);
+  });
+  // números de la pantalla del reloj digital: deben quedar dentro de su pantalla (la hora se salía con AM o PM)
+  document.querySelectorAll('svg.clk').forEach(v => { const sc = v.querySelector('.scr'); if (!sc) return; const R = sc.getBoundingClientRect();
+    v.querySelectorAll('.scrt').forEach(t => { const r = t.getBoundingClientRect(); if (r.left < R.left - 1 || r.right > R.right + 1) out.push('hora fuera del reloj'); }); });
   return [...new Set(out)];
 };
 

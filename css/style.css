@@ -1551,7 +1551,7 @@ svg.mg .bf-it.lit .bf-a{animation:mgLit .5s ease forwards}
 svg.meas .mu{transition:opacity .2s}
 svg.meas .mu.off{opacity:.2}
 .clkrow{display:flex;align-items:center;gap:clamp(10px,3vw,28px);justify-content:center;flex-wrap:wrap}
-.mbtn{font-size:clamp(18px,min(3vw,4vh),30px);padding:.35em .9em}
+.mbtn{font-size:clamp(18px,min(3vw,4vh),30px);padding:.35em .9em;margin:0!important}  /* sin margen: queda a la altura del contador */
 .mbtn:disabled{opacity:.45}
 .fparts{display:flex;gap:clamp(10px,3vw,30px);justify-content:center}
 .fparts span{font-weight:800;font-size:clamp(16px,min(2.6vw,3.4vh),30px);background:#fff;border-radius:99px;padding:2px 16px;box-shadow:0 4px 0 #c7c9f0;color:var(--ink2)}
@@ -1649,8 +1649,8 @@ svg.fosf{height:clamp(40px,10vh,110px);width:auto}
   #app.stage .stepbody .opt .pt{width:min(17cqw,11cqh)}
   #app.stage .stepbody .opt .pat.sm .pt{width:min(6.4cqw,4.4cqh)}
   #app.stage .stepbody .opt.prow .pat.sm .pt{width:min(8.6cqw,5cqh)}
-  #app.stage .stepbody .towers{height:min(42cqh,calc(var(--n,5) * 18cqw));width:auto}
-  #app.stage .stepbody .col>.towers{height:min(36cqh,calc(var(--n,5) * 18cqw))}
+  #app.stage .stepbody .towers{height:min(42cqh,calc(90cqw * var(--ar,.6)));width:auto}  /* --ar = alto/ancho del dibujo: nunca más ancho que el escenario */
+  #app.stage .stepbody .col>.towers{height:min(36cqh,calc(90cqw * var(--ar,.6)))}
   #app.stage .stepbody .stone{min-width:min(15cqw,9cqh);height:min(15cqw,9cqh);font-size:min(6.6cqw,4.4cqh);margin-top:min(5cqh,40px)}
   #app.stage .stepbody .hop{width:min(9cqw,6cqh)}
   #app.stage .stepbody .hop em{font-size:min(4cqw,2.6cqh)}
@@ -1669,8 +1669,8 @@ svg.fosf{height:clamp(40px,10vh,110px);width:auto}
   #app.stage .stepbody .opt .pat.sm .pt{width:min(3.4cqw,7cqh)}
   #app.stage .stepbody .opt.prow .pat.sm .pt{width:min(3.4cqw,7cqh)}
   #app.stage .stepbody .qwrap:not(:has(>.nshape)) .opt.prow .pat.sm .pt{width:min(4.4cqw,9cqh)}
-  #app.stage .stepbody .towers{height:min(62cqh,calc(var(--n,5) * 9cqw));width:auto}
-  #app.stage .stepbody .col>.towers{height:min(50cqh,calc(var(--n,5) * 9cqw))}
+  #app.stage .stepbody .towers{height:min(62cqh,calc(55cqw * var(--ar,.6)));width:auto}
+  #app.stage .stepbody .col>.towers{height:min(50cqh,calc(85cqw * var(--ar,.6)))}
   #app.stage .stepbody .stone{min-width:min(8cqw,15cqh);height:min(8cqw,15cqh);font-size:min(3.4cqw,7cqh);margin-top:min(8cqh,40px)}
   #app.stage .stepbody .hop{width:min(5cqw,10cqh)}
   #app.stage .stepbody .hop em{font-size:min(2cqw,4.4cqh)}

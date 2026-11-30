@@ -67,8 +67,9 @@ const MD = (() => {
     const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
       + TOPS[top](col) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
       + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
-      + `<rect x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
-      + T(ap ? W / 2 - 12 : W / 2, 63, 44, txt, '#8dffc4', 'letter-spacing="1"')
+      + `<rect class="scr" x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
+      /* con AM o PM la hora usa el espacio de la izquierda (de 22 a W-58) y se achica si tiene dos cifras: así no se sale de la pantalla */
+      + T(ap ? 22 + (W - 80) / 2 : W / 2, 63, ap ? (txt.length > 4 ? 33 : 38) : (txt.length > 4 ? 40 : 44), txt, '#8dffc4', 'class="scrt" letter-spacing="1"')
       + (ap ? T(W - 42, 44, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<circle cx="${W - 42}" cy="58" r="5" fill="#ffd23c"/>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
       + `<g transform="translate(${W / 2} 84)">${face(0, 1.9, { sep: 4 })}</g>`;
     return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
@@ -631,7 +632,7 @@ function stepTapCal(b, ctx, m, y, target, { mark = [], right, wrong } = {}) {
 /* reloj que avanza de media hora en media hora con un botón, hasta llegar a la hora pedida */
 function stepClock(b, ctx, h, mi, n, { col = 'menta', top = 'boton', done }) {
   let k = 0, [hh, mm] = [h, mi];
-  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${durW(k * 30) || '0'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
+  const draw = () => { b.innerHTML = `<div class="col">${MD.clock(hh, mm, { col, top })}<div class="clkrow"><span class="counter"><b class="cnt">${k ? durW(k * 30) : '0 minutos'}</b></span><button class="btn mbtn">+ media hora</button></div></div>`;
     $('.mbtn', b).onclick = () => { if (k >= n) return; k++; [hh, mm] = addMin(h, mi, k * 30); sfx.tap(k); draw(); speak(cap(horaW(hh, mm)));
       if (k === n) { $('.mbtn', b).disabled = true; setTimeout(() => { if (!b.isConnected) return; $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer(done(hh, mm)); ctx.unlock(); }, 450); } };
     if (k >= n) $('.mbtn', b).disabled = true; };

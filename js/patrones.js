@@ -84,7 +84,7 @@ function towerSvg(vals, hole = -1, tail = false) {
     if (v) for (let k = 0; k < v; k++) { const y = H - 6 - (k + 1) * C; svg.push(`<rect x="${x}" y="${y}" width="${W - 10}" height="${C - 2}" rx="3.4" fill="url(#kg-azul)" stroke="#1d55a8" stroke-width="1.6"/><path d="M${x + 4} ${y + 3.6}H${x + 12}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`); if (k === v - 1) svg.push(`<g transform="translate(${x + (W - 10) / 2} ${y + 7})">${MG.KIT.face(0, .55, { sep: 3 })}</g>`); }
     else svg.push(`<rect x="${x}" y="${H - 6 - 4 * C}" width="${W - 10}" height="${4 * C - 2}" rx="5" fill="none" stroke="#9b6bff" stroke-width="3" stroke-dasharray="6 5"/><text x="${x + (W - 10) / 2}" y="${H - 6 - 2 * C + 6}" text-anchor="middle" font-size="22" font-weight="800" fill="#7447e0">?</text>`);
   }
-  return `<svg viewBox="0 0 ${n * W + 6} ${H}" class="towers" style="--n:${n}">${MG.KIT.DEFS}${svg.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${n * W + 6} ${H}" class="towers" style="--n:${n};--ar:${(H / (n * W + 6)).toFixed(3)}">${MG.KIT.DEFS}${svg.join('')}</svg>`;
 }
 const smallChoices = (right, say, hint) => {
   const w = pick([right + 1, right - 1, right + 2, right - 2].filter(v => v > 0 && v !== right), 2);
