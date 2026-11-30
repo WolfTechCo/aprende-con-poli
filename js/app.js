@@ -539,11 +539,25 @@ function pickVoice() {
   voice = es.sort((a, b) => score(b) - score(a))[0] || null;
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
+/* lo que se escribe no siempre se lee bien: la voz del aparato adivina las abreviaturas («AM» sonaba «ames», la hora o
+   un «m» suelto podían sonar como «mañana»). vozTxt traduce lo escrito a cómo se dice; el texto en pantalla no cambia.
+   La revisa docs/pruebas-pantallas/voz.js (busca lo que la voz podría leer mal en todos los textos de la app). */
+const vozTxt = t => String(t)
+  .replace(/\$\s?(\d+)/g, (_, n) => `${n} ${n === '1' ? 'peso' : 'pesos'}`)                        // $45 → 45 pesos (no «dólares»)
+  .replace(/\b(\d{1,2}):00\b/g, (_, h) => `${h} en punto`)                                         // 9:00 → 9 en punto
+  .replace(/\b(\d{1,2}):30\b/g, (_, h) => `${h} y media`)                                          // 9:30 → 9 y media
+  .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => `${h} y ${+m}`)
+  .replace(/\bAM\b/g, 'a eme').replace(/\bPM\b/g, 'pe eme')                                       // AM se leía «ames»
+  .replace(/\b(\d+)\s?cm\b/g, (_, n) => `${n} ${n === '1' ? 'centímetro' : 'centímetros'}`)       // 5 cm → 5 centímetros
+  .replace(/\b(\d+)\s?m\b(?![a-záéíóúñ])/gi, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'}`)  // 3 m → 3 metros (no «mañana»)
+  .replace(/\bcm\b/g, 'centímetros').replace(/(\d)\s?·\s?(\d)/g, '$1 por $2')                    // 2 · 3 → 2 por 3
+  .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
+  .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 function speak(text) {
   if (!save.voice || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(vozTxt(text));
     u.lang = voice ? voice.lang : 'es-ES'; if (voice) u.voice = voice;
     u.rate = 1.12; u.pitch = 1.15;
     const el = $('#poli'); el.classList.add('talk');

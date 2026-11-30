@@ -61,7 +61,8 @@ const MD = (() => {
     antena: c => `<path d="M84 12V-6" stroke="${PAL[c][3]}" stroke-width="3" stroke-linecap="round"/>` + gel(C(84, -8, 6), 'amarillo', 1.2) + dot(82, -10, 1.4),
   };
   const TOPK = Object.keys(TOPS);
-  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = pick(TOPK, 1)[0] } = {}) {
+  /* el adorno sale de la hora (no al azar): así la misma pregunta dibuja el mismo reloj y freshQ la reconoce si se repite */
+  function clock(h, mi, { ap = '', hide = false, col = 'menta', small = false, top = TOPK[(h * 2 + (mi ? 1 : 0)) % TOPK.length] } = {}) {
     const W = 168, H = 112;
     const txt = hide ? '?' : `${h}:${pad(mi)}`;
     const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
@@ -424,7 +425,7 @@ function fechaMasQ(type) {
   if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
     opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${days.map(i => DIA[i]).join(', ')}.`, 'Cuenta los días pintados.', 7) };
   return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
-    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} son ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
+    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} hay ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
 }
 const tkey = M => (M.ap === 'PM' ? 12 : 0) + (M.hh % 12) + M.m2 / 60;
 function relojMasQ() { // ¿qué pasa primero?
