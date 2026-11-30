@@ -85,14 +85,14 @@ const MG = (() => {
       + arc('M-3.5 -8.5Q-2 -10.6 1 -10.8', 1.5) + face(-4.8, .6),
     osito: () => piso(11, 9) + gel(C(-7.2, -7.2, 3.7), 'cafe') + gel(C(7.2, -7.2, 3.7), 'cafe') + `<circle cx="-7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/><circle cx="7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/>`
       + gel(C(0, 0, 10), 'cafe') + gel(E(0, 4.2, 4.6, 3.4), 'crema', .8) + `<ellipse cx="0" cy="3" rx="1.5" ry="1.1" fill="#3a1f3a"/>` + arc('M-6.8 -3.6Q-5.6 -6.8 -2.4 -7.6', 1.6) + face(-.6, .76).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
-    /* dino: de lado, con cuello y cabeza, cola larga, placas en la espalda y patas (antes era una bola con púas; 30-11) */
-    dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11, 12)
-      + [[-1.6, -4.6], [3, -4.8], [7.4, -3.2], [10.8, -.4]].map(([x, y], k) => gel(P(`M${x - 2.4} ${y + 2}L${x} ${y - 3.4 + k * .4}L${x + 2.4} ${y + 2}Z`), 'amarillo', .7)).join('')
-      + gel(R(-2.4, 5, 4, 6.4, 2), p, 1) + gel(R(5, 5, 4, 6.4, 2), p, 1)
-      + gel(P('M-4.6 -1Q-2 -5.4 4 -5Q10 -4.6 12 -1L15 1.6Q11 3.6 9 6Q4 9 -1 8Q-6 7 -6.4 3Z'), p)
-      + gel(P('M-7 3Q-7.6 -1 -6.4 -4L-1.6 -3.4Q-2.6 -.6 -1.6 3Z'), p, 1) + gel(P('M-12.4 -6.4Q-12.6 -11.6 -6.6 -11.8Q-.6 -11.8 -.4 -7Q-.4 -2.6 -5.4 -2.4L-9.6 -2.6Q-12.4 -3 -12.4 -6.4Z'), p)
-      + gel(P('M-2 4.4Q1.6 2.4 6 4.4Q5 7.4 1.4 7.4Q-1.4 7.2 -2 4.4Z'), 'vainilla', .6)
-      + arc('M-10 -8.4Q-9 -10.6 -6 -10.8', 1.3) + `<g transform="translate(-6.6 -7.2)">${face(0, .56, { sep: 3.2 })}</g>`; },
+    /* dino: UNA sola silueta (dueña, 30-11): cabeza, cuello, lomo, cola y patas con el mismo contorno, como un cuerpo
+       de verdad (antes eran piezas sueltas: un rectángulo de cuello bajo una cabeza redonda). Placas y panza van encima o detrás. */
+    dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11.6, 12)
+      + [[1.6, -5.2, 0], [5.6, -4.6, .2], [9.2, -2.6, .6], [12, -.2, 1]].map(([x, y, k]) => gel(P(`M${x - 2.4} ${y + 2.4}L${x - .2} ${y - 3 + k}L${x + 2.2} ${y + 2.4}Z`), 'amarillo', .7)).join('')
+      + gel(P('M-12.6 -6.8Q-12.6 -12.2 -6.8 -12.2Q-1.4 -12.2 -1.2 -7.4Q-1 -4.4 1 -4Q6.6 -5.4 10.6 -1.6Q12.6 .6 14.6 2Q14.8 2.8 14 3.1Q11.8 4.6 9.8 6L9.4 10.8Q9.4 11.8 8.4 11.8L6.4 11.8Q5.4 11.8 5.4 10.8L5.4 8.4Q2.6 9.2 -.2 8.4L-.2 10.8Q-.2 11.8 -1.2 11.8L-3.2 11.8Q-4.2 11.8 -4.2 10.8L-4.4 6.6Q-6.8 4.4 -6.9 .4Q-7 -2 -8.6 -2.4Q-12.6 -2.8 -12.6 -6.8Z'), p)
+      + gel(P('M-2.6 4.6Q1.4 2.4 6 4.2Q5.2 7.4 1.4 7.6Q-1.8 7.4 -2.6 4.6Z'), 'vainilla', .6)
+      + `<path d="M-1.4 10.6V9.4M7.4 10.6V9.4" stroke="${PAL[p][3]}" stroke-width=".8" stroke-linecap="round" opacity=".5"/>`
+      + arc('M-10.6 -8.4Q-9.6 -10.8 -6.6 -11', 1.3) + arc('M2 -2.6Q5.6 -3.6 8.4 -1.6', 1.2, .6) + `<g transform="translate(-7 -7.2)">${face(0, .58, { sep: 3.2 })}</g>`; },
     pollito: () => piso(11, 9) + `<path d="M-3 9V12.2M3 9V12.2" stroke="#ff8a3d" stroke-width="1.4" stroke-linecap="round"/>` + gel(C(0, 1, 10.2), 'amarillo')
       + `<path d="M-1.6 -8.8Q0 -14 1.2 -9.2Q3 -13 3.6 -8.6" fill="none" stroke="#f0a800" stroke-width="1.4" stroke-linecap="round"/>` + gel(P('M-9.6 2.4Q-14 0 -12.4 5.4Q-10.4 6.6 -9 4.4Z'), 'amarillo', .9)
       + gel(P('M-1.6 2.6L1.6 2.6L0 4.8Z'), 'naranja', .7) + arc('M-6.8 -3.4Q-5.6 -6.6 -2.4 -7.4', 1.6) + face(-.6, .78).replace(/<path d="M-1.2 2.1[^>]*>/, ''),

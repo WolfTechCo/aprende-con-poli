@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.5 — 2026-11-30 (archivos v43)
+Segunda ronda de la dueña tras probar la 3.4.4 en el celular.
+- **Lo encontrado se marca con un marco verde que se dibuja despacio** (como el aro rojo), en vez de un cuadro verde que aparecía de golpe: días del calendario, el número que faltaba y el mes en la lista (`.gfr`).
+- **Lección de los 12 meses con pausa:** primero «un año tiene 12 meses» y, un momento después, el marco del mes actual.
+- Nombres de los meses centrados en su casilla.
+- **Serpiente de una sola pieza:** el contorno sigue el cuerpo ondulado, desde la cola en punta hasta la cabeza más ancha (se calcula punto a punto).
+- **Dino de una sola silueta:** cabeza, cuello, lomo, cola y patas con el mismo contorno.
+
 ## 3.4.4 — 2026-11-30 (archivos v42)
 Ajustes que encontró la dueña al probar en el celular (lista completa y análisis en `poli-referencias`, `planes/entrega-5/ajustes-30-11.md`).
 - **Responder tocando el dibujo:** `choice` acepta `tap` (la respuesta se toca en el dibujo), `reveal` (al acertar, la respuesta aparece en el dibujo) y `hintFx` (al equivocarse, se ilumina dónde mirar). `qArgs(q)` lo pasa desde quizGame, Repaso, askStep y las herramientas.

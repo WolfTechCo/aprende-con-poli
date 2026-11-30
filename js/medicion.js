@@ -42,10 +42,11 @@ const MD = (() => {
     for (let d = 1; d <= n; d++) {
       const k = start + d - 1, x = PX + (k % 7) * CW, yy = HEAD + 26 + Math.floor(k / 7) * CH, sun = k % 7 === 6;
       const isG = got.includes(d), isM = !isG && mark.includes(d), isH = !isG && hide.includes(d), isR = ring.includes(d);
-      g += `<g class="cd${isG ? ' got' : ''}" data-d="${d}" data-w="${k % 7}">` + (isG ? gel(R(x + 1, yy, CW - 2, CH - 1, 10), 'verde', 1.4) + arc(`M${x + 7} ${yy + 6}Q${x + 10} ${yy + 3} ${x + 15} ${yy + 3}`, 1.4, .9)
+      g += `<g class="cd${isG ? ' got' : ''}" data-d="${d}" data-w="${k % 7}">` + (isG ? `<rect class="cbg" x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="#e6f9dc"/>`
         : isM ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'amarillo', 1.2) + arc(`M${x + 7} ${yy + 7}Q${x + 10} ${yy + 4} ${x + 15} ${yy + 4}`, 1.4, .8)
         : isH ? gel(R(x + 2, yy + 1, CW - 4, CH - 3, 9), 'lila', 1.2) : `<rect class="cbg" x="${x + 2}" y="${yy + 1}" width="${CW - 4}" height="${CH - 3}" rx="9" fill="${sun ? '#ffeef1' : '#f3f5ff'}"/>`)
-        + T(x + CW / 2, yy + 21, 17, isH ? '?' : d, isG ? '#fff' : isM ? PAL.amarillo[3] : isH ? '#fff' : sun ? PAL.rojo[2] : '#2b2d6e', isG ? `stroke="${PAL.verde[3]}" stroke-width="2.6" paint-order="stroke"` : '')
+        + T(x + CW / 2, yy + 21, 17, isH ? '?' : d, isG ? PAL.verde[3] : isM ? PAL.amarillo[3] : isH ? '#fff' : sun ? PAL.rojo[2] : '#2b2d6e')
+        + (isG ? `<rect class="gfr" pathLength="100" x="${x + .5}" y="${yy - .5}" width="${CW - 1}" height="${CH}" rx="10" fill="none" stroke="${PAL.verde[2]}" stroke-width="3.6"/>` : '')
         + (isR ? `<rect x="${x + 1}" y="${yy}" width="${CW - 2}" height="${CH - 1}" rx="10" fill="none" stroke="${PAL.rojo[1]}" stroke-width="3"/>` : '')
         + (tap ? `<rect x="${x}" y="${yy}" width="${CW}" height="${CH}" fill="transparent"/>` : '') + '</g>';
     }
@@ -104,17 +105,21 @@ const MD = (() => {
       + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
     pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
       + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
-    /* serpiente: cola en punta, cuerpo ondulado con manchas y cabeza de serpiente (más ancha que el cuerpo, con la lengua
-       partida), no una bolita con cara (dueña, 30-11) */
-    serpiente: (L, c = 'menta') => { const H0 = 22, n = Math.max(2, Math.round((L - H0 - 8) / 26)), s = (L - H0 - 8) / n;
-      let d = 'M8 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
-      const spots = Array.from({ length: n }, (_, i) => `<ellipse cx="${8 + s * (i + .5)}" cy="${i % 2 ? 4.4 : -4.4}" rx="${Math.min(4, s / 6)}" ry="2.2" fill="${PAL[c][0]}" opacity=".75"/>`).join('');
-      const hx = L - H0;
-      return gel(P('M9 -4.6Q2 -2.6 -1 0Q2 2.6 9 4.6Z'), c, 1)
-        + `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="11.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="9" stroke-linecap="round"/>` + spots
-        + `<path d="M${L} 1.2l4.6 0m-1.4 0l2.2 -2.2m-2.2 2.2l2.2 2.2" stroke="#ff4d64" stroke-width="1.3" stroke-linecap="round" fill="none"/>`
-        + gel(P(`M${hx} -4.4Q${hx + 3} -8 ${hx + 9} -10.5Q${hx + 16} -12 ${L - 1} -5Q${L + 1.5} 0 ${L - 1} 5Q${hx + 16} 12 ${hx + 9} 10.5Q${hx + 3} 8 ${hx} 4.4Z`), c, 1.2)
-        + arc(`M${hx + 6} -6.6Q${hx + 10} -9 ${hx + 15} -8.4`, 1.3, .8) + `<g transform="translate(${L - 9} -1.2)">${face(0, .62, { sep: 3.2 })}</g>`; },
+    /* serpiente: UNA sola pieza (dueña, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
+       ensancha suave en la cabeza, como las mascotas. Se calcula punto a punto a lo largo de la línea del centro. */
+    serpiente: (L, c = 'menta') => { const HL = Math.min(26, L * .3), BL = L - HL, A = 6, lam = Math.max(34, BL / Math.max(1, Math.round(BL / 40))), WB = 9.5, WH = 17;
+      const cy = x => x < BL ? A * Math.sin(2 * Math.PI * x / lam) * Math.min(1, (BL - x) / (lam * .5)) : 0; // la onda se calma antes de la cabeza
+      const half = x => { if (x < BL) return Math.max(.4, WB / 2 * Math.min(1, x / (L * .22)) ** .7); // cola en punta
+        const t = (x - BL) / HL; return t < .55 ? WB / 2 + (WH - WB) / 2 * Math.sin(Math.PI / 2 * t / .55) : WH / 2 * Math.sqrt(Math.max(0, 1 - ((t - .55) / .45) ** 2)); };
+      const N = 90, top = [], bot = [];
+      for (let k = 0; k <= N; k++) { const x = L * k / N, d = .5, sl = (cy(x + d) - cy(x - d)) / (2 * d), nl = Math.hypot(1, sl), nx = -sl / nl, ny = 1 / nl, h = half(x), y = cy(x);
+        top.push([x - nx * h, y - ny * h]); bot.push([x + nx * h, y + ny * h]); }
+      const f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+      const body = `M${f(top[0])}` + top.slice(1).map(q => 'L' + f(q)).join('') + bot.reverse().map(q => 'L' + f(q)).join('') + 'Z';
+      const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
+      return `<path d="M${L - .5} 1l4.6 0m-1.4 0l2.2 -2.2m-2.2 2.2l2.2 2.2" stroke="#ff4d64" stroke-width="1.3" stroke-linecap="round" fill="none"/>`
+        + gel(P(body), c, 1.2) + spots + arc(`M${BL - 4} ${cy(BL - 4) - 3.2}Q${BL + 4} -6.4 ${L - 9} -5.6`, 1.4, .8)
+        + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
     /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
     chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
       return gel(R(0, -10, W0 + 6, 20, 3.5), 'cafe', 1.2)
@@ -273,10 +278,11 @@ function calQ(type) {
    mk: el mes de la pregunta (pintado) · got: el mes encontrado (verde) · cada mes se puede tocar (data-m) */
 function monthsStrip(mk, { got = -1, done = 0 } = {}) {
   const NC = innerWidth > innerHeight ? 4 : 3, CWm = 80, CHm = 46, W = NC * CWm + 8, H = (12 / NC) * CHm + 8; // de pie: 3 columnas (más grande)
-  const g = MES.map((nm, i) => { const x = 4 + (i % NC) * CWm, yy = 4 + Math.floor(i / NC) * CHm, on = i === mk || i === got || (i < done && mk < 0), c = i === got ? 'verde' : MD.MCOL[i];
+  const g = MES.map((nm, i) => { const x = 4 + (i % NC) * CWm, yy = 4 + Math.floor(i / NC) * CHm, on = i === mk || (i < done && mk < 0), c = MD.MCOL[i];
     const ink = on ? '#fff' : '#2b2d6e', st = on ? `stroke="${MD.PAL[c][3]}" stroke-width="2.4" paint-order="stroke"` : '';
     return `<g class="ms" data-m="${i}">` + (on ? MD.gel(MD.R(x + 2, yy + 2, CWm - 4, CHm - 4, 12), c, 1.4) : `<rect x="${x + 2}" y="${yy + 2}" width="${CWm - 4}" height="${CHm - 4}" rx="12" fill="#fff" stroke="#c7c9f0" stroke-width="2"/>`)
-      + MD.T(x + 14, yy + 19, 13, i + 1, on ? '#fff' : '#8a8fc0', st) + MD.T(x + CWm / 2 + 4, yy + 35, nm.length > 7 ? 13 : 15, cap(nm), ink, st) + '</g>'; }).join('');
+      + MD.T(x + 14, yy + 19, 13, i + 1, on ? '#fff' : '#8a8fc0', st) + MD.T(x + CWm / 2, yy + 35, nm.length > 7 ? 13 : 15, cap(nm), ink, st)
+      + (i === got ? `<rect class="gfr" pathLength="100" x="${x}" y="${yy}" width="${CWm}" height="${CHm}" rx="14" fill="none" stroke="${MD.PAL.verde[2]}" stroke-width="4"/>` : '') + '</g>'; }).join('');
   return MD.svg(W, H, g, 'mstrip');
 }
 
@@ -673,9 +679,12 @@ function stepTapMonths(b, ctx, now) {
     if (i > c) { sfx.bad(); g.classList.remove('bad'); void g.getBoundingClientRect(); g.classList.add('bad'); poli.oops(`Toca primero ${MES[c]}, el mes ${c + 1}.`); return; }
     c++; $('.cnt', b).textContent = c; sfx.tap(c % 8); speak(cap(MES[i]));
     $('svg.mstrip', b).outerHTML = monthsStrip(-1, { done: c }); bind();
+    /* pausa: primero se celebra que son 12 y, un momento después, aparece el marco del mes en que estamos (dueña, 30-11: era muy rápido) */
     if (c === 12) setTimeout(() => { if (!b.isConnected) return;
-      $('svg.mstrip', b).outerHTML = monthsStrip(now, { done: 12 }); $('.counter', b).classList.add('full'); sfx.ok();
-      poli.cheer(`¡12 meses! Y ahora estamos en ${MES[now]}, el mes ${now + 1}.`); ctx.unlock(); }, 500);
+      $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡Muy bien! Un año tiene 12 meses.');
+      setTimeout(() => { if (!b.isConnected) return;
+        $('svg.mstrip', b).outerHTML = monthsStrip(-1, { done: 12, got: now }); sfx.star();
+        poli.say(`Y ahora estamos en ${MES[now]}, el mes ${now + 1}.`); ctx.unlock(); }, 2600); }, 900);
   });
   bind();
 }
