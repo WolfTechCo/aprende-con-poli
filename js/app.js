@@ -999,13 +999,27 @@ function viewIsland() {
 /* ---------- Motor de pasos para lecciones ---------- */
 /* "Volver" dentro de una lección: va al paso anterior (desde el primero, sale a la isla) */
 let stepBack = null;
+/* islita para volver a la isla desde una lección (dueña, 30-11): va al inicio de los puntitos de avance, como si el camino
+   partiera en la isla. La flecha de arriba sigue retrocediendo un paso. Palmera frondosa en Gel (piezas de MG.KIT). */
+function isleSvg() {
+  const { DEFS, P, C, gel, arc } = MG.KIT;
+  const droop = (r, l, w, c, f) => `<g transform="rotate(${r})${f ? ' scale(1 -1)' : ''}">${gel(P(`M0 0Q${l * .4} -${w * 1.3} ${l} ${w * .5}Q${l * .45} ${w * .2} 0 0Z`), c, .8)}</g>`;
+  const lean = 3.4, palm = `<g transform="translate(-2.4 4) scale(.56)">` + gel(P(`M-1.8 0Q${lean * .3} -9 ${lean} -17L${lean + 2.8} -16.4Q${lean * .4 + 1.8} -8.6 1.8 0Z`), 'cafe', .9)
+    + `<g transform="translate(${lean + 1.4} -17)">` + [[-200, 12, 1], [-160, 13, 1], [-125, 11, 1], [-55, 11, 0], [-20, 13, 0], [20, 12, 0]].map(([r, l, f]) => droop(r, l, 4.2, 'verde', f)).join('')
+    + [[-180, 13.5, 1], [-140, 13, 1], [-100, 10, 1], [-78, 10, 0], [-40, 13, 0], [0, 13.5, 0]].map(([r, l, f]) => droop(r, l, 3.8, 'hoja', f)).join('') + '</g>'
+    + gel(C(lean - .2, -15.2, 1.6), 'cafe', .6) + gel(C(lean + 2.6, -15, 1.6), 'cafe', .6) + gel(C(lean + 1.2, -13.6, 1.6), 'cafe', .6) + '</g>';
+  return `<svg viewBox="-14 -14 28 28" aria-hidden="true">${DEFS}${gel(C(0, 0, 13), 'agua', 1.2)}${arc('M-9 -6Q-6 -10.4 -1 -11', 1.4)}${gel(P('M-10 6.4Q-7 .4 0 0Q7 .4 10 6.4Q0 9.6 -10 6.4Z'), 'vainilla', 1)}${palm}`
+    + '<path d="M-7 10q1.2 -.8 2.4 0t2.4 0M2 10q1.2 -.8 2.4 0t2.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>';
+}
 function runSteps(steps, onFinish, accent) {
   let i = 0;
   const passed = new Set(); // pasos con pregunta ya respondida: al volver no hay que responderlos otra vez
   const show = () => {
     stepBack = i > 0 ? () => { i--; show(); } : null;
     const s = steps[i];
-    const el = frame(`<div class="dots">${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
+    const toIsle = cur.name === 'lesson' && FIG[cur.id] && typeof MG !== 'undefined';
+    const el = frame(`<div class="dots">${toIsle ? `<button class="isleback" aria-label="Volver a la isla">${isleSvg()}</button>` : ''}${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
+    if (toIsle) $('.isleback', el).onclick = () => { sfx.pop(); go('island', { id: cur.id }); };
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
     setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i), last ? 'green' : '');

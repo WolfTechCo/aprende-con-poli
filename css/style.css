@@ -1737,3 +1737,7 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
 /* juego cerrado hasta hacer «Aprende» (regla de avance B, 30-11) */
 .card.locked{background:#eef0f8;box-shadow:0 5px 0 #c7c9f0}
 .card.locked .ico,.card.locked b,.card.locked small{opacity:.5;filter:grayscale(.6)}
+/* islita para volver a la isla, al inicio de los puntitos de una lección (30-11) */
+.dots .isleback{flex:none;position:relative;width:clamp(30px,4vh,40px);height:14px;padding:0;margin-right:6px;border:0;background:transparent;cursor:pointer}  /* del alto de un puntito: no cambia el alto de la fila */
+.dots .isleback svg{position:absolute;left:0;top:50%;width:clamp(30px,4vh,40px);height:clamp(30px,4vh,40px);transform:translateY(-50%);filter:drop-shadow(0 2px 0 #9fc3e0);transition:transform .15s}
+.dots .isleback:active svg{transform:translateY(-50%) scale(.9)}

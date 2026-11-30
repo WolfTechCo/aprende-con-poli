@@ -12,7 +12,7 @@ const NEWS = [
     ['🧩', 'Crea tus patrones', 'Dos islas nuevas en Patrones: se arman patrones y secuencias.'],
     ['🗓️', 'El calendario se toca', 'Las fechas se responden tocando el día. Si hay error, Poli muestra dónde mirar.'],
     ['🚦', 'Aprende, juega y avanza', 'En cada isla primero va «Aprende». La isla siguiente se abre al ganar un juego. Lo que ya estaba abierto sigue abierto.'],
-    ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, dibujos más tiernos y Poli lee mejor las horas.'],
+    ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, una islita en «Aprende» para volver a la isla, dibujos más tiernos y Poli lee mejor las horas.'],
   ] },
   { v: '3.2.0', date: '2026-11-22', items: [
     ['🍓', 'Multiplicación más linda', 'Los dibujos del capítulo 5 ahora son tiernos y brillantes, con carita: frutas, dulces, autitos, dinosaurios, patitos y más. Cambian cada vez para que no se repitan.'],
