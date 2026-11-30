@@ -6,22 +6,12 @@
    ========================================================= */
 const APPVER = '3.4.4';
 const NEWS = [
+  /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.4.7. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */
   { v: '3.4.4', date: '2026-11-30', items: [
-    ['🗓️', 'El calendario se toca', 'En Medición, las fechas se responden tocando el día en el calendario y los meses en la lista (con su número y su nombre). Si hay un error, Poli muestra dónde mirar.'],
-    ['🔊', 'Poli lee mejor', 'Poli dice bien las horas, AM y PM, los centímetros, los metros y los pesos.'],
-  ] },
-  { v: '3.4.3', date: '2026-11-29', items: [
-    ['✨', 'Lo nuevo se ve en el mapa', 'Las islas que llegan a un capítulo ya jugado aparecen con la marca <b>¡Nuevo!</b>. El Gran Desafío ya ganado sigue abierto y conserva sus estrellas, y avisa cuando trae preguntas nuevas.'],
-  ] },
-  { v: '3.4.2', date: '2026-11-29', items: [
-    ['🍬', 'Patrones más lindos', 'Las fichas del capítulo 4 ahora son tiernas y brillantes, con carita, y todo se ve más grande en tablet y celular.'],
-  ] },
-  { v: '3.4.0', date: '2026-11-29', items: [
-    ['🧩', 'Crea tus patrones', 'Dos islas nuevas en el capítulo 4: <b>Crea patrones</b> y <b>Crea secuencias</b>. El niño arma el patrón tocando las fichas, inventa secuencias con un número inicial y una regla, y descubre errores.'],
-  ] },
-  { v: '3.3.0', date: '2026-12-01', items: [
-    ['📏', 'Capítulo 6: Medición', 'El <b>calendario</b>, las <b>fechas</b>, el <b>reloj digital</b> (en punto, y media, AM y PM), <b>cuánto tiempo pasa</b>, medir con <b>clips</b> y con la <b>regla</b> en centímetros y metros. Seis islas con lección, juegos y un Gran Desafío. También entra al Repaso del día y a Mi avance.'],
-    ['🗓️', 'Siempre distinto', 'Los calendarios son de meses reales y los ejercicios se sortean: relojes, objetos para medir y momentos del día cambian cada vez.'],
+    ['📏', 'Capítulo 6: Medición', 'Calendario, fechas, reloj digital, cuánto tiempo pasa y medir con clips y regla.'],
+    ['🧩', 'Crea tus patrones', 'Dos islas nuevas en Patrones: se arman patrones y secuencias.'],
+    ['🗓️', 'El calendario se toca', 'Las fechas se responden tocando el día. Si hay error, Poli muestra dónde mirar.'],
+    ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, dibujos más tiernos y Poli lee mejor las horas.'],
   ] },
   { v: '3.2.0', date: '2026-11-22', items: [
     ['🍓', 'Multiplicación más linda', 'Los dibujos del capítulo 5 ahora son tiernos y brillantes, con carita: frutas, dulces, autitos, dinosaurios, patitos y más. Cambian cada vez para que no se repitan.'],
