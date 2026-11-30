@@ -817,6 +817,17 @@ function knowIsles() {
   for (const C of Object.values(CH)) if (save[C.chal]) save.chalN[C.chal] = C.figs.filter(F => save.isles.includes(F.id)).length;
   persist();
 }
+/* regla de avance (dueña, 30-11-2026, opción B): «Aprende» abre los juegos de la isla, y la isla siguiente se abre al ganar
+   1 juego de la anterior (las lecciones de inicio no tienen juegos: basta con hacerlas). save.open guarda las islas que ya
+   estuvieron abiertas: lo abierto nunca se vuelve a cerrar. Para quien ya jugaba se arma con la regla antigua (solo «Aprende»). */
+const playedGame = id => Object.entries(prog(id)).some(([k, v]) => k !== 'lesson' && v);
+const prevDone = (C, i, old) => { const pv = C.nodes[i - 1]; return !!prog(pv).lesson && (old || isIntro(pv) || playedGame(pv)); };
+function knowOpen() {
+  if (demoMode || Array.isArray(save.open)) return;
+  save.open = [];
+  for (const C of Object.values(CH)) C.nodes.forEach((id, i) => { if (i > 0 && id !== C.chal && (prevDone(C, i, true) || Object.keys(prog(id)).length)) save.open.push(id); });
+  persist();
+}
 const isleNew = id => !demoMode && Array.isArray(save.isles) && !save.isles.includes(id) && !prog(id).lesson;
 const chalNew = C => !demoMode && save[C.chal] > 0 && (save.chalN?.[C.chal] ?? C.figs.length) < C.figs.length;
 function nodeState(ch, vert) {
@@ -826,7 +837,7 @@ function nodeState(ch, vert) {
     const x = vert ? (i % 2 ? 70 : 30) : 7 + i * 86 / (len - 1), y = vert ? (i + .5) / len * 100 : i % 2 ? 70 : 32;
     const isChal = id === C.chal;
     if (id === 'taller') return { id, x, y, locked: false, current: false, isChal: false, free: true }; // Taller: siempre abierto, sin estrellas
-    const locked = i === 0 ? false : isChal ? !save[id] && !C.figs.every(F => prog(F.id).lesson) : !prog(C.nodes[i - 1]).lesson && !Object.keys(prog(id)).length; // una isla ya jugada no se vuelve a cerrar
+    const locked = i === 0 ? false : isChal ? !save[id] && !C.figs.every(F => prog(F.id).lesson) : !prevDone(C, i) && !Object.keys(prog(id)).length && !(save.open || []).includes(id); // una isla ya abierta o jugada no se vuelve a cerrar
     const complete = isIntro(id) ? !!prog(id).lesson : isChal ? save[id] > 0 : figStars(id) === 3;
     const current = !locked && !currentFound && !complete; if (current) currentFound = true;
     return { id, x, y, locked, current, isChal, isNew: isChal ? chalNew(C) : !isIntro(id) && isleNew(id) };
@@ -898,8 +909,9 @@ function fitChapRow(row) {
 function viewMap() {
   if (!root.cur) return go('welcome');
   const ch = CH[save.ch] ? +save.ch : 1, vert = isVertical();
-  knowIsles();
+  knowIsles(); knowOpen();
   const ns = nodeState(ch, vert);
+  if (!demoMode && Array.isArray(save.open)) { const add = ns.filter(n => !n.locked && !n.isChal && !save.open.includes(n.id)).map(n => n.id); if (add.length) { save.open.push(...add); persist(); } }
   let d = `M ${ns[0].x} ${ns[0].y}`;
   for (let i = 1; i < ns.length; i++) { const a = ns[i - 1], b = ns[i], mx = (a.x + b.x) / 2; d += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; }
   const nodeHtml = ns.map(n => {
@@ -922,7 +934,7 @@ function viewMap() {
   $$('.chap', el).forEach(b => b.onclick = () => { save.ch = +b.dataset.ch; persist(); chapPicked = +b.dataset.ch; go('map'); });
   $$('.node', el).forEach(b => b.onclick = () => {
     const id = b.dataset.id, n = ns.find(x => x.id === id);
-    if (n.locked) { sfx.bad(); poli.oops(n.isChal ? 'Para el Gran Desafío, primero aprende todas las figuras de este capítulo.' : 'Esa isla todavía está cerrada. ¡Termina la anterior!'); return; }
+    if (n.locked) { sfx.bad(); poli.oops(n.isChal ? 'Para el Gran Desafío, primero aprende todas las figuras de este capítulo.' : 'Esa isla todavía está cerrada. En la anterior, haz «Aprende» y gana un juego.'); return; }
     if (n.free) return go('workshop');
     isIntro(id) ? go('lesson', { id }) : n.isChal ? go('challenge', { ch }) : go('island', { id });
   });
@@ -961,12 +973,15 @@ function askHome() {
 }
 
 /* ---------- Isla (hub) ---------- */
+/* un juego de la isla se abre al hacer «Aprende»; si ya se jugó antes, queda abierto (lo ganado se queda) */
+const gameLocked = (p, k) => k !== 'lesson' && !demoMode && !p.lesson && !p[k];
+const lockedGame = () => { sfx.bad(); poli.oops('Primero toca «Aprende». Después se abren los juegos.'); };
 function viewIsland() {
   const F = FIG[cur.id], p = prog(F.id), is3 = F.kind === '3d';
   if (F.kind === 'num') return islandNum(F);
   save.ch = is3 ? 2 : 1; persist();
-  const card = (k, t, sub, icon) => `<button class="card ${p[k] ? 'done' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
-     <span class="ico">${icon}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${starSvg(p[k])}</span></button>`;
+  const card = (k, t, sub, icon) => `<button class="card ${p[k] ? 'done' : ''} ${gameLocked(p, k) ? 'locked' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
+     <span class="ico">${icon}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${gameLocked(p, k) ? lockSvg : starSvg(p[k])}</span></button>`;
   const icoLesson = `<svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v11l-9 3-9-3z" fill="${F.c}"/><path d="M12 3v17" stroke="#fff" stroke-width="2"/></svg>`;
   const icoBuild = `<svg viewBox="0 0 24 24"><polyline points="5,18 12,5 19,18" fill="none" stroke="${F.d}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="5" cy="18" r="2.8" fill="${F.c}"/><circle cx="12" cy="5" r="2.8" fill="${F.c}"/><circle cx="19" cy="18" r="2.8" fill="${F.c}"/></svg>`;
   const icoPaint = `<svg viewBox="0 0 24 24"><path d="M5 19c0-3 2-4 4-4s3 2 2 3-6 3-6 1z" fill="${F.c}"/><path d="M10 14L19 5l1.5 1.5-9 9z" fill="${F.d}"/></svg>`;
@@ -977,7 +992,7 @@ function viewIsland() {
     <div class="hero">${hero}<h2 class="${F.name.length > 12 ? 'long' : ''}">${cap(F.name)}</h2>
       <div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
     <div class="cards">${card('lesson', 'Aprende', is3 ? 'Sus caras, aristas y vértices' : 'Conoce sus lados y vértices', icoLesson)}${is3 ? card('paint', 'Pinta', 'Pinta cada una de sus caras', icoPaint) : card('build', 'Construye', 'Une los puntos y créalo', icoBuild)}${card('hunt', 'Caza', 'Encuéntralo en la vida real', icoHunt)}</div></div>`);
-  $$('.card', el).forEach(b => b.onclick = () => go(b.dataset.k, { id: F.id }));
+  $$('.card', el).forEach(b => b.onclick = () => gameLocked(p, b.dataset.k) ? lockedGame() : go(b.dataset.k, { id: F.id }));
   poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.art} ${F.name}! Ganaste su sticker.` : `Esta es la isla ${del(F)}.${is3 ? ` ¡Puedes ${F.art === 'la' ? 'girarla' : 'girarlo'} con el dedo!` : ''} ¿Qué quieres hacer primero?`);
 }
 

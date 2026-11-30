@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.9 — 2026-11-30 (archivos v47)
+**Regla de avance B** (dueña, 30-11): en cada isla los juegos se abren al hacer «Aprende» (`gameLocked`, tarjeta con candado y aviso de Poli); la isla siguiente se abre al ganar **1 juego** de la anterior (`prevDone`; las lecciones de inicio solo piden hacerlas). **Lo abierto nunca se cierra:** `save.open` guarda las islas que ya estuvieron abiertas y, para quien ya jugaba, se arma la primera vez con la regla antigua (`knowOpen`). `cleanProfile` acepta `open`. Línea nueva en la tarjeta de Novedades de esta entrega (sin subir `APPVER`).
+
 ## 3.4.8 — 2026-11-30 (archivos v46)
 **Novedades por entrega, no por versión** (pedido de la dueña): las 5 tarjetas de 3.3.0 a 3.4.4 (Medición, crear patrones, fichas Gel, «¡Nuevo!» en el mapa, calendario que se toca) quedan en **una sola** tarjeta del 30-11, con los arreglos chicos en una línea «Además». Se corrige la fecha de Medición (decía 01-12, una fecha futura). La tarjeta conserva `v: '3.4.4'` y `APPVER` no sube: quien ya vio la ventana no la vuelve a ver. Regla nueva en `CLAUDE.md` (Forma de trabajo · Novedades).
 
