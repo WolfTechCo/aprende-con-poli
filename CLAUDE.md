@@ -48,7 +48,7 @@ Nunca dar por hecho que «lo último» está en `main`.
   sin vacíos grandes, y los textos deben ser proporcionales a los dibujos.
 - **Figuras y dibujos pensados para el niño** (regla de la dueña, 22-11-2026; se cumple siempre): **lindas, cute, kawaii**: caricaturescas,
   no realistas, redondeadas, con **relieve y profundidad**. **Estilo elegido: Gel 3D** («gomita»: degradado de volumen, contorno del mismo
-  color más oscuro, brillos blancos curvos, ojos grandes con dos brillos, mejillas y sombra en el suelo; molde en
+  color más oscuro, brillos blancos curvos, ojos grandes con dos brillos, mejillas y sombra en el suelo; **cada figura es una sola silueta unida**, como las mascotas (dueña, 30-11-2026: la serpiente y el dino eran piezas pegadas; cuello, cabeza y cuerpo van juntos, solo se separa donde habría un pliegue); molde en
   `docs/pruebas-pantallas/boceto-gel.js`, referencia en el repositorio privado `poli-referencias`), con colores vivos. Lo mismo para **los recipientes** (platos, cajas, canastos) y **los stickers**. **Mucha variedad** para que no se repita lo mismo
   cada vez: frutas, dulces, juguetes, autos, dinosaurios, animalitos y comidas **de todo el mundo** (no solo de Chile), sorteadas al azar. Las **tarjetas** cambian de color
   según lo que llevan y el fondo, para que todo se vea y nada se pierda. Movimiento suave (saltito al aparecer, reacción al tocar, se
