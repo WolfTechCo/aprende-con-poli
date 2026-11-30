@@ -85,15 +85,24 @@ const MG = (() => {
       + arc('M-3.5 -8.5Q-2 -10.6 1 -10.8', 1.5) + face(-4.8, .6),
     osito: () => piso(11, 9) + gel(C(-7.2, -7.2, 3.7), 'cafe') + gel(C(7.2, -7.2, 3.7), 'cafe') + `<circle cx="-7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/><circle cx="7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/>`
       + gel(C(0, 0, 10), 'cafe') + gel(E(0, 4.2, 4.6, 3.4), 'crema', .8) + `<ellipse cx="0" cy="3" rx="1.5" ry="1.1" fill="#3a1f3a"/>` + arc('M-6.8 -3.6Q-5.6 -6.8 -2.4 -7.6', 1.6) + face(-.6, .76).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
-    dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11, 11)
-      + [[-6, -8.4], [-1, -10.4], [4, -9.6]].map(([x, y]) => gel(P(`M${x - 3} ${y + 3}Q${x} ${y - 4} ${x + 3} ${y + 3}Z`), 'amarillo', .8)).join('')
-      + gel(P('M-11.6 6Q-13.6 2 -10 -1Q-9 -8.6 0 -8.8Q10 -9 11 0Q11.6 7.6 6 9.6L-6 9.8Q-10 9.8 -11.6 6Z'), p) + gel(P('M-10.6 4Q-15 4.6 -14.6 1.4Q-14 -.6 -11 .8Z'), p, 1)
-      + gel(P('M-4.6 8.3Q-4.2 4.7 1.8 4.5Q7.6 4.5 7.8 8.1Q7.6 9.5 6.6 9.5L-3.6 9.5Q-4.4 9.5 -4.6 8.3Z'), 'vainilla', .7) /* panza chica: parte desde abajo, dentro del cuerpo */ + gel(R(-6.6, 8, 4, 4, 2), p, 1) + gel(R(3.6, 8, 4, 4, 2), p, 1) + arc('M-6 -4Q-4.5 -7.4 -.8 -7.8', 1.6) + face(-1.2, .74, { boca: 'abierta' }); },
+    /* dino: de lado, con cuello y cabeza, cola larga, placas en la espalda y patas (antes era una bola con púas; 30-11) */
+    dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11, 12)
+      + [[-1.6, -4.6], [3, -4.8], [7.4, -3.2], [10.8, -.4]].map(([x, y], k) => gel(P(`M${x - 2.4} ${y + 2}L${x} ${y - 3.4 + k * .4}L${x + 2.4} ${y + 2}Z`), 'amarillo', .7)).join('')
+      + gel(R(-2.4, 5, 4, 6.4, 2), p, 1) + gel(R(5, 5, 4, 6.4, 2), p, 1)
+      + gel(P('M-4.6 -1Q-2 -5.4 4 -5Q10 -4.6 12 -1L15 1.6Q11 3.6 9 6Q4 9 -1 8Q-6 7 -6.4 3Z'), p)
+      + gel(P('M-7 3Q-7.6 -1 -6.4 -4L-1.6 -3.4Q-2.6 -.6 -1.6 3Z'), p, 1) + gel(P('M-12.4 -6.4Q-12.6 -11.6 -6.6 -11.8Q-.6 -11.8 -.4 -7Q-.4 -2.6 -5.4 -2.4L-9.6 -2.6Q-12.4 -3 -12.4 -6.4Z'), p)
+      + gel(P('M-2 4.4Q1.6 2.4 6 4.4Q5 7.4 1.4 7.4Q-1.4 7.2 -2 4.4Z'), 'vainilla', .6)
+      + arc('M-10 -8.4Q-9 -10.6 -6 -10.8', 1.3) + `<g transform="translate(-6.6 -7.2)">${face(0, .56, { sep: 3.2 })}</g>`; },
     pollito: () => piso(11, 9) + `<path d="M-3 9V12.2M3 9V12.2" stroke="#ff8a3d" stroke-width="1.4" stroke-linecap="round"/>` + gel(C(0, 1, 10.2), 'amarillo')
       + `<path d="M-1.6 -8.8Q0 -14 1.2 -9.2Q3 -13 3.6 -8.6" fill="none" stroke="#f0a800" stroke-width="1.4" stroke-linecap="round"/>` + gel(P('M-9.6 2.4Q-14 0 -12.4 5.4Q-10.4 6.6 -9 4.4Z'), 'amarillo', .9)
       + gel(P('M-1.6 2.6L1.6 2.6L0 4.8Z'), 'naranja', .7) + arc('M-6.8 -3.4Q-5.6 -6.6 -2.4 -7.4', 1.6) + face(-.6, .78).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
-    pez: i => { const p = ['naranja', 'azul', 'rosa', 'amarillo', 'menta', 'lila'][i % 6]; return gel(P('M7 0L13.2 -6.2Q12 0 13.2 6.2Z'), p, 1) + gel(E(-1, 0, 9.8, 7.8), p)
-      + `<path d="M3 -5.2Q5 0 3 5.2" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>` + arc('M-7.5 -3Q-6 -6 -2.5 -6.4', 1.5) + `<g transform="translate(-3.4 .6)">${face(0, .6)}</g>`; },
+    /* pez: cuerpo en gota, aletas arriba y abajo, agalla, escamas y cola partida (antes era un óvalo igual al caramelo; 30-11) */
+    pez: i => { const p = ['naranja', 'azul', 'rosa', 'amarillo', 'menta', 'lila'][i % 6], dk = PAL[p][3];
+      return gel(P('M7 0L13.6 -7Q11.6 0 13.6 7Z'), p, 1) + gel(P('M-4 -6.6Q0 -13 6 -5.6Z'), p, 1) + gel(P('M0 6.4Q2 11 5.6 5.4Z'), p, .9)
+        + gel(P('M-11 0Q-10.4 -7.8 -1 -8Q6.4 -7.8 8.8 0Q6.4 7.8 -1 8Q-10.4 7.8 -11 0Z'), p)
+        + `<path d="M-2.6 -5.4Q-.2 0 -2.6 5.4" fill="none" stroke="${dk}" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`
+        + [[2.4, -2.6], [5, .4], [2.4, 3.2]].map(([x, y]) => `<path d="M${x} ${y - 1.8}Q${x + 2} ${y} ${x} ${y + 1.8}" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>`).join('')
+        + arc('M-8 -3.4Q-6.6 -6.2 -3.4 -6.6', 1.4) + `<g transform="translate(-6.4 .4)">${face(0, .52, { sep: 3 })}</g>`; },
     chinita: () => piso(10, 9) + gel(E(0, -6.6, 4.8, 4), 'oscuro') + gel(P('M-10.2 4A10.2 10.2 0 0 1 10.2 4Q10.2 10.2 0 10.2Q-10.2 10.2 -10.2 4Z'), 'rojo')
       + `<path d="M0 -3.6V10" stroke="#9c1532" stroke-width="1"/>` + [[-5.2, 1, 1.9], [5.2, 1, 1.9], [-6.2, 6.6, 1.5], [6.2, 6.6, 1.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3a2f4e"/>`).join('')
       + arc('M-7 0Q-6 -3 -2.8 -3.8', 1.6) + `<g transform="translate(0 -6.6) scale(.55)">${[-3.2, 3.2].map(x => `<ellipse cx="${x}" cy="-.6" rx="2.2" ry="2.6" fill="#fff"/><circle cx="${x + .3}" cy="-.3" r="1.3" fill="#22121f"/><circle cx="${x + .8}" cy="-1" r=".5" fill="#fff"/>`).join('')}<path d="M-1.4 2.2Q0 3.4 1.4 2.2" fill="none" stroke="#fff" stroke-width="1"/></g>`,

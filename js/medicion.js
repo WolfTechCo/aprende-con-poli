@@ -87,22 +87,39 @@ const MD = (() => {
         + `<g transform="translate(${8 + (n - 1) * s} .5)">${face(0, .78, { sep: 3.2 })}</g>`; },
     cinta: (L, c = 'rosa') => gel(P(`M4 -6H${L - 4}Q${L} -6 ${L} -2V2Q${L} 6 ${L - 4} 6H4Q0 6 0 2V-2Q0 -6 4 -6Z`), c, 1.2) + arc(`M8 -3H${L - 8}`, 1.4, .7)
       + `<g transform="translate(${L / 2} 0)">${gel(P('M0 0L-9 -8Q-12 0 -9 8Z'), c, 1)}${gel(P('M0 0L9 -8Q12 0 9 8Z'), c, 1)}${gel(C(0, 0, 3.6), c, 1)}</g>`,
-    tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n;
-      return Array.from({ length: n }, (_, i) => gel(R(i * s + 1.5, -9, s - 3, 15, 4), i ? ['azul', 'amarillo', 'menta', 'lila'][i % 4] : c, 1.1) + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
-        + `<g transform="translate(${s / 2} -1.5)">${face(0, .8, { sep: 3.4 })}</g>`; },
+    /* tren: vagones y, adelante (a la derecha), la locomotora con chimenea, ventana y cara (antes todos los carros iguales; 30-11) */
+    tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n, x0 = (n - 1) * s;
+      return Array.from({ length: n - 1 }, (_, i) => gel(R(i * s + 1.5, -7, s - 3, 13, 3.6), ['azul', 'amarillo', 'menta', 'lila'][i % 4], 1.1)
+          + `<path d="M${i * s + s - 1.5} 1H${i * s + s + 1.5}" stroke="#4a4060" stroke-width="1.6"/>` + gel(C(i * s + s * .3, 8, 3.2), 'oscuro', .8) + gel(C(i * s + s * .7, 8, 3.2), 'oscuro', .8)).join('')
+        + gel(R(x0 + s * .5, -13, 5, 7, 1.5), 'oscuro', .9) + gel(R(x0 + 1.5, -15, s * .38, 21, 3.2), c, 1.1) + `<rect x="${x0 + 3.4}" y="-12.6" width="${s * .38 - 3.8}" height="5.4" rx="1.6" fill="#cdeeff" stroke="${PAL[c][3]}" stroke-width=".8"/>`
+        + gel(R(x0 + s * .36, -7, s * .64 - 1, 13, 5.5), c, 1.1) + gel(C(x0 + s - 2.2, -1, 2), 'amarillo', .7)
+        + gel(C(x0 + s * .3, 8, 3.4), 'oscuro', .8) + gel(C(x0 + s * .72, 8, 3.4), 'oscuro', .8)
+        + `<g transform="translate(${x0 + s * .66} -.6)">${face(0, .72, { sep: 3.2 })}</g>`; },
   };
   Object.assign(LONG, {
     zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M4 -9Q${L * .3} -8.5 ${L - 2} -1Q${L} 0 ${L - 2} 1Q${L * .3} 8.5 4 9Q0 9 0 0Q0 -9 4 -9Z`), 'naranja', 1.2)
       + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
     pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
       + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
-    serpiente: (L, c = 'menta') => { const n = Math.max(2, Math.round(L / 30)), s = (L - 18) / n;
-      let d = 'M0 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
-      return `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="12.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="10" stroke-linecap="round"/>`
-        + gel(E(L - 9, 0, 9.5, 7.5), c, 1.2) + `<path d="M${L} 1l4 0m-1 0l2 -2m-2 2l2 2" stroke="#ff4d64" stroke-width="1.2" stroke-linecap="round"/>` + `<g transform="translate(${L - 9} .5)">${face(0, .6, { sep: 3 })}</g>`; },
-    chocolate: L => { const n = Math.max(2, Math.round(L / 20)), s = L / n;
-      return gel(R(0, -9, L, 18, 4), 'cafe', 1.2) + Array.from({ length: n }, (_, i) => `<rect x="${i * s + 2.5}" y="-6.5" width="${s - 5}" height="13" rx="3" fill="#b9814c" stroke="#8a5a2b" stroke-width=".8"/>`).join('')
-        + gel(R(L * .55, -10, L * .45, 20, 4), 'rojo', 1.1) + arc(`M${L * .58} -6H${L * .9}`, 1.3, .7) + `<g transform="translate(${L * .77} 1)">${face(0, .7, { sep: 3.2 })}</g>`; },
+    /* serpiente: cola en punta, cuerpo ondulado con manchas y cabeza de serpiente (más ancha que el cuerpo, con la lengua
+       partida), no una bolita con cara (dueña, 30-11) */
+    serpiente: (L, c = 'menta') => { const H0 = 22, n = Math.max(2, Math.round((L - H0 - 8) / 26)), s = (L - H0 - 8) / n;
+      let d = 'M8 0'; for (let i = 0; i < n; i++) d += `q${s / 2} ${i % 2 ? 9 : -9} ${s} 0`;
+      const spots = Array.from({ length: n }, (_, i) => `<ellipse cx="${8 + s * (i + .5)}" cy="${i % 2 ? 4.4 : -4.4}" rx="${Math.min(4, s / 6)}" ry="2.2" fill="${PAL[c][0]}" opacity=".75"/>`).join('');
+      const hx = L - H0;
+      return gel(P('M9 -4.6Q2 -2.6 -1 0Q2 2.6 9 4.6Z'), c, 1)
+        + `<path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="11.6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#kg-${c})" stroke-width="9" stroke-linecap="round"/>` + spots
+        + `<path d="M${L} 1.2l4.6 0m-1.4 0l2.2 -2.2m-2.2 2.2l2.2 2.2" stroke="#ff4d64" stroke-width="1.3" stroke-linecap="round" fill="none"/>`
+        + gel(P(`M${hx} -4.4Q${hx + 3} -8 ${hx + 9} -10.5Q${hx + 16} -12 ${L - 1} -5Q${L + 1.5} 0 ${L - 1} 5Q${hx + 16} 12 ${hx + 9} 10.5Q${hx + 3} 8 ${hx} 4.4Z`), c, 1.2)
+        + arc(`M${hx + 6} -6.6Q${hx + 10} -9 ${hx + 15} -8.4`, 1.3, .8) + `<g transform="translate(${L - 9} -1.2)">${face(0, .62, { sep: 3.2 })}</g>`; },
+    /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
+    chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
+      return gel(R(0, -10, W0 + 6, 20, 3.5), 'cafe', 1.2)
+        + Array.from({ length: n * 2 }, (_, i) => { const x = 2.5 + (i % n) * s, y = i < n ? -8 : .5;
+          return `<rect x="${x}" y="${y}" width="${s - 2.4}" height="7.4" rx="1.8" fill="#9c6436" stroke="#6b3f1d" stroke-width=".7"/><path d="M${x + 1.2} ${y + 1.6}H${x + s - 4.6}" stroke="#d9a877" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`; }).join('')
+        + `<path d="M${W0} -11L${W0 - 3} -7.5L${W0} -4L${W0 - 3} -.5L${W0} 3L${W0 - 3} 6.5L${W0} 10.5L${W0 + 5} 10.5V-11Z" fill="#e6e9f5" stroke="#9aa1bf" stroke-width=".8"/>`
+        + gel(R(W0 + 3, -11, L - W0 - 3, 22, 3.5), 'rojo', 1.2) + `<rect x="${W0 + 7}" y="-5" width="${L - W0 - 11}" height="10" rx="5" fill="#fff" opacity=".9"/>`
+        + arc(`M${W0 + 6} -8H${L - 4}`, 1.3, .7) + `<g transform="translate(${(W0 + 3 + L) / 2} .4)">${face(0, .66, { sep: 3.2 })}</g>`; },
   });
   const LONG_K = Object.keys(LONG);
   const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
