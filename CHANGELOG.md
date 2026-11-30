@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.7 — 2026-11-30 (archivos v45)
+- **Serpiente con contorno suave:** la cabeza se veía hecha de líneas rectas (el contorno eran tramos cortos). Ahora es una curva continua (Catmull-Rom a Bézier), con más puntos en la cola y la cabeza, la nariz redonda, el brillo curvo y la onda más suave (sin puntas en el lado de adentro de las curvas).
+
 ## 3.4.6 — 2026-11-30 (archivos v44)
 Tercera ronda de la dueña.
 - **Serpiente sin lengua suelta:** la boca ya está en la cara; la lengua fuera de la boca se veía como una pieza aparte.

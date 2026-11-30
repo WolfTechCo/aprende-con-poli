@@ -107,17 +107,22 @@ const MD = (() => {
       + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
     /* serpiente: UNA sola pieza (dueña, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
        ensancha suave en la cabeza, como las mascotas. Se calcula punto a punto a lo largo de la línea del centro. */
-    serpiente: (L, c = 'menta') => { const HL = Math.min(26, L * .3), BL = L - HL, A = 6, lam = Math.max(34, BL / Math.max(1, Math.round(BL / 40))), WB = 9.5, WH = 17;
-      const cy = x => x < BL ? A * Math.sin(2 * Math.PI * x / lam) * Math.min(1, (BL - x) / (lam * .5)) : 0; // la onda se calma antes de la cabeza
+    serpiente: (L, c = 'menta') => { const HL = Math.min(26, L * .3), BL = L - HL, A = 5, lam = Math.max(34, BL / Math.max(1.5, Math.round(BL / 40))), WB = 9.5, WH = 17;
+      const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+      const cy = x => x < BL ? A * Math.sin(2 * Math.PI * x / lam) * ease((BL - x) / (lam * .6)) : 0; // la onda se calma suave antes de la cabeza
       const half = x => { if (x < BL) return Math.max(.4, WB / 2 * Math.min(1, x / (L * .22)) ** .7); // cola en punta
-        const t = (x - BL) / HL; return t < .55 ? WB / 2 + (WH - WB) / 2 * Math.sin(Math.PI / 2 * t / .55) : WH / 2 * Math.sqrt(Math.max(0, 1 - ((t - .55) / .45) ** 2)); };
-      const N = 90, top = [], bot = [];
-      for (let k = 0; k <= N; k++) { const x = L * k / N, d = .5, sl = (cy(x + d) - cy(x - d)) / (2 * d), nl = Math.hypot(1, sl), nx = -sl / nl, ny = 1 / nl, h = half(x), y = cy(x);
+        const t = (x - BL) / HL; return t < .5 ? WB / 2 + (WH - WB) / 2 * ease(t / .5) : WH / 2 * Math.sqrt(Math.max(0, 1 - ((t - .5) / .5) ** 2)); };
+      const N = 160, top = [], bot = [];
+      for (let k = 0; k <= N; k++) { const x = L * (1 - Math.cos(Math.PI * k / N)) / 2 * .25 + L * k / N * .75, /* más puntos en la cola y la cabeza */ d = .5, sl = (cy(x + d) - cy(x - d)) / (2 * d), nl = Math.hypot(1, sl), nx = -sl / nl, ny = 1 / nl, h = half(x), y = cy(x);
         top.push([x - nx * h, y - ny * h]); bot.push([x + nx * h, y + ny * h]); }
-      const f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-      const body = `M${f(top[0])}` + top.slice(1).map(q => 'L' + f(q)).join('') + bot.reverse().map(q => 'L' + f(q)).join('') + 'Z';
+      /* contorno con curvas suaves (Catmull-Rom → Bézier), no con tramos rectos: la cabeza se veía con líneas rectas (dueña, 30-11) */
+      const ring = [...top, ...bot.reverse()], n2 = ring.length, f = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+      let body = `M${f(ring[0])}`;
+      for (let k = 0; k < n2; k++) { const p0 = ring[(k - 1 + n2) % n2], p1 = ring[k], p2 = ring[(k + 1) % n2], p3 = ring[(k + 2) % n2];
+        body += `C${f([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${f([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${f(p2)}`; }
+      body += 'Z';
       const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
-      return gel(P(body), c, 1.2) + spots + arc(`M${BL - 4} ${cy(BL - 4) - 3.2}Q${BL + 4} -6.4 ${L - 9} -5.6`, 1.4, .8)
+      return gel(P(body), c, 1.2) + spots + arc(`M${BL + 3} ${-WH / 2 + 3.4}Q${L - HL * .45} ${-WH / 2 + .8} ${L - 4} ${-WH / 2 + 4.4}`, 1.4, .8)
         + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
     /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
     chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
