@@ -148,7 +148,7 @@ numIcon = (id, white) => PICON[id] ? `<svg viewBox="0 0 100 100">${PICON[id](whi
 /* ---------- lecciones ---------- */
 const EX = { c: [{ k: 'c', i: 0 }, { k: 'c', i: 1 }], f: [{ k: 'f', i: 0 }, { k: 'f', i: 2 }] };
 const exSeq = (u, n = 6) => Array.from({ length: n }, (_, i) => u[i % u.length]);
-const askStep = (say, gen) => ({ gate: true, say, render: (b, c) => { const q = freshQ(gen); choice(b, { prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', onRight: () => c.unlock() }); } });
+const askStep = (say, gen) => ({ gate: true, say, render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); } });
 function lessonIntroPat() {
   runSteps([
     { say: `¡Hola, ${save.name}! Mira esta fila: rojo, azul, rojo, azul… ¡Se repite una y otra vez! Eso se llama patrón.`,

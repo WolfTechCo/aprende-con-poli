@@ -1696,3 +1696,30 @@ svg.fosf{height:clamp(40px,10vh,110px);width:auto}
 /* isla o desafío nuevos dentro del mapa (knowIsles en js/app.js) */
 .node .nnew{position:absolute;top:-4px;right:-16px;font-style:normal;font-size:clamp(11px,1.3vw,14px);font-weight:800;line-height:1.3;color:#fff;background:#ff4d8d;border-radius:99px;padding:1px 7px;box-shadow:0 2px 0 #c8306a;white-space:nowrap;animation:cnew 1.6s ease-in-out infinite;z-index:3;pointer-events:none}
 .node .nnew{transform-origin:center}
+
+/* ---------- ajustes 30-11: responder tocando el dibujo (calendario, lista de meses) y pistas que se ven ---------- */
+.taphint{margin:0;font-weight:800;color:var(--ink2);background:#fff;border-radius:99px;padding:4px 18px;box-shadow:0 4px 0 #c7c9f0;font-size:clamp(15px,min(2.6vw,3vh),26px)}
+svg.cal .cd,svg.mstrip .ms{transition:transform .15s}
+svg.cal .cd.bad,svg.mstrip .ms.bad{animation:tapbad .6s}
+@keyframes tapbad{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+svg.cal .cd.bad .cbg{fill:#ffd0d8}
+svg.cal .hl .cbg,svg.cal .cw.hl rect{fill:#fff3b0}
+svg.cal .hl{animation:hlpulse 1.2s ease-in-out 2}
+@keyframes hlpulse{50%{opacity:.55}}
+svg.cal .cd.got,svg.mstrip .ms.got{animation:pop .5s}
+svg.mstrip .ms{cursor:pointer}
+@media (prefers-reduced-motion:reduce){svg.cal .hl,svg.cal .cd.bad,svg.mstrip .ms.bad{animation:none}}
+/* el calendario o la lista de meses ocupan el lugar de las respuestas: más grandes */
+@container (orientation:portrait){
+  #app.stage .stepbody .qwrap.tapq svg.cal{--H:62cqh;--k:4}
+  #app.stage .stepbody .qwrap.tapq svg.mstrip,#app.stage .stepbody .col>svg.mstrip{--H:58cqh;--mw:92cqw;--k:4}
+  #app.stage .stepbody .taphint{font-size:clamp(15px,min(2.6cqh,4.4cqw),28px)}
+}
+@container (orientation:landscape){
+  #app.stage .stepbody .qwrap.tapq{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #app.stage .stepbody .qwrap.tapq svg.cal{--H:80cqh;--k:4}
+  #app.stage .stepbody .qwrap.tapq svg.mstrip,#app.stage .stepbody .col>svg.mstrip{--H:66cqh;--mw:80cqw;--k:4}
+  #app.stage .stepbody .qwrap.tapq{gap:1.4cqh}
+  #app.stage .stepbody .taphint{font-size:clamp(14px,min(4.4cqh,2.4cqw),26px)}
+}
+@media (orientation:landscape) and (max-height:520px){#app.stage .stepbody .qwrap.tapq .taphint{display:none}}  /* celular acostado: Poli ya lo dice y el calendario necesita el alto */

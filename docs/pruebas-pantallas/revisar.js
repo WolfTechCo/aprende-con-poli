@@ -127,7 +127,7 @@ async function revisarTamano(browser, dn) {
       await p.evaluate(([k, id]) => {
         if (cur.name !== 'lesson' || cur.id !== id) go('lesson', { id }); setAction(null);
         const q = NQ[k](); const el = frame('<div class="progress"><i class="now"></i><i></i><i></i><i></i><i></i></div><div class="stepbody"></div>');
-        choice(el.querySelector('.stepbody'), { prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', onRight() { } });
+        choice(el.querySelector('.stepbody'), { ...qArgs(q), onRight() { } });
       }, [k, C.figs[0].id]);
       await rec(`q-${k}`);
     }

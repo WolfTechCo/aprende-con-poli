@@ -1033,17 +1033,35 @@ function stepCount(body, ctx, S, kind) {
 }
 
 /* elegir entre opciones */
-function choice(body, { prompt, shape = '', opts, onRight, cls = '' }) {
-  body.innerHTML = `<div class="qwrap"><h2 class="q">${prompt}</h2>${shape}<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div></div>`;
+/* tap (opcional): la respuesta se toca en el mismo dibujo (por ejemplo un día del calendario), sin botones.
+     { sel, val(el), ans, say, hint(v), label } · opts se mantiene igual (preguntas.js y freshQ la usan)
+   reveal(body): al acertar, muestra la respuesta en el dibujo (el número que faltaba aparece en el calendario)
+   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueña, 30-11) */
+function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null, reveal = null, hintFx = null }) {
+  body.innerHTML = `<div class="qwrap${tap ? ' tapq' : ''}"><h2 class="q">${prompt}</h2>${shape}${tap ? `<p class="taphint">${tap.label || 'Toca la respuesta en el dibujo'}</p>`
+    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div>`}</div>`;
   mount3D(body);
   let missed = false, solved = false;
+  const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };
+  const miss = hint => { missed = true; sfx.bad(); if (hintFx) hintFx(body); poli.oops(hint || 'Casi. ¡Inténtalo otra vez!'); };
+  if (tap) {
+    $$(tap.sel, body).forEach(el => el.onclick = () => {
+      if (solved) return;
+      const v = tap.val(el);
+      if (v === tap.ans) { el.classList.add('right'); win(tap.say); }
+      else { el.classList.remove('bad'); void el.getBoundingClientRect(); el.classList.add('bad'); miss(tap.hint ? tap.hint(v) : ''); }
+    });
+    return;
+  }
   $$('.opt', body).forEach(b => b.onclick = () => {
     if (solved || b.classList.contains('wrong')) return;
     const o = opts[+b.dataset.i];
-    if (o.ok) { solved = true; b.classList.add('right'); sfx.ok(); poli.cheer(o.say || '¡Muy bien!'); onRight(!missed); }
-    else { missed = true; b.classList.add('wrong'); sfx.bad(); poli.oops(o.hint || 'Casi. ¡Inténtalo otra vez!'); }
+    if (o.ok) { b.classList.add('right'); win(o.say); }
+    else { b.classList.add('wrong'); miss(o.hint); }
   });
 }
+/* pasa a choice lo que trae una pregunta (enunciado, dibujo, opciones y, si tiene, tocar en el dibujo y pistas que se ven) */
+const qArgs = q => ({ prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', tap: q.tap || null, reveal: q.reveal || null, hintFx: q.hintFx || null });
 const optSvg = inner => `<svg viewBox="0 0 200 200">${inner}</svg>`;
 const polyOpt = (S, c) => optSvg(`<polygon points="${ps(S.pts)}" fill="${c || S.c}" stroke="#2b2d6e" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round"/>`);
 const flatOpt = (k, c) => k === 'circ' ? optSvg(NONPOLY.circle.svg(c)) : polyOpt(SH[k], c);
@@ -1407,7 +1425,7 @@ function viewChallenge() {
   const show = () => {
     const q = qs[qi];
     const el = frame(`<div class="progress">${qs.map((_, i) => `<i class="${i < qi ? (res[i] ? 'ok' : 'meh') : i === qi ? 'now' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
-    choice($('.stepbody', el), { prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
+    choice($('.stepbody', el), { ...qArgs(q), onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
     poli.say(q.voice || q.prompt);
   };
   const finish = () => {

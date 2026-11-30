@@ -330,7 +330,7 @@ function quizGame(F, k, gens, msg) {
     const q = qs[qi];
     const el = frame(`${progressBar(qs.length, qi, res)}<div class="stepbody"></div>`);
     choice($('.stepbody', el), {
-      prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '',
+      ...qArgs(q),
       onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg); }, el); },
     });
     poli.say(q.voice || q.prompt);
