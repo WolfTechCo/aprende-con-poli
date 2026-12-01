@@ -6,6 +6,38 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.3 — 2026-12-02 (archivos v56)
+**En producción** (pedido de la dueña): reúne la 3.5.0 a la 3.5.3, «Medición que se ve».
+- «Mira aquí»: el marco aparece **mientras** Poli dice qué tocar (antes del «tócalo»), y acepta el toque recién cuando Poli termina (`esperaPoli`, js/mira.js: a diferencia de `afterSay`, tocar la pantalla no la adelanta). Un toque apurado no hace nada y Poli no se corta. Antes el marco aparecía después y se sentía la espera, sobre todo en el reloj.
+- Revisión completa del capítulo 6 (9 tamaños): PASA; `actualizar.js` y `voz.js` ok.
+
+## 3.5.2 — 2026-12-02 (archivos v55)
+Arreglo de «Mira aquí» que encontró la dueña al probar (solo pruebas).
+- **Parecía avanzar solo:** desde la 3.5.1 Poli decía cada frase **antes** de que apareciera el marco, pero esas frases eran la respuesta al toque («Del 0 al 1 hay 1 centímetro. Toca el que sigue»), así que sonaban como si ya se hubiera tocado. Ahora cada parte tiene `say` (qué tocar, antes) y `ok` (la respuesta, después del toque); lo siguiente espera a que Poli termine la respuesta. Textos reescritos en fechas, reloj (2 pasos), cuánto pasa (2 pasos) y cm y m.
+- Sin la espera doble al comenzar (antes, sin voz, el primer marco tardaba unos 7 s): la primera instrucción va en la primera parte.
+- El toque que adelanta a Poli no marca el marco que aparece debajo del dedo (0,35 s de resguardo).
+- Revisión completa de toda la app (9 tamaños, 4.104 pantallas): las 69 fallas son de los capítulos 1 a 3 y «Mis stickers» del capítulo 2 en celulares bajos o acostados, y **ya estaban en producción** (comparado con `main`); el capítulo 6 pasa. `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
+## 3.5.1 — 2026-12-02 (archivos v54)
+Ajustes de la dueña tras jugar «Medición que se ve» (solo pruebas).
+- **Dibujos elegidos** (boceto `docs/pruebas-pantallas/boceto-medicion-2.js`): niña o niño **D**, una figura entera con cabeza de tamaño intermedio (según quien juega, `gx`); goma blanca de lado redondo con funda de papel fina; plátano curvo; lápiz en perspectiva; **cama** de dos piezas unidas (marco de madera y ropa de cama, sin piezas encimadas). Lápiz de medir de lado, con caras del hexágono y la goma de un lado. **Chocolate:** papel delgado y liso, y el envoltorio no se alarga en las barras largas (se ven más cuadritos).
+- **cm y m, Aprende:** paso 4 con el **medidor de pared** (`MO.medidor`): el metro en rojo y tu altura en verde (1 m 20 cm); paso 5 con el cuaderno sobre la regla y su largo (28 cm) y la **puerta con una huincha** y la llave «2 metros (200 centímetros)» (`MO.huinchaPuerta`), sin niño.
+- **«¿Con qué medirías…?»:** el dibujo solo, sin regla ni niño (`MO_MODO = 'C'`; así lo hace SM: jirafa, avión, zapatilla). **«¿Qué mide más / menos de 1 metro?»:** sin la comparación de arriba; las respuestas con dibujo grandes (de pie, una debajo de otra).
+- **Medir con objetos:** cada dibujo con su etiqueta debajo y la conclusión aparte (`mlab`, `mconc`), en vez de una línea con «·»; en la pregunta de la lección Poli lee el enunciado completo (`askStepV`).
+- **Reloj:** en la lección Poli lee la pregunta de AM/PM con su contexto («Poli entra al colegio a las 8:00»); sin el texto final que no aportaba.
+- **«Mira aquí»:** el marco verde se cierra completo (`stroke-dasharray:101`, sin `vector-effect`); el marco aparece cuando Poli termina de decir qué tocar (`afterSay`); puede quedar dentro de una caja (`dentro: '.scr'`, la pantalla del reloj); en «cuánto pasa» se ajusta al borde del reloj (`.cbd`). Fechas: la fecha en palabras tiene su lugar desde el comienzo (nada salta) y aparece despacio.
+- Revisión completa del capítulo 6 en 9 tamaños: PASA (se arregló un desborde de 6 px en celular bajo acostado); `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
+## 3.5.0 — 2026-12-01 (archivos v53)
+**Medición que se ve** (prioridad de la dueña, 01-12; pendientes 8 a 12, 14 y 48). Publicado solo en pruebas.
+- **Dibujos nuevos** (`js/medicion-dibujos.js`, `MO`): cuaderno, goma, clip, mano, hoja, cuchara, zapato, plátano; puerta, bus, cama, árbol, pizarra, patio, cancha, pasillo y piscina, más una niña o niño de 1 m 20 y un metro de referencia. Estilo Gel con la forma de cada cosa; los seres vivos en una sola silueta (`uni`: un contorno y los colores recortados adentro). Cada dibujo sabe su medida real (`real`, `dim`).
+- **cm y m con la cosa dibujada** (opción A de 3): en «¿Con qué medirías…?» lo chico aparece sobre una regla justa (10, 15, 20 o 30 cm; de pie si es alto) y lo grande junto a ti y al metro, a escala (`MO.escena`); los lugares llevan a la persona adentro. En «¿Qué mide más / menos de 1 metro?» arriba va el metro junto a ti y cada respuesta lleva su dibujo (`.opt.mpic`). Las opciones B (lupa) y C (sola) quedan en `MO_MODO`.
+- **Pieza «Mira aquí»** (`js/mira.js`, `miraAqui`): resalta una parte con un aro que late y una burbuja; al tocarla queda el marco verde que se dibuja despacio y sigue la siguiente. Estilos A (elegido), B (foco) y C (manito) en `MIRA_ESTILO`. Los marcos siguen al dibujo si este se mueve.
+- **Lecciones que se tocan:** fechas (día, mes y año de la fecha corta), reloj (la hora y los minutos; 00 en punto y 30 y media; hora y minutos en `tspan` `.chh`/`.cmm`), cuánto pasa (relojes en fila con «+ media hora» en cada salto; 9 → 10 → 11 sumando «1 hora», «2 horas»), cm y m (tocar cada espacio de 1 centímetro en la regla, `ruler({ seg })`; palabras completas; el metro junto a ti; lo chico en cm y lo grande en m).
+- **Medir con objetos en los dos sentidos:** «con algo más grande salen menos» (`unidadQ`, 4 pares de unidades, objetos al azar y las dos unidades dibujadas juntas con `MD.unitPair`); la lección muestra los dos sentidos con objetos que cambian.
+- **Chocolate nuevo:** tableta con cuadritos en relieve, mordida, papel plateado y envoltorio abierto con franja dorada.
+- Novedades: una línea más en la tarjeta de la entrega 5 (sin subir `APPVER`). Revisión completa del capítulo 6 en 9 tamaños: PASA (0 fallas); `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
 ## 3.4.13 — 2026-12-01 (archivos v52)
 Rincón de adultos más directo (pedido de la dueña).
 - **Novedades:** se ven directo en la sección (tarjetas por fecha), sin un texto y un botón para ir a otra pantalla.
