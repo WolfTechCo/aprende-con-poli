@@ -11,9 +11,9 @@
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.5.4';
+const APP_VER = '3.5.5';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
-let ACT_ESTILO = 'B'; // aviso: 'A' tarjeta blanca · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
+let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
 const ACTKEY = 'poli-actualizado';
 const actSeguro = () => ['welcome', 'map', 'island'].includes(cur.name) && !(typeof tourOn !== 'undefined' && tourOn) && !document.querySelector('.modal');
@@ -53,3 +53,5 @@ function actIniciar() {
 }
 /* cada vez que se cambia de pantalla, si hay una versión esperando y es un momento seguro, se aplica */
 { const goSinAct = go; go = function (name, params) { goSinAct(name, params); if (ACT.pend) setTimeout(actAplicar, 350); }; }
+/* la versión, chica y tenue, en un rincón de la portada (dueña, 02-12) */
+{ const vistaSinVer = viewWelcome; viewWelcome = function () { vistaSinVer(); const sc = $('#screen'); if (sc && !$('.vertag', sc)) sc.insertAdjacentHTML('beforeend', `<span class="vertag" aria-hidden="true">v${APP_VER}</span>`); }; }

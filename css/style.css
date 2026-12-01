@@ -1842,3 +1842,5 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .actC{background:rgba(26,18,52,.42)} .actC .actc{background:linear-gradient(180deg,#a98bff,#7c5cff);box-shadow:0 8px 0 #5a3fe0,0 16px 34px rgba(43,45,110,.3)} .actC p{color:#fff;text-shadow:0 3px 0 #4a2fc0}
 @media (prefers-reduced-motion:reduce){.actov .actpoli,.actdots i{animation:none;opacity:1}}
 .actB .actpoli,.actC .actpoli{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 51%);border-radius:50%;padding:6%}
+#screen:has(.vertag){position:relative}
+.vertag{position:absolute;right:10px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);opacity:.35;pointer-events:none;z-index:3}

@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.5 — 2026-12-02 (archivos v58)
+Pedidos de la dueña (solo pruebas): la **versión en la portada**, chica y tenue en el rincón de abajo a la derecha (`.vertag`); el aviso «Actualizando Poli…» con **tarjeta blanca** (`ACT_ESTILO = 'A'`). Sirve también para ver la actualización automática en el celular (de la 3.5.4 a la 3.5.5).
+
 ## 3.5.4 — 2026-12-02 (archivos v57)
 **La app se actualiza sola** (pedido de la dueña; solo pruebas). Archivo nuevo `js/actualiza.js`.
 - Al abrir y al volver a la app, revisa por detrás si hay una versión nueva; si no hay (o no hay internet), sigue como si nada.
