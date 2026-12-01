@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.1 — 2026-12-01 (archivos v64)
+**Portada con menos colores** (dueña, 01-12: «¿Quién va a jugar?» se notaba poco, casi todo blanco y celeste). Elegida la opción **A2 con las figuras de colores** (bocetos en `docs/pruebas-pantallas/boceto-portada.js`):
+- Bajo el título, **una sola línea** blanca y suave, «Matemáticas de 2° básico» (antes: cinta amarilla y cinta blanca «Formas, números, medición y más»).
+- **«¿Quién va a jugar?» en un banderín morado** con las puntas cortadas, justo encima de las tarjetas (`.home p.who`).
+- Las figuras alrededor de Poli siguen de colores. Revisión general en 9 tamaños: pasa.
+
 ## 3.6.0 — 2026-12-01 (archivos v63)
 **Isla 7 «El peso»** en el capítulo 6 (pedido de la dueña, con el libro de Astoreca 2° básico p256-263 como referencia de método; boceto aprobado: `docs/pruebas-pantallas/boceto-peso.js`). Archivo nuevo `js/peso.js`, cargado después de `js/medicion.js`.
 - **Lección:** las dos manos (la que baja tiene lo más pesado), la balanza que se inclina, más pesado y más liviano, el kilogramo (paquete de harina, 1 kg), la balanza equilibrada (se tocan las pesas para contarlas) y estimar («30 kg sería demasiado»).
