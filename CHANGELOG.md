@@ -6,11 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.4.13 — 2026-12-01 (archivos v51)
+## 3.4.13 — 2026-12-01 (archivos v52)
 Rincón de adultos más directo (pedido de la dueña).
 - **Novedades:** se ven directo en la sección (tarjetas por fecha), sin un texto y un botón para ir a otra pantalla.
 - **Instalar la app:** si ya está instalada, la sección no aparece (`aSecs`, `appInstalled`). Si no lo está, la portada muestra el botón **«📲 Instalar»** junto a «Recorrido» y «Adultos»: en Android abre la instalación del navegador y en iPhone muestra los pasos (`askInstall`, `INSTALL_STEPS`). En celular va solo con su ícono, para que quepan los botones de la barra. Cuando la app queda instalada, el botón se va.
 - **«Recorridos» pasa a llamarse «Ayuda»:** botón para ver el recorrido del mapa y una guía corta de las secciones del Rincón (el Rincón no tiene recorrido: es sobrio y cada sección se explica sola).
+- Los pasos para instalar incluyen el computador (Chrome o Edge). Probado también en PC (1366 y 1920 px).
 - Arreglo: en tablet, un texto largo ensanchaba el panel del Rincón y se cortaba a la derecha (`.apanel{min-width:0}`).
 
 ## 3.4.12 — 2026-12-01 (archivos v50)

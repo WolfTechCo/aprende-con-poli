@@ -1612,6 +1612,7 @@ async function askInstall(after) {
   $('#app').appendChild(ov); $('#mOk', ov).onclick = () => { sfx.pop(); ov.remove(); };
 }
 const INSTALL_STEPS = `<p>Queda con su ícono en la pantalla de inicio y funciona sin internet.</p><ul class="psteps"><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar app</i> o <i>Agregar a la pantalla principal</i>.</li>
-  <li><b>iPad o iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>. En Apple la app instalada guarda su progreso aparte de Safari: usa el respaldo para pasarlo.</li></ul>`;
+  <li><b>iPad o iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>. En Apple la app instalada guarda su progreso aparte de Safari: usa el respaldo para pasarlo.</li>
+  <li><b>Computador (Chrome o Edge):</b> ícono de instalar al final de la barra de direcciones, o menú → <i>Instalar Aprende con Poli</i>.</li></ul>`;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
 document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();
