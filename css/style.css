@@ -1792,7 +1792,8 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
 .miraC .mbox.got .mano{display:none}
 @keyframes mmano{50%{translate:-5px -7px}}
 @media (prefers-reduced-motion:reduce){.mira .mbox,.mira .mbox::after,.miraC .mano{animation:none!important}.mira .mbox.got .mfr{animation:none;stroke-dashoffset:0}}
-.fecha .fp{display:inline-block;padding:0 .1em}
+.fecha .fp{display:inline-block;padding:0 .1em;line-height:1.05}
+.fecha.fgr~.sub{margin-top:clamp(10px,2.4vh,24px)}
 #app.stage .fecha.fgr{font-size:clamp(40px,min(14cqh,17cqw),140px);letter-spacing:.06em}
 @container (orientation:landscape){#app.stage .fecha.fgr{font-size:clamp(36px,min(22cqh,10cqw),140px)}}
 @container (orientation:portrait){#app.stage .stepbody>.col .clk2.clk3 svg.mg{--mw:27cqw;--H:24cqh} #app.stage .stepbody>.col .clk2.clk3{gap:1cqw} #app.stage .stepbody>.col .clk2.clk3 .mrot{font-size:5cqw}}

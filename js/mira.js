@@ -22,10 +22,11 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
   };
   const boxes = [];
   const redo = () => boxes.forEach(([box, bub, el]) => el.isConnected && place(box, bub, el));
-  const ro = new ResizeObserver(redo); ro.observe(body);
+  const ro = new ResizeObserver(() => { if (!body.isConnected) { ro.disconnect(); return; } redo(); });
+  ro.observe(body); [...body.children].forEach(c => c !== lay && ro.observe(c)); // si el dibujo se mueve (aparece algo abajo), los marcos lo siguen
   const next = () => {
     i++;
-    if (i >= items.length) { ro.disconnect(); body.classList.remove('mira-on'); lay.classList.add('fin'); if (done) done(); return; }
+    if (i >= items.length) { body.classList.remove('mira-on'); lay.classList.add('fin'); if (done) done(); return; }
     const it = items[i];
     if (!it.el) { next(); return; }
     const box = document.createElement('button'), bub = document.createElement('div');
