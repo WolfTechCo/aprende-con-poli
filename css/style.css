@@ -1855,3 +1855,23 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .vertag{position:absolute;right:10px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);opacity:.35;pointer-events:none;z-index:3}
 .home p.who{margin:0;background:var(--violet);color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))} /* «¿Quién va a jugar?» en un banderín morado: se nota sobre el cielo (dueña, 01-12; antes blanco con sombra, se perdía) */
 #app{height:var(--appH,100dvh)} /* alto medido en js/actualiza.js (en Android, al recargar, 100dvh a veces quedaba más alto que la pantalla) */
+
+/* portada en tablet de pie (dueña, 01-12: se veía muy chica): Poli, título, banderín y tarjetas crecen para llenar el alto */
+@media (min-width:600px) and (min-height:900px) and (orientation:portrait){
+  .hero{width:min(35vh,72vw,520px)}
+  .welcome h2{font-size:clamp(50px,min(10vw,7.2vh),96px)}
+  .welcome .tagline{font-size:clamp(20px,3vw,30px);padding:4px 26px}
+  .home p.who{font-size:clamp(22px,3.6vw,34px)}
+  .home .txt{gap:16px}
+  .kid{padding:16px 24px 12px;min-width:150px;border-radius:28px}
+  .kid .av{width:min(84px,7.4vh);height:min(84px,7.4vh);font-size:min(44px,3.9vh)}
+  .kid b{font-size:min(28px,2.6vh);max-width:180px}
+  .kid small{font-size:19px}
+}
+/* portada en PC y tablet acostada: tarjetas de los niños un poco más grandes, acordes al título */
+@media (min-width:1000px) and (min-height:700px) and (orientation:landscape){
+  .kid{padding:14px 20px 10px;min-width:130px}
+  .kid .av{width:68px;height:68px;font-size:36px}
+  .kid b{font-size:24px}
+  .kid small{font-size:17px}
+}

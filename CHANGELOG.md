@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.2 — 2026-12-01 (archivos v65)
+Portada en **tablet de pie** (dueña: se veía muy chica): Poli, título, línea, banderín y tarjetas de los niños crecen según el alto de la pantalla (`@media (min-width:600px) and (min-height:900px) and (orientation:portrait)` al final de `css/style.css`). En PC y tablet acostada, las tarjetas de los niños un poco más grandes. Revisión general en 12 tamaños: pasa.
+
 ## 3.6.1 — 2026-12-01 (archivos v64)
 **Portada con menos colores** (dueña, 01-12: «¿Quién va a jugar?» se notaba poco, casi todo blanco y celeste). Elegida la opción **A2 con las figuras de colores** (bocetos en `docs/pruebas-pantallas/boceto-portada.js`):
 - Bajo el título, **una sola línea** blanca y suave, «Matemáticas de 2° básico» (antes: cinta amarilla y cinta blanca «Formas, números, medición y más»).
