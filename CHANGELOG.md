@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.2 — 2026-12-02 (archivos v55)
+Arreglo de «Mira aquí» que encontró la dueña al probar (solo pruebas).
+- **Parecía avanzar solo:** desde la 3.5.1 Poli decía cada frase **antes** de que apareciera el marco, pero esas frases eran la respuesta al toque («Del 0 al 1 hay 1 centímetro. Toca el que sigue»), así que sonaban como si ya se hubiera tocado. Ahora cada parte tiene `say` (qué tocar, antes) y `ok` (la respuesta, después del toque); lo siguiente espera a que Poli termine la respuesta. Textos reescritos en fechas, reloj (2 pasos), cuánto pasa (2 pasos) y cm y m.
+- Sin la espera doble al comenzar (antes, sin voz, el primer marco tardaba unos 7 s): la primera instrucción va en la primera parte.
+- El toque que adelanta a Poli no marca el marco que aparece debajo del dedo (0,35 s de resguardo).
+- Revisión completa de toda la app (9 tamaños, 4.104 pantallas): las 69 fallas son de los capítulos 1 a 3 y «Mis stickers» del capítulo 2 en celulares bajos o acostados, y **ya estaban en producción** (comparado con `main`); el capítulo 6 pasa. `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
 ## 3.5.1 — 2026-12-02 (archivos v54)
 Ajustes de la dueña tras jugar «Medición que se ve» (solo pruebas).
 - **Dibujos elegidos** (boceto `docs/pruebas-pantallas/boceto-medicion-2.js`): niña o niño **D**, una figura entera con cabeza de tamaño intermedio (según quien juega, `gx`); goma blanca de lado redondo con funda de papel fina; plátano curvo; lápiz en perspectiva; **cama** de dos piezas unidas (marco de madera y ropa de cama, sin piezas encimadas). Lápiz de medir de lado, con caras del hexágono y la goma de un lado. **Chocolate:** papel delgado y liso, y el envoltorio no se alarga en las barras largas (se ven más cuadritos).

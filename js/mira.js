@@ -2,8 +2,9 @@
 /* =========================================================
    Pieza «Mira aquí» (pendiente 8; dueña 30-11, B1 y B5): resalta una parte del dibujo con una burbuja, Poli la nombra
    y se avanza cuando el niño o la niña la TOCA (no solo con «Siguiente»). Sirve para toda la app.
-   Uso: miraAqui(body, [{ el, label, say }, …], { done })
-     el: el elemento a resaltar (o un selector dentro de body) · label: lo que dice la burbuja · say: lo que dice Poli.
+   Uso: miraAqui(body, [{ el, label, say, ok }, …], { done })
+     el: el elemento a resaltar (o un selector dentro de body) · label: lo que dice la burbuja · say: lo que Poli dice ANTES
+     (qué tocar; el marco aparece cuando termina) · ok: lo que dice DESPUÉS de tocar (lo que sigue espera a que termine).
    Lo tocado queda con el marco verde que se dibuja despacio (regla de lo encontrado) y su etiqueta.
    Estilos (MIRA_ESTILO): 'A' aro que late con globito (elegido) · 'B' foco: lo demás se oscurece · 'C' manito que apunta.
    ========================================================= */
@@ -44,12 +45,14 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     if (soloUna) boxes.forEach(([, bb]) => bb.classList.add('ida')); // partes muy juntas (la regla): queda solo la burbuja nueva
     lay.append(box, bub); boxes.push([box, bub, it.el, it.lim]); place(box, bub, it.el, it.lim); requestAnimationFrame(() => place(box, bub, it.el, it.lim));
     it.el.classList.add('mira-el');
-    const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got')) return;
+    const t0 = Date.now();
+    const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got') || Date.now() - t0 < 350) return; // el toque que adelantó a Poli no cuenta
       box.classList.add('got'); bub.classList.add('got'); it.el.classList.remove('mira-el'); it.el.classList.add('mira-ok');
-      sfx.ok(); if (it.ok) poli.cheer(it.ok);
-      it.el.removeEventListener('click', tap); setTimeout(() => { if (body.isConnected) next(); }, it.ok ? 900 : 550); };
+      sfx.ok(); it.el.removeEventListener('click', tap);
+      /* ok: lo que dice Poli al tocar; lo que sigue espera a que termine (así no se corta) */
+      if (it.ok) { poli.cheer(it.ok); afterSay(() => next(), body); } else setTimeout(() => { if (body.isConnected) next(); }, 550); };
     box.onclick = tap; it.el.addEventListener('click', tap);
   };
-  /* se parte cuando Poli termina lo que dice el paso de la lección (que se dice justo después de dibujarlo) */
-  setTimeout(() => afterSay(next, body), 0);
+  /* la primera instrucción va en la primera parte (el paso de la lección no dice nada propio): se parte de inmediato */
+  setTimeout(next, 0);
 }
