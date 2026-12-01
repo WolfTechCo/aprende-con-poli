@@ -124,14 +124,21 @@ const MD = (() => {
       const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
       return gel(P(body), c, 1.2) + spots + arc(`M${BL + 3} ${-WH / 2 + 3.4}Q${L - HL * .45} ${-WH / 2 + .8} ${L - 4} ${-WH / 2 + 4.4}`, 1.4, .8)
         + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
-    /* chocolate: la tableta con sus cuadritos a la vista y el envoltorio rojo con papel plateado a un lado (dueña, 30-11) */
-    chocolate: L => { const W0 = L * .62, n = Math.max(2, Math.round(W0 / 13)), s = (W0 - 3) / n;
-      return gel(R(0, -10, W0 + 6, 20, 3.5), 'cafe', 1.2)
-        + Array.from({ length: n * 2 }, (_, i) => { const x = 2.5 + (i % n) * s, y = i < n ? -8 : .5;
-          return `<rect x="${x}" y="${y}" width="${s - 2.4}" height="7.4" rx="1.8" fill="#9c6436" stroke="#6b3f1d" stroke-width=".7"/><path d="M${x + 1.2} ${y + 1.6}H${x + s - 4.6}" stroke="#d9a877" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`; }).join('')
-        + `<path d="M${W0} -11L${W0 - 3} -7.5L${W0} -4L${W0 - 3} -.5L${W0} 3L${W0 - 3} 6.5L${W0} 10.5L${W0 + 5} 10.5V-11Z" fill="#e6e9f5" stroke="#9aa1bf" stroke-width=".8"/>`
-        + gel(R(W0 + 3, -11, L - W0 - 3, 22, 3.5), 'rojo', 1.2) + `<rect x="${W0 + 7}" y="-5" width="${L - W0 - 11}" height="10" rx="5" fill="#fff" opacity=".9"/>`
-        + arc(`M${W0 + 6} -8H${L - 4}`, 1.3, .7) + `<g transform="translate(${(W0 + 3 + L) / 2} .4)">${face(0, .66, { sep: 3.2 })}</g>`; },
+    /* chocolate (dueña, 01-12: «que se reconozca al tiro»): la tableta café con sus cuadritos en relieve (borde claro arriba
+       y oscuro abajo), una mordida en la punta, el papel plateado arrugado que asoma y el envoltorio rojo abierto con su
+       franja dorada. La mordida es una máscara: se ve el fondo, sea cual sea */
+    chocolate: L => { const W0 = L * .6, H = 11, n = Math.max(2, Math.round((W0 - 4) / 11)), s = (W0 - 4) / n, id = `mo-mord-${Math.round(L)}`;
+      const sq = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#6b3a1c"/><path d="M${x} ${y + h}V${y + 1.2}Q${x} ${y} ${x + 1.2} ${y}H${x + w}L${x + w - 1.8} ${y + 1.8}H${x + 1.8}V${y + h - 1.8}Z" fill="#b97445"/>`
+        + `<path d="M${x + w} ${y}V${y + h - 1.2}Q${x + w} ${y + h} ${x + w - 1.2} ${y + h}H${x}L${x + 1.8} ${y + h - 1.8}H${x + w - 1.8}V${y + 1.8}Z" fill="#4a2410"/><rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" rx=".8" fill="#8a4c26"/>`
+        + `<path d="M${x + 2.6} ${y + 3}H${x + w * .55}" stroke="#d9a070" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
+      return `<mask id="${id}"><rect x="-2" y="-14" width="${L + 4}" height="28" fill="#fff"/>${[[1.5, -8, 5.2], [7.5, -11.8, 4.4], [-1, -1.5, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask>`
+        + `<g mask="url(#${id})">${gel(R(0, -H, W0 + 2, H * 2, 3), 'cafe', 1.2)}<rect x="1" y="${-H + 1}" width="${W0}" height="${H * 2 - 2}" rx="2.4" fill="#5a2e14"/>`
+        + Array.from({ length: n * 2 }, (_, i) => sq(2 + (i % n) * s, i < n ? -H + 2 : .6, s - 1.2, H - 2.6)).join('') + '</g>'
+        + `<path d="M${W0 - 4} -12L${W0 - 1} -8.5L${W0 - 4.5} -5L${W0 - .5} -1.5L${W0 - 4} 2L${W0 - .5} 5.5L${W0 - 4.5} 9L${W0 - 1} 12H${W0 + 6}V-12Z" fill="url(#kg-blanco)" stroke="#8f97b8" stroke-width=".8" stroke-linejoin="round"/>`
+        + `<path d="M${W0 - 1.5} -9L${W0 + 2} -6M${W0 - 1} 3L${W0 + 3} 6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`
+        + gel(P(`M${W0 + 3} -12.5L${W0 + 6} -9L${W0 + 3} -5L${W0 + 6} -1L${W0 + 3} 3L${W0 + 6} 7L${W0 + 3} 12.5H${L - 3}Q${L} 12.5 ${L} 9.5V-9.5Q${L} -12.5 ${L - 3} -12.5Z`), 'rojo', 1.2)
+        + `<rect x="${W0 + 6}" y="-4.4" width="${L - W0 - 6}" height="8.8" fill="url(#kg-amarillo)" opacity=".95"/>` + `<path d="M${W0 + 6} -4.4H${L}M${W0 + 6} 4.4H${L}" stroke="#a87200" stroke-width=".7"/>`
+        + arc(`M${W0 + 8} -9.5H${L - 4}`, 1.3, .7) + `<g transform="translate(${(W0 + 6 + L) / 2} .3)">${face(0, .62, { sep: 3.2 })}</g>`; },
   });
   const LONG_K = Object.keys(LONG);
   const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
@@ -212,7 +219,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
