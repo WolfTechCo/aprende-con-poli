@@ -11,7 +11,7 @@
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.5.6';
+const APP_VER = '3.5.7';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
 let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
@@ -37,6 +37,10 @@ function actAplicar() {
 const actBuscar = () => ACT.reg ? ACT.reg.update().catch(() => { }) : Promise.resolve();
 
 function actIniciar() {
+  /* al recargar, el navegador no debe recordar el desplazamiento ni el zoom de antes (en Android la app quedaba agrandada y
+     corrida, con la franja de Poli fuera de la pantalla; dueña, 02-12): siempre parte desde arriba */
+  try { history.scrollRestoration = 'manual'; } catch (e) { }
+  scrollTo(0, 0); document.scrollingElement && (document.scrollingElement.scrollTop = 0);
   /* después de recargar por una actualización: vuelve a la misma pantalla y Poli lo cuenta */
   let vuelta = null;
   try { vuelta = JSON.parse(sessionStorage.getItem(ACTKEY) || 'null'); sessionStorage.removeItem(ACTKEY); } catch (e) { }

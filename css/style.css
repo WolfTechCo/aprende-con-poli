@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{font-family:var(--font);color:var(--ink);background:var(--sky1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{font-family:var(--font);color:var(--ink);background:var(--sky1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y} /* sin zoom con los dedos ni doble toque: la app ya calza en la pantalla y al recargar Android recordaba el zoom (dueña, 02-12) */
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
 svg{display:block}
 
@@ -1844,4 +1844,4 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .actB .actpoli,.actC .actpoli{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 51%);border-radius:50%;padding:6%}
 #screen:has(.vertag){position:relative}
 .vertag{position:absolute;right:10px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);opacity:.35;pointer-events:none;z-index:3}
-.home p.who{margin:2px 0 0;color:#fff;font-weight:800;font-size:clamp(18px,min(2.4vw,3.4vh),28px);text-shadow:0 3px 0 var(--violet-d),0 6px 14px rgba(43,45,110,.28)} /* «¿Quién va a jugar?»: como los títulos de la portada (dueña, 02-12) */
+.home p.who{margin:0;color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);text-shadow:0 3px 0 var(--violet-d),0 6px 14px rgba(43,45,110,.28)} /* «¿Quién va a jugar?»: como los títulos de la portada (dueña, 02-12) */

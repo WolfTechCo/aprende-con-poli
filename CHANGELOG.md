@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.7 — 2026-12-02 (archivos v60)
+Arreglo que encontró la dueña (solo pruebas): **después de actualizarse, en la app instalada (Android) la portada quedaba agrandada**, con la mitad de la franja de Poli fuera de la pantalla, y el zoom con los dedos la movía.
+- **Causa (probable, no se reproduce en el emulador):** la app dejaba hacer zoom con los dedos y, al recargar, Android recuerda el zoom y el desplazamiento de antes.
+- **Arreglo:** sin zoom con los dedos ni doble toque dentro de la app (`maximum-scale=1, user-scalable=no` en `index.html` y `touch-action:pan-x pan-y` en `body`; la lupa de accesibilidad del sistema sigue funcionando); al recargar no se recuerda el desplazamiento (`history.scrollRestoration = 'manual'`) y se parte desde arriba.
+- «¿Quién va a jugar?» un poco más chico en celular acostado (la portada se pasaba 1 px).
+- Pendiente aparte: el Repaso en celular bajo acostado se pasa 9 px con algunas preguntas (al azar; 1 de 5 pasadas).
+
 ## 3.5.6 — 2026-12-02 (archivos v59)
 Portada (dueña, solo pruebas): «¿Quién va a jugar?» ya no sale en negro: blanco con sombra violeta, como los títulos de la portada (`.home p.who`).
 
