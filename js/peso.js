@@ -113,8 +113,10 @@ const PE = (() => {
     if (t === 'm') return MO.O[k];
     return { w: 30, h: 30, d: () => `<g transform="translate(15 15)">${ITEM[k](VI)}</g>` }; };
   const one = (k, cls = 'mopt') => { const o = dib(k); return svg(o.w + 6, o.h + 6, `<g transform="translate(3 3)">${o.d()}</g>`, 'mob ' + cls); };
-  /* a escala: todas en una caja de 100 × 100, del tamaño z (para comparar tres cosas como se verían de verdad) */
-  const escala = (k, cls = 'mopt', set = false) => { const o = dib(k), z = set ? { naranja: .9, mitad: .82, gajo: .5 }[k] : .3 + .7 * COSA[k][4], s = 94 * z / Math.max(o.w, o.h);
+  /* a escala: todas en una caja de 100 × 100, del tamaño z. Se compara por SUPERFICIE (no por el lado más largo): así el bus,
+     largo y bajito, no queda más chico que la mochila, que es alta (dueña, 01-12). Lo que no cabe se achica a la caja */
+  const escala = (k, cls = 'mopt', set = false) => { const o = dib(k), z = set ? { naranja: .9, mitad: .82, gajo: .5 }[k] : .3 + .7 * COSA[k][4];
+    const s = Math.min(94 / o.w, 94 / o.h, 66 * z / Math.sqrt(o.w * o.h));
     return svg(100, 100, `<g transform="translate(${50 - o.w * s / 2} ${97 - o.h * s}) scale(${s.toFixed(3)})">${o.d()}</g>`, 'mob ' + cls); };
   /* tamaño de una cosa en la balanza o en la mano: cabe en una caja de ancho W y de alto según su tamaño (z). Antes se medía solo
      por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueña, 01-12) */

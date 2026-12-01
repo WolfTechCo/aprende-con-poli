@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.4 — 2026-12-01 (archivos v67)
+Peso, detalle de la dueña: en «más pesado y más liviano» (lección y preguntas de 3 cosas) la mochila se veía más grande que el bus. Las cosas «a escala» se comparaban por su lado más largo (el bus, largo y bajito, quedaba petiso); ahora se comparan por su **superficie** (`escala` en `js/peso.js`): la cereza chica, la mochila mediana y el bus el más grande.
+
 ## 3.6.3 — 2026-12-01 (archivos v66)
 Ajustes del peso tras probar la dueña:
 - **Lección, paso 3** (más pesado y más liviano): las tres cosas en las tarjetas de siempre (en columna en celular de pie, en fila acostado), a escala. Antes iban chicas y abajo, con etiquetas sueltas.
