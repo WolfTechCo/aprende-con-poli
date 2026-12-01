@@ -6,6 +6,33 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.3 — 2026-12-01 (archivos v66)
+Ajustes del peso tras probar la dueña:
+- **Lección, paso 3** (más pesado y más liviano): las tres cosas en las tarjetas de siempre (en columna en celular de pie, en fila acostado), a escala. Antes iban chicas y abajo, con etiquetas sueltas.
+- **Lección, paso 6** (estimar): la mochila en la balanza con 3 paquetes de harina: «pesa lo mismo que 3 paquetes: más o menos 3 kg; ¿30 kg? ¡serían 30 paquetes!». Antes no se entendía.
+- **¿Más o menos que 1 kg?:** la pregunta nombra la cosa («¿La sandía pesa más o menos que 1 kg?») y compara con «que» (antes «de 1 kg»); respuestas «Más que 1 kg» y «Menos que 1 kg». En la lección, Poli lee la pregunta completa.
+- **Tamaños en la balanza y en las manos:** cada cosa cabe en una caja de ancho y alto según su tamaño (antes solo por el ancho: la harina y la piña quedaban chicas al lado de las pesas).
+- **Mismo color:** la pelota o el dulce de la balanza y de la tarjeta salen del mismo color (antes el color se sorteaba en cada dibujo).
+- **«¿Cuál pesa más?»:** tarjetas altas, una al lado de la otra.
+- **Manos nuevas, vistas de lado:** la palma estirada hacia arriba con la cosa encima, el pulgar arriba y el puño de la manga afuera; la flecha va sobre la mano que baja.
+
+## 3.6.2 — 2026-12-01 (archivos v65)
+Portada en **tablet de pie** (dueña: se veía muy chica): Poli, título, línea, banderín y tarjetas de los niños crecen según el alto de la pantalla (`@media (min-width:600px) and (min-height:900px) and (orientation:portrait)` al final de `css/style.css`). En PC y tablet acostada, las tarjetas de los niños un poco más grandes. Revisión general en 12 tamaños: pasa.
+
+## 3.6.1 — 2026-12-01 (archivos v64)
+**Portada con menos colores** (dueña, 01-12: «¿Quién va a jugar?» se notaba poco, casi todo blanco y celeste). Elegida la opción **A2 con las figuras de colores** (bocetos en `docs/pruebas-pantallas/boceto-portada.js`):
+- Bajo el título, **una sola línea** blanca y suave, «Matemáticas de 2° básico» (antes: cinta amarilla y cinta blanca «Formas, números, medición y más»).
+- **«¿Quién va a jugar?» en un banderín morado** con las puntas cortadas, justo encima de las tarjetas (`.home p.who`).
+- Las figuras alrededor de Poli siguen de colores. Revisión general en 9 tamaños: pasa.
+
+## 3.6.0 — 2026-12-01 (archivos v63)
+**Isla 7 «El peso»** en el capítulo 6 (pedido de la dueña, con el libro de Astoreca 2° básico p256-263 como referencia de método; boceto aprobado: `docs/pruebas-pantallas/boceto-peso.js`). Archivo nuevo `js/peso.js`, cargado después de `js/medicion.js`.
+- **Lección:** las dos manos (la que baja tiene lo más pesado), la balanza que se inclina, más pesado y más liviano, el kilogramo (paquete de harina, 1 kg), la balanza equilibrada (se tocan las pesas para contarlas) y estimar («30 kg sería demasiado»).
+- **6 tipos de pregunta:** `pe_mira` (¿cuál pesa más o menos? con manos o balanza), `pe_fila` (el más pesado o liviano entre 3, a escala; también naranja entera, mitad y gajo), `pe_kg` (¿más o menos de 1 kg?, junto a la harina), `pe_estima` (2 opciones que difieren 10 veces), `pe_balanza` (contar pesas de 1 kg) y `pe_con` (¿balanza, regla, huincha o reloj?). Solo se comparan cosas de **clases de peso** distintas, para que haya una sola respuesta.
+- **Dibujos Gel nuevos:** balanza de dos platillos, pesa de 1 kg con asa (elegida A), manos (una silueta con su manga), harina, sandía, piña, mochila, pluma, saco de azúcar, media naranja y gajo; se reúsan frutas y juguetes del capítulo 5 y cosas de cm y m.
+- Juegos «¿Cuál pesa más?» y «¿Cuántos kilos?», Gran Desafío (+5 tipos), Repaso, Mi avance y stickers. Quien ya jugaba ve la isla con «¡Nuevo!»; el Gran Desafío ganado sigue abierto. Medallas: marca `c6b` en `keepEarned` (quien tenía todo conserva «Mente brillante» y el rango).
+- Novedades: la tarjeta de la entrega 5 suma el peso (sin subir `APPVER`: una tarjeta por entrega).
+
 ## 3.5.9 — 2026-12-02 (archivos v62)
 Después de actualizarse, Poli ya no dice la versión (no tiene sentido para un niño; dueña, 02-12): dice una frase entretenida sorteada (`ACT_FRASES` en js/actualiza.js). La versión sigue en el rincón de la portada y en el Rincón de adultos. Solo pruebas.
 

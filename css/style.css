@@ -123,7 +123,6 @@ svg{display:block}
 .home{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:clamp(16px,5vw,70px)}
 .home .txt{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;max-width:100%}
 .home h2 span{color:var(--gold);text-shadow:0 5px 0 var(--gold-d),0 10px 0 rgba(224,154,0,.35),0 18px 26px rgba(43,45,110,.3)}
-.welcome .subline{background:#fff;color:var(--violet-d);font-weight:800;font-size:clamp(14px,1.7vw,19px);padding:2px 16px;border-radius:99px;box-shadow:0 4px 0 #c7c9f0}
 .hero{position:relative;width:min(48vh,44vw,460px);aspect-ratio:1}
 .hero .halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,#fff6c2 38%,rgba(255,236,150,.55) 55%,rgba(255,255,255,0) 70%)}
 .hero .ring{position:absolute;inset:4%;border-radius:50%;border:4px dashed rgba(255,255,255,.85);animation:spin 40s linear infinite}
@@ -192,8 +191,9 @@ svg{display:block}
 .welcome .field:has(.gq){flex-direction:column}
 .welcome h2{margin:0;font-size:clamp(38px,7vw,76px);line-height:.95;font-weight:800;color:#fff;
   text-shadow:0 5px 0 var(--violet-d),0 10px 0 rgba(90,63,224,.35),0 18px 26px rgba(43,45,110,.3)}
-.welcome .tagline{display:inline-block;background:var(--gold);color:#5a3a00;font-weight:800;font-size:clamp(15px,2vw,22px);
-  padding:3px 20px;border-radius:99px;box-shadow:0 5px 0 var(--gold-d);margin:4px 0 2px}
+/* portada A2 (dueña, 01-12): menos colores; una sola línea bajo el título, blanca y suave (antes: cinta amarilla + cinta blanca) */
+.welcome .tagline{display:inline-block;background:rgba(255,255,255,.82);color:var(--violet-d);font-weight:800;font-size:clamp(15px,2vw,22px);
+  padding:3px 20px;border-radius:99px;margin:4px 0 2px}
 .welcome p{margin:0 0 6px;font-size:clamp(17px,2.2vw,24px);font-weight:600;color:var(--ink)}
 .welcome .field{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
 .welcome input{font:700 clamp(20px,2.6vw,28px) var(--font);padding:12px 22px;border-radius:99px;border:4px solid #fff;outline:0;width:min(78vw,340px);
@@ -763,7 +763,6 @@ svg.join{width:var(--board);max-width:100%;height:auto}
   .home{grid-template-columns:auto auto;gap:24px}
   .hero{width:min(58vh,220px)}
   .welcome h2{font-size:36px}
-  .welcome .subline{display:none}
   .tourbtn{font-size:14px;padding:3px 12px}
   .tadult{bottom:72px}
   .tourpill{font-size:14px;padding:4px 12px}
@@ -842,7 +841,6 @@ svg.join{width:var(--board);max-width:100%;height:auto}
 /* celulares chicos o antiguos (vertical y horizontal muy bajos): portada más compacta */
 @media (max-width:640px) and (max-height:700px){
   .hero{width:min(26vh,200px)}
-  .welcome .subline{display:none}
   .welcome h2{font-size:34px}
   .welcome .tagline{font-size:14px;padding:2px 14px}
   .home .txt{gap:6px}
@@ -1483,7 +1481,8 @@ svg.mg:not(.arr){width:calc(var(--vw) * var(--u, .8px));height:auto;max-width:10
 .avwrap .tcard{min-height:0;overflow:hidden}
 .avwrap .tcard .temo{width:min(clamp(44px,8vh,76px), calc(var(--rowH) * .62));height:min(clamp(44px,8vh,76px), calc(var(--rowH) * .62))}
 @media (max-width:640px){.avwrap .tgrid{--cols:1;--g:7px;--top:96px;--rowH:min(96px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}}
-@media (max-height:500px) and (orientation:landscape){.avwrap .tgrid{--cols:3;--g:6px}}
+@media (max-height:500px) and (orientation:landscape){.avwrap .tgrid{--cols:3;--g:6px}.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]){--cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}} /* 7 u 8 temas (Medición con el peso): 4 columnas y 2 filas, para que no se aplasten */
+@media (orientation:landscape) and (min-height:501px){.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]){--cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]) .tcard .tbody b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1}}
 @media (min-height:700px) and (min-width:641px){.avwrap .tgrid{--g:clamp(10px,2.4vh,22px);--top:170px;--rowH:min(170px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}}
 @media (max-width:640px) and (max-height:700px) and (orientation:portrait){.avwrap .tgrid{--g:5px}}
 /* capítulos con 6 temas o más (Medición) en celulares bajos: cada tarjeta en dos líneas (nombre y camino; el porcentaje se ve al tocar) */
@@ -1598,6 +1597,21 @@ svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
 #app.stage .stepbody svg.clk{--k:1.5}
 #app.stage .stepbody svg.meas{--k:1.8}
 #app.stage .stepbody svg.rul{--k:1.3}
+/* isla «El peso» (js/peso.js): la balanza y las manos llenan el alto; las pesas se encienden al contarlas */
+#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--k:2.4}
+@container (orientation:portrait){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:40cqh}}
+@container (orientation:landscape){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:60cqh;--mw:38cqw}}
+svg.bal .pesa{cursor:pointer;transition:filter .2s}
+.opt.mpic b.pesot{color:#1f9e92} /* lección del peso: «Más pesado» y «Más liviana» bajo el dibujo */
+#app.stage .stepbody .qwrap.pesoles{height:100%;align-content:center;justify-content:center}
+#app.stage .stepbody .qwrap.pesoles .opts{width:min(94cqw,720px)}
+#app.stage .stepbody .qwrap.pesoles .opt.mpic svg.mg.mopt{height:min(30cqh,26cqw)}
+@container (orientation:landscape){#app.stage .stepbody .qwrap.pesoles .opt.mpic svg.mg.mopt{height:min(48cqh,17cqw)}}
+/* cosas una al lado de la otra (el peso: tres cosas en la lección, la cosa y la harina de 1 kg) */
+#app.stage .stepbody .nshape.mrow{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:5cqw}
+#app.stage .stepbody .nshape.mrow svg.mg{--H:30cqh;--mw:30cqw}
+@container (orientation:landscape){#app.stage .stepbody .nshape.mrow svg.mg{--H:54cqh;--mw:24cqw}}
+svg.bal .pesa.lit,svg.bal .pesa.hl{filter:drop-shadow(0 0 4px #ffd23c) brightness(1.12)}
 #app.stage .stepbody .clk2 svg.mg{--H:26cqh;--mw:36cqw}
 #app.stage .stepbody .mcomp svg.mg{--H:20cqh}
 @container (orientation:portrait){#app.stage .fecha{font-size:clamp(34px,min(10cqh,13cqw),110px)}}
@@ -1844,5 +1858,25 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .actB .actpoli,.actC .actpoli{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 51%);border-radius:50%;padding:6%}
 #screen:has(.vertag){position:relative}
 .vertag{position:absolute;right:10px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);opacity:.35;pointer-events:none;z-index:3}
-.home p.who{margin:0;color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);text-shadow:0 3px 0 var(--violet-d),0 6px 14px rgba(43,45,110,.28)} /* «¿Quién va a jugar?»: como los títulos de la portada (dueña, 02-12) */
+.home p.who{margin:0;background:var(--violet);color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))} /* «¿Quién va a jugar?» en un banderín morado: se nota sobre el cielo (dueña, 01-12; antes blanco con sombra, se perdía) */
 #app{height:var(--appH,100dvh)} /* alto medido en js/actualiza.js (en Android, al recargar, 100dvh a veces quedaba más alto que la pantalla) */
+
+/* portada en tablet de pie (dueña, 01-12: se veía muy chica): Poli, título, banderín y tarjetas crecen para llenar el alto */
+@media (min-width:600px) and (min-height:900px) and (orientation:portrait){
+  .hero{width:min(35vh,72vw,520px)}
+  .welcome h2{font-size:clamp(50px,min(10vw,7.2vh),96px)}
+  .welcome .tagline{font-size:clamp(20px,3vw,30px);padding:4px 26px}
+  .home p.who{font-size:clamp(22px,3.6vw,34px)}
+  .home .txt{gap:16px}
+  .kid{padding:16px 24px 12px;min-width:150px;border-radius:28px}
+  .kid .av{width:min(84px,7.4vh);height:min(84px,7.4vh);font-size:min(44px,3.9vh)}
+  .kid b{font-size:min(28px,2.6vh);max-width:180px}
+  .kid small{font-size:19px}
+}
+/* portada en PC y tablet acostada: tarjetas de los niños un poco más grandes, acordes al título */
+@media (min-width:1000px) and (min-height:700px) and (orientation:landscape){
+  .kid{padding:14px 20px 10px;min-width:130px}
+  .kid .av{width:68px;height:68px;font-size:36px}
+  .kid b{font-size:24px}
+  .kid small{font-size:17px}
+}

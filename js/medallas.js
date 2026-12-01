@@ -50,6 +50,12 @@ function keepEarned() {
     if (totalStars() - nuevas.reduce((a, id) => a + figStars(id), 0) >= maxStars() - nuevas.length * 3 && !b.includes('rey')) b.push('rey');
     b.push('c4b'); changed = true;
   }
+  // isla «El peso» (capítulo 6, versión 3.6.0): lo mismo
+  if (!b.includes('c6b')) {
+    if (TOPICS.filter(T => T.id !== 'mpeso').every(T => T.learned()) && !b.includes('mente')) b.push('mente');
+    if (totalStars() - figStars('mpeso') >= maxStars() - 3 && !b.includes('rey')) b.push('rey');
+    b.push('c6b'); changed = true;
+  }
   if (changed) persist();
 }
 
