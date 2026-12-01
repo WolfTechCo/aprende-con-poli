@@ -1602,6 +1602,11 @@ svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
 @container (orientation:portrait){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:40cqh}}
 @container (orientation:landscape){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:60cqh;--mw:38cqw}}
 svg.bal .pesa{cursor:pointer;transition:filter .2s}
+.opt.mpic b.pesot{color:#1f9e92} /* lección del peso: «Más pesado» y «Más liviana» bajo el dibujo */
+#app.stage .stepbody .qwrap.pesoles{height:100%;align-content:center;justify-content:center}
+#app.stage .stepbody .qwrap.pesoles .opts{width:min(94cqw,720px)}
+#app.stage .stepbody .qwrap.pesoles .opt.mpic svg.mg.mopt{height:min(30cqh,26cqw)}
+@container (orientation:landscape){#app.stage .stepbody .qwrap.pesoles .opt.mpic svg.mg.mopt{height:min(48cqh,17cqw)}}
 /* cosas una al lado de la otra (el peso: tres cosas en la lección, la cosa y la harina de 1 kg) */
 #app.stage .stepbody .nshape.mrow{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:5cqw}
 #app.stage .stepbody .nshape.mrow svg.mg{--H:30cqh;--mw:30cqw}

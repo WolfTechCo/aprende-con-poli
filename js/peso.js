@@ -4,7 +4,7 @@
    Referencia de método: libro de Astoreca 2° básico, capítulo 6 (p256-263), con ejercicios, textos y dibujos propios:
    - comparar con las manos (la mano con lo más pesado baja) y con la balanza (el lado más pesado baja);
    - el más pesado y el más liviano entre tres (también la naranja entera, la mitad y un gajo: lo mismo partido pesa menos);
-   - el kilogramo: un paquete de harina pesa 1 kg; ¿pesa más o menos de 1 kg?;
+   - el kilogramo: un paquete de harina pesa 1 kg; ¿pesa más o menos que 1 kg?;
    - estimar: dos opciones que difieren 10 veces («30 kg sería demasiado»);
    - calcular pesos: la balanza equilibrada con pesas de 1 kg (contar las pesas = el peso).
    Se enchufa al motor de los capítulos 3 a 6 (islas tipo 'num', NQ, NUMLESSON, NUMGAME, quizGame, runSteps) y se agrega al
@@ -104,50 +104,60 @@ const PE = (() => {
     arbol: ['m', 'un árbol', 'árbol', 5, 1], bus: ['m', 'un bus', 'bus', 5, 1],
   };
   const art = k => k === 'nino' ? gx('una niña', 'un niño') : COSA[k][1], nom = k => k === 'nino' ? gx('niña', 'niño') : COSA[k][2];
+  /* el color de las cosas del capítulo 5 (pelota, dulce) se sortea UNA vez por pregunta (nuevo()): así la pelota de la balanza
+     y la de la tarjeta son del mismo color (dueña, 01-12) */
+  let VI = 0; const nuevo = () => { VI = rnd(0, 7); };
   /* el dibujo de una cosa: { w, h, d } */
   const dib = k => { const t = COSA[k] ? COSA[k][0] : 'n'; // la mitad y el gajo solo están en O
     if (t === 'n') return O[k];
     if (t === 'm') return MO.O[k];
-    return { w: 30, h: 30, d: () => `<g transform="translate(15 15)">${ITEM[k](rnd(0, 7))}</g>` }; };
+    return { w: 30, h: 30, d: () => `<g transform="translate(15 15)">${ITEM[k](VI)}</g>` }; };
   const one = (k, cls = 'mopt') => { const o = dib(k); return svg(o.w + 6, o.h + 6, `<g transform="translate(3 3)">${o.d()}</g>`, 'mob ' + cls); };
   /* a escala: todas en una caja de 100 × 100, del tamaño z (para comparar tres cosas como se verían de verdad) */
   const escala = (k, cls = 'mopt', set = false) => { const o = dib(k), z = set ? { naranja: .9, mitad: .82, gajo: .5 }[k] : .3 + .7 * COSA[k][4], s = 94 * z / Math.max(o.w, o.h);
     return svg(100, 100, `<g transform="translate(${50 - o.w * s / 2} ${97 - o.h * s}) scale(${s.toFixed(3)})">${o.d()}</g>`, 'mob ' + cls); };
-  /* una cosa sobre el platillo (base en y), de ancho w */
-  const enPlato = (k, w) => (x, y) => { const o = dib(k), s = w / Math.max(o.w, o.h * .9); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
-  const ancho = k => 34 + 52 * COSA[k][4]; // en la balanza y en las manos: más grande lo que es más grande
+  /* tamaño de una cosa en la balanza o en la mano: cabe en una caja de ancho W y de alto según su tamaño (z). Antes se medía solo
+     por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueña, 01-12) */
+  const escalaCaja = (k, W = 96) => { const o = dib(k), z = COSA[k] ? COSA[k][4] : .6; return Math.min(W / o.w, (30 + 52 * z) / o.h); };
+  /* una cosa sobre el platillo (base en y) */
+  const enPlato = k => (x, y) => { const o = dib(k), s = escalaCaja(k); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
+  /* n paquetes de harina juntos en un platillo (para estimar: la mochila pesa como 3 paquetes) */
+  const harinas = n => (x, y) => { const o = O.harina, s = 46 / o.h, w = o.w * s; return Array.from({ length: n }, (_, i) => `<g transform="translate(${x - n * w / 2 + i * w} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`).join(''); };
 
   /* ---------- las dos manos: una cosa en cada mano; la mano con lo más pesado baja ----------
-     Cada mano es UNA silueta (palma ahuecada, dedos, pulgar y muñeca) con el puño de la manga */
+     Vistas DE LADO (dueña, 01-12): la palma estirada hacia arriba, los dedos juntos hacia el centro, el pulgar arriba cerca de la
+     muñeca y el puño de la manga afuera; la cosa va apoyada encima de la palma. Una sola silueta. y = arriba de la palma */
   function mano(x, y, flip = false) {
-    const d = 'M-10 66L-10 36Q-23 31 -25 18Q-35 12 -33 1Q-31 -6 -25 -1Q-21 4 -19 8Q-19 -2 -13 -2Q-8 -2 -8 4Q-8 -4 -2 -4Q4 -4 4 4Q4 -4 10 -4Q16 -4 15 4Q16 -2 21 -1Q26 0 25 12Q25 30 10 36L10 66Z';
-    return `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${uni('mano', d, 'piel', [[PX.piel[2], 'M-12 32Q0 37 12 32V40Q0 43 -12 40Z', 'opacity=".4"']], 1.4, PX.piel[3])}`
-      + ln('M-8 4Q-8 9 -6 11M4 4Q4 9 5 11M15 4Q15 8 14 10', PX.piel[3], .9, 'opacity=".55"') + ln('M-25 18Q-22 14 -19 8', PX.piel[3], .9, 'opacity=".55"')
-      + arc('M-30 2Q-30 -2 -27 -2', 1.4, .8) + arc('M-12 -1Q-10 -2.5 -8.5 -1', 1.1, .8) + gel(R(-16, 50, 32, 18, 6), 'azul', 1.3) + arc('M-12 54H2', 1.4, .7) + '</g>';
+    const d = 'M-50 26L-50 4Q-44 1 -38 0Q-37 -9 -30 -9Q-22 -9 -24 -1L22 -1Q34 -2 40 -6Q46 -9 47 -3Q47 4 40 7Q24 11 8 13Q-14 16 -26 20Q-38 24 -50 26Z';
+    return `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">${uni('mano', d, 'piel', [[PX.piel[2], 'M-50 17Q-30 13 -10 13Q10 12 40 5V14H-50Z', 'opacity=".35"']], 1.4, PX.piel[3])}`
+      + ln('M-31 -3Q-29 0 -26 0', PX.piel[3], .9, 'opacity=".6"') + ln('M10 4Q26 4 40 2', PX.piel[3], .8, 'opacity=".45"') + arc('M-18 1H18', 1.4, .7)
+      + gel(R(-68, -4, 22, 34, 7), 'azul', 1.3) + arc('M-64 2V14', 1.4, .7) + '</g>';
   }
   /* izq y der: las cosas; baja: 'i' o 'd' (la mano con lo más pesado) */
   function manos(izq, der, baja) {
-    const yI = baja === 'i' ? 152 : 124, yD = baja === 'd' ? 152 : 124;
-    const cosa = (k, x, y) => { const o = dib(k), w = ancho(k) * 1.1, s = w / Math.max(o.w, o.h * .9); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 12}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
-    const flecha = x => `<path d="M${x} 140v40m-9 -10l9 11l9 -11" fill="none" stroke="#ff4d64" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-    return svg(300, 232, cosa(izq, 80, yI) + mano(80, yI) + cosa(der, 220, yD) + mano(220, yD, true) + flecha(baja === 'i' ? 18 : 282), 'manos', 0, -8);
+    const yI = baja === 'i' ? 150 : 122, yD = baja === 'd' ? 150 : 122;
+    const cosa = (k, x, y) => { const o = dib(k), s = escalaCaja(k, 74); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 2}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
+    const flecha = x => `<path d="M${x} 94v38m-9 -10l9 11l9 -11" fill="none" stroke="#ff4d64" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return svg(300, 210, mano(84, yI) + cosa(izq, 94, yI) + mano(216, yD, true) + cosa(der, 206, yD) + flecha(baja === 'i' ? 27 : 273), 'manos', 0, 0);
   }
   /* la balanza con una cosa en cada platillo: baja la más pesada */
-  const compara = (izq, der, baja) => balanza(enPlato(izq, ancho(izq)), enPlato(der, ancho(der)), baja === 'd' ? 12 : -12);
+  const compara = (izq, der, baja) => balanza(enPlato(izq), enPlato(der), baja === 'd' ? 12 : -12);
   /* la balanza equilibrada: una cosa y n pesas de 1 kg (lado: dónde va la cosa) */
-  const equilibrada = (k, n, lado = 'i') => lado === 'i' ? balanza(enPlato(k, ancho(k)), (x, y) => pila(x, y, n)) : balanza((x, y) => pila(x, y, n), enPlato(k, ancho(k)));
+  const equilibrada = (k, n, lado = 'i') => lado === 'i' ? balanza(enPlato(k), (x, y) => pila(x, y, n)) : balanza((x, y) => pila(x, y, n), enPlato(k));
 
-  return { pesa, pila, balanza, O, COSA, art, nom, dib, one, escala, enPlato, ancho, manos, compara, equilibrada, svg };
+  return { pesa, pila, balanza, O, COSA, art, nom, dib, one, escala, enPlato, harinas, manos, compara, equilibrada, svg, nuevo };
 })();
 
 /* ---------- preguntas ---------- */
 const PCLASE = c => Object.keys(PE.COSA).filter(k => PE.COSA[k][3] === c);
 const amano = () => Object.keys(PE.COSA).filter(k => PE.COSA[k][3] <= 3); // se pueden tomar o poner en la balanza
+const elDe = k => PE.art(k).replace(/^una /, 'la ').replace(/^un /, 'el ');
 const liv = k => /^una /.test(PE.art(k)) ? 'liviana' : 'liviano';
 const pesOpt = (k, ok, say, hint, f = PE.one) => ({ html: `${f(k)}<span>${cap(PE.nom(k))}</span>`, ok, say, hint });
 
 /* mira: ¿cuál pesa más (o menos)? Con las manos o con la balanza inclinada (libro p256 y la balanza) */
 function pesoMiraQ(vis = Math.random() < .5 ? 'manos' : 'balanza', mas = Math.random() < .7) {
+  PE.nuevo();
   const cs = pick([1, 2, 3], 2).sort((a, b) => a - b), lig = pick(PCLASE(cs[0]), 1)[0], hev = pick(PCLASE(cs[1]).filter(k => amano().includes(k)), 1)[0];
   const ladoH = Math.random() < .5 ? 'i' : 'd', [izq, der] = ladoH === 'i' ? [hev, lig] : [lig, hev];
   const right = mas ? hev : lig;
@@ -156,10 +166,11 @@ function pesoMiraQ(vis = Math.random() < .5 ? 'manos' : 'balanza', mas = Math.ra
   const say = mas ? `¡Sí! ${cap(PE.art(hev))} pesa más: ${why}.` : `¡Sí! ${cap(PE.art(lig))} es más ${liv(lig)}: ${why}.`;
   const hint = vis === 'manos' ? 'La mano que baja tiene lo más pesado.' : 'El lado de la balanza que baja tiene lo más pesado.';
   return { prompt: `¿Cuál pesa ${mas ? 'más' : 'menos'}?`, voice: vis === 'manos' ? `Mira las manos. ¿Cuál pesa ${mas ? 'más' : 'menos'}?` : `Mira la balanza. ¿Cuál pesa ${mas ? 'más' : 'menos'}?`,
-    cls: 'txt mpic solo', shape: shp(pic), opts: [izq, der].map(k => pesOpt(k, k === right, say, hint)) };
+    cls: 'txt mpic', shape: shp(pic), opts: [izq, der].map(k => pesOpt(k, k === right, say, hint)) };
 }
 /* fila: el más pesado y el más liviano entre tres (libro p257), a escala; a veces la naranja entera, la mitad y un gajo */
 function pesoFilaQ() {
+  PE.nuevo();
   const mas = Math.random() < .5;
   if (Math.random() < .25) {
     const ks = shuffle(['naranja', 'mitad', 'gajo']), right = mas ? 'naranja' : 'gajo';
@@ -172,17 +183,20 @@ function pesoFilaQ() {
   return { prompt: `¿Cuál es el más ${mas ? 'pesado' : 'liviano'}?`, cls: 'txt mpic',
     opts: shuffle(ks).map(k => pesOpt(k, k === right, say, mas ? 'Piensa: ¿cuál te costaría más levantar?' : 'Piensa: ¿cuál levantarías con un dedo?', PE.escala)) };
 }
-/* kilo: ¿pesa más o menos de 1 kg? Junto al paquete de harina de 1 kg (libro p258-259) */
+/* kilo: ¿pesa más o menos que 1 kg? Junto al paquete de harina de 1 kg (libro p258-259). La pregunta nombra la cosa y
+   compara con «que» (dueña, 01-12: antes decía solo «¿Más o menos de 1 kg?») */
 function pesoKgQ() {
+  PE.nuevo();
   const mas = Math.random() < .5, k = pick(Object.keys(PE.COSA).filter(x => mas ? PE.COSA[x][3] >= 3 : PE.COSA[x][3] <= 2), 1)[0];
-  const say = `¡Sí! ${cap(PE.art(k))} pesa ${mas ? 'más' : 'menos'} que el paquete de harina: ${mas ? 'más' : 'menos'} de 1 kg.`;
-  return { prompt: '¿Más o menos de 1 kg?', voice: `El paquete de harina pesa un kilo. ¿${cap(PE.art(k))} pesa más o menos de un kilo?`, cls: 'txt',
+  const say = `¡Sí! ${cap(elDe(k))} pesa ${mas ? 'más' : 'menos'} que el paquete de harina: ${mas ? 'más' : 'menos'} que 1 kg.`;
+  return { prompt: `¿${cap(elDe(k))} pesa más o menos que 1 kg?`, voice: `El paquete de harina pesa un kilo. ¿${cap(elDe(k))} pesa más o menos que un kilo?`, cls: 'txt',
     shape: `<div class="nshape mcomp mrow">${mlab(PE.one(k, ''), cap(PE.nom(k)))}${mlab(PE.one('harina', ''), 'Harina: 1 kg')}</div>`,
-    opts: [['Más de 1 kg', mas], ['Menos de 1 kg', !mas]].map(([html, ok]) => ({ html, ok, say, hint: 'El paquete de harina pesa 1 kg. ¿Esto pesa más o menos que la harina?' })) };
+    opts: [['Más que 1&nbsp;kg', mas], ['Menos que 1&nbsp;kg', !mas]].map(([html, ok]) => ({ html, ok, say, hint: 'El paquete de harina pesa 1 kg. ¿Esto pesa más o menos que la harina?' })) };
 }
 /* estima: dos opciones que difieren 10 veces; la otra «sería demasiado» o «muy poco» (libro p260-261) */
 const PEST = { mochila: [3, 30], sandia: [5, 50], pina: [2, 20], nino: [20, 200], cama: [50, 5], puerta: [30, 3], saco: [5, 50] };
 function pesoEstimaQ() {
+  PE.nuevo();
   const k = pick(Object.keys(PEST), 1)[0], [r, w] = PEST[k];
   const say = `¡Sí! Más o menos ${r} kg. ${w} kg sería ${w > r ? 'demasiado' : 'muy poco'}.`;
   return { prompt: `¿Cuánto pesa ${PE.art(k)}?`, voice: `¿Cuánto pesa ${PE.art(k)}, más o menos?`, cls: 'txt', shape: shp(PE.one(k, ''), 'más o menos'),
@@ -191,6 +205,7 @@ function pesoEstimaQ() {
 /* balanza: está equilibrada; se cuentan las pesas de 1 kg (libro p262-263) */
 const PBAL = [['saco', 2, 7], ['sandia', 3, 7], ['pina', 1, 3], ['mochila', 2, 5]];
 function pesoBalanzaQ() {
+  PE.nuevo();
   const [k, a, b] = pick(PBAL, 1)[0], n = rnd(a, b), lado = Math.random() < .5 ? 'i' : 'd';
   const say = `¡Sí! La balanza está derecha: ${PE.art(k)} pesa lo mismo que ${n === 1 ? 'una pesa' : `${n} pesas`}. Pesa ${n} kg.`;
   return { prompt: `¿Cuánto pesa ${PE.art(k)}?`, voice: `La balanza está derecha: los dos lados pesan lo mismo. ¿Cuánto pesa ${PE.art(k)}?`, shape: shp(PE.equilibrada(k, n, lado)),
@@ -198,6 +213,7 @@ function pesoBalanzaQ() {
 }
 /* con qué: ¿qué usarías para saber…? Balanza, regla, huincha o reloj (libro p265, Desafíos) */
 function pesoConQ() {
+  PE.nuevo();
   const t = pick(['peso', 'peso', 'chico', 'grande', 'tiempo'], 1)[0];
   const INS = { balanza: 'Una balanza', regla: 'Una regla', huincha: 'Una huincha', reloj: 'Un reloj' };
   let k, ask, right, shape;
@@ -251,14 +267,14 @@ NUMLESSON.mpeso = F => {
     { say: 'La balanza hace lo mismo: el lado más pesado baja y el más liviano sube.',
       render: b => b.innerHTML = `<div class="col">${PE.compara('pluma', 'mochila', 'd')}<span class="sub">Baja lo más pesado, sube lo más liviano</span></div>` },
     { say: 'De estas tres cosas, el bus es lo más pesado y la cereza, lo más liviana.',
-      render: b => b.innerHTML = `<div class="nshape mcomp mrow">${[['cereza', 'la más liviana'], ['mochila', ''], ['bus', 'el más pesado']].map(([k, t]) => mlab(PE.one(k, ''), `${cap(PE.nom(k))}${t ? `: ${t}` : ''}`)).join('')}</div>` },
+      render: b => b.innerHTML = `<div class="qwrap pesoles"><div class="opts">${[['cereza', 'Más liviana'], ['mochila', ''], ['bus', 'Más pesado']].map(([k, t]) => `<div class="opt mpic solo">${PE.escala(k)}<span>${cap(PE.nom(k))}${t ? `<br><b class="pesot">${t}</b>` : ''}</span></div>`).join('')}</div></div>` },
     { say: 'Para saber cuánto pesa algo, usamos el kilogramo. Este paquete de harina pesa un kilogramo: se escribe 1 kg. La balanza está derecha: los dos lados pesan lo mismo.',
       render: b => b.innerHTML = `<div class="col">${PE.equilibrada('harina', 1, 'd')}<div class="mbig mcm">1 kilogramo <small>(1 kg)</small></div></div>` },
     { gate: true, say: 'Si la balanza está derecha, cuenta las pesas de 1 kg para saber cuánto pesa. Toca cada pesa.', render: (b, c) => stepTapPesas(b, c, 'saco', n) },
-    { say: 'Para estimar, piensa en la harina: una mochila pesa más o menos 3 kg. ¿30 kg? Sería demasiado: ¡no la podrías levantar!',
-      render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${PE.one('mochila', '')}<p>Más o menos 3 kg</p></div><div class="panel">${PE.one('harina', '')}<p>1 kg</p></div></div>` },
+    { say: 'Para estimar, compara con algo que conoces. Esta mochila pesa lo mismo que 3 paquetes de harina: más o menos 3 kg. ¿30 kg? No: ¡serían 30 paquetes de harina!',
+      render: b => b.innerHTML = `<div class="col">${PE.balanza(PE.enPlato('mochila'), PE.harinas(3))}<span class="sub">Mochila = 3 paquetes de harina = más o menos 3 kg</span></div>` },
     askStep('Ahora tú. ¿Cuál pesa más?', () => pesoMiraQ('balanza', true)), // lo que dice Poli y la pregunta, iguales
-    askStep('¿Pesa más o menos de 1 kg?', NQ.pe_kg),
+    askStepV('Ahora tú.', NQ.pe_kg),
     doneStep(F.id, '¡Lección completa!', 'Pesado, liviano y el kilo', `¡Muy bien, ${save.name}! Ya sabes comparar y medir el peso.`),
   ], () => go('island', { id: F.id }), F.d);
 };

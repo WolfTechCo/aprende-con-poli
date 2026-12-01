@@ -6,6 +6,16 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.3 — 2026-12-01 (archivos v66)
+Ajustes del peso tras probar la dueña:
+- **Lección, paso 3** (más pesado y más liviano): las tres cosas en las tarjetas de siempre (en columna en celular de pie, en fila acostado), a escala. Antes iban chicas y abajo, con etiquetas sueltas.
+- **Lección, paso 6** (estimar): la mochila en la balanza con 3 paquetes de harina: «pesa lo mismo que 3 paquetes: más o menos 3 kg; ¿30 kg? ¡serían 30 paquetes!». Antes no se entendía.
+- **¿Más o menos que 1 kg?:** la pregunta nombra la cosa («¿La sandía pesa más o menos que 1 kg?») y compara con «que» (antes «de 1 kg»); respuestas «Más que 1 kg» y «Menos que 1 kg». En la lección, Poli lee la pregunta completa.
+- **Tamaños en la balanza y en las manos:** cada cosa cabe en una caja de ancho y alto según su tamaño (antes solo por el ancho: la harina y la piña quedaban chicas al lado de las pesas).
+- **Mismo color:** la pelota o el dulce de la balanza y de la tarjeta salen del mismo color (antes el color se sorteaba en cada dibujo).
+- **«¿Cuál pesa más?»:** tarjetas altas, una al lado de la otra.
+- **Manos nuevas, vistas de lado:** la palma estirada hacia arriba con la cosa encima, el pulgar arriba y el puño de la manga afuera; la flecha va sobre la mano que baja.
+
 ## 3.6.2 — 2026-12-01 (archivos v65)
 Portada en **tablet de pie** (dueña: se veía muy chica): Poli, título, línea, banderín y tarjetas de los niños crecen según el alto de la pantalla (`@media (min-width:600px) and (min-height:900px) and (orientation:portrait)` al final de `css/style.css`). En PC y tablet acostada, las tarjetas de los niños un poco más grandes. Revisión general en 12 tamaños: pasa.
 
