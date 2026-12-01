@@ -1599,7 +1599,7 @@ svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
 #app.stage .stepbody svg.rul{--k:1.3}
 /* isla «El peso» (js/peso.js): la balanza y las manos llenan el alto; las pesas se encienden al contarlas */
 #app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--k:2.4}
-@container (orientation:portrait){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:40cqh}}
+@container (orientation:portrait){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:48cqh}}
 @container (orientation:landscape){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:60cqh;--mw:38cqw}}
 svg.bal .pesa{cursor:pointer;transition:filter .2s}
 .opt.mpic b.pesot{color:#1f9e92} /* lección del peso: «Más pesado» y «Más liviana» bajo el dibujo */

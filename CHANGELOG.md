@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.5 — 2026-12-01 (archivos v68)
+Peso, lo que vio la dueña en la tablet:
+- **Textos de la balanza que se leen:** el «1 kg» de las pesas va oscuro y más grande (antes gris sobre gris); la harina con su «1 kg» grande en una banda roja más alta; la etiqueta del azúcar más grande.
+- **Balanza más grande** en pantallas de pie (`--H:48cqh`, antes 40).
+- **Media naranja de verdad:** la mitad redonda abajo y el corte con sus gajos arriba (antes, muy plana, parecía una rodaja).
+
 ## 3.6.4 — 2026-12-01 (archivos v67)
 Peso, detalle de la dueña: en «más pesado y más liviano» (lección y preguntas de 3 cosas) la mochila se veía más grande que el bus. Las cosas «a escala» se comparaban por su lado más largo (el bus, largo y bajito, quedaba petiso); ahora se comparan por su **superficie** (`escala` en `js/peso.js`): la cereza chica, la mochila mediana y el bus el más grande.
 

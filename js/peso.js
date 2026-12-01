@@ -27,7 +27,7 @@ const PE = (() => {
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="${PX.plata[3]}" stroke-width="3.4"/>`
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>`
     + gl(P(`M${x - 10} ${y - 22}H${x + 10}Q${x + 13} ${y - 22} ${x + 14} ${y - 18}L${x + 16} ${y - 4}Q${x + 16} ${y} ${x + 12} ${y}H${x - 12}Q${x - 16} ${y} ${x - 16} ${y - 4}L${x - 14} ${y - 18}Q${x - 13} ${y - 22} ${x - 10} ${y - 22}Z`), 'plata', 1.3)
-    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 5.5, 10, '1 kg', PX.plata[3]) + '</g>';
+    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 4.5, 12.5, '1 kg', '#2b2d6e') + '</g>'; // texto oscuro y grande: se lee en la balanza (dueña, 01-12)
   /* pila de n pesas (de 1 a 7): filas de 3 como máximo, la de abajo más larga; con 4, dos y dos */
   const pila = (cx, y, n) => { const rows = n <= 3 ? [n] : n === 4 ? [2, 2] : n <= 6 ? [3, n - 3] : [3, 3, n - 6]; let i = 0;
     return rows.map((k, r) => Array.from({ length: k }, (_, j) => pesa(cx + (j - (k - 1) / 2) * 30, y - r * 27, i++)).join('')).join(''); };
@@ -55,8 +55,8 @@ const PE = (() => {
     harina: { w: 64, h: 86, d: () => sombra(32, 84, 28)
       + gl(P('M8 22L12 10H52L56 22V78Q56 83 51 83H13Q8 83 8 78Z'), 'blanco', 1.4)
       + gl(P('M12 10L16 2H48L52 10Z'), 'blanco', 1.2) + ln('M20 2L22 10M32 2V10M44 2L42 10', '#b9bfd6', 1)
-      + `<path d="M9 40H55V64H9Z" fill="url(#kg-rojo)"/>` + ln('M9 40H55M9 64H55', PAL.rojo[3], 1)
-      + T(32, 50.5, 8.5, 'HARINA', '#fff') + T(32, 61.5, 11, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 70V76', 1.6, .6) + cara(32, 30, .9) },
+      + `<path d="M9 38H55V68H9Z" fill="url(#kg-rojo)"/>` + ln('M9 38H55M9 68H55', PAL.rojo[3], 1)
+      + T(32, 47.5, 9, 'HARINA', '#fff') + T(32, 65, 17, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 72V77', 1.6, .6) + cara(32, 29, .85) },
     sandia: { w: 96, h: 70, d: () => { const d = 'M48 6C76 6 94 22 94 40C94 58 74 68 48 68C22 68 2 58 2 40C2 22 20 6 48 6Z';
       const st = [14, 30, 48, 66, 82].map(x => [PAL.verde[3], `M${x - 4} 0Q${x - 10} 38 ${x - 4} 70H${x + 4}Q${x - 2} 38 ${x + 4} 0Z`, 'opacity=".55"']);
       return sombra(48, 68, 44) + uni('sandia', d, 'verde', st, 1.5, PAL.verde[3]) + arc('M16 24Q24 12 40 10', 2.6, .8) + dot(12, 32, 1.2) + cara(48, 40, 1.5); } },
@@ -78,12 +78,13 @@ const PE = (() => {
       + gl(P('M14 28Q8 50 10 70Q11 81 22 81H48Q59 81 60 70Q62 50 56 28Q50 22 35 22Q20 22 14 28Z'), 'crema', 1.4)
       + gl(P('M20 26Q22 14 18 6Q30 10 35 8Q40 10 52 6Q48 14 50 26Q35 30 20 26Z'), 'crema', 1.2)
       + `<path d="M20 25Q35 30 50 25" fill="none" stroke="${PAL.rojo[2]}" stroke-width="2.4"/>`
-      + gl(R(19, 50, 32, 16, 4), 'blanco', 1) + T(35, 61.5, 8.5, 'azúcar', PAL.azul[3]) + arc('M16 40Q16 32 22 30', 2, .7) + cara(35, 40, 1.05) },
+      + gl(R(14, 48, 42, 20, 5), 'blanco', 1) + T(35, 62.5, 12, 'azúcar', PAL.azul[3]) + arc('M16 40Q16 32 22 30', 2, .7) + cara(35, 40, 1.05) },
     naranja: { w: 60, h: 58, d: () => `<g transform="translate(30 30) scale(2.4)">${ITEM.naranja()}</g>` },
-    mitad: { w: 64, h: 44, d: () => sombra(32, 42, 28) + gel(P('M4 26A28 15 0 0 1 60 26Q60 40 32 40Q4 40 4 26Z'), 'naranja', 1.3)
-      + `<ellipse cx="32" cy="24" rx="27" ry="13" fill="url(#kg-amarillo)" stroke="${PAL.naranja[3]}" stroke-width="1.3"/><ellipse cx="32" cy="24" rx="23" ry="10.5" fill="#ffb54a"/>`
-      + Array.from({ length: 8 }, (_, i) => { const t = i * Math.PI / 4; return ln(`M32 24L${(32 + 22 * Math.cos(t)).toFixed(1)} ${(24 + 10 * Math.sin(t)).toFixed(1)}`, '#fff3c4', 1.4); }).join('')
-      + `<circle cx="32" cy="24" r="2" fill="#fff3c4"/>` + cara(32, 34, .7) },
+    mitad: { w: 64, h: 56, d: () => sombra(32, 54, 26) + gel(P('M3 20A29 33 0 0 0 61 20Z'), 'naranja', 1.3)
+      + arc('M9 28Q12 40 22 46', 2, .7) + [[44, 40], [50, 30], [38, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#ffd2a0" opacity=".8"/>`).join('')
+      + `<ellipse cx="32" cy="20" rx="29" ry="11" fill="#fff3c4" stroke="${PAL.naranja[3]}" stroke-width="1.3"/><ellipse cx="32" cy="20" rx="25" ry="8.6" fill="#ffb54a"/>`
+      + Array.from({ length: 8 }, (_, i) => { const t = i * Math.PI / 4; return ln(`M32 20L${(32 + 24 * Math.cos(t)).toFixed(1)} ${(20 + 8.3 * Math.sin(t)).toFixed(1)}`, '#fff3c4', 1.3); }).join('')
+      + `<ellipse cx="32" cy="20" rx="2.6" ry="1.4" fill="#fff3c4"/>` + cara(32, 37, .75) },
     gajo: { w: 50, h: 30, d: () => sombra(25, 28, 20) + gel(P('M3 24Q6 4 25 4Q44 4 47 24Q36 20 25 20Q14 20 3 24Z'), 'naranja', 1.3)
       + `<path d="M8 21Q12 8 25 8Q38 8 42 21Q34 18 25 18Q16 18 8 21Z" fill="#ffc46a"/>` + ln('M25 9V18M16 11L19 19M34 11L31 19', '#fff3c4', 1.1)
       + arc('M10 12Q14 7 20 6', 1.4, .8) + cara(25, 26, .55) },

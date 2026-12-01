@@ -11,7 +11,7 @@
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.6.4';
+const APP_VER = '3.6.5';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
 let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
