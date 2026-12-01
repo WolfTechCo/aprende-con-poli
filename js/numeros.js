@@ -309,7 +309,7 @@ function islandNum(F) {
     <div class="cards">${F.acts.map(a => `<button class="card ${p[a.k] ? 'done' : ''} ${gameLocked(p, a.k) ? 'locked' : ''}" data-k="${a.k}" style="--d:${F.d};--l:${F.l}">
       <span class="ico">${ico[a.k]}</span><span><b>${a.t}</b><small>${a.sub}</small></span><span class="st">${gameLocked(p, a.k) ? lockSvg : starSvg(p[a.k])}</span></button>`).join('')}</div></div>`);
   $$('.card', el).forEach(b => b.onclick = () => b.dataset.k === 'lesson' ? go('lesson', { id: F.id }) : gameLocked(p, b.dataset.k) ? lockedGame() : go('game', { id: F.id, k: b.dataset.k }));
-  poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.isle}! Ganaste su sticker.` : `Esta es la isla de ${F.isle}. ¿Qué quieres hacer primero?`);
+  poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.isle}! Ganaste su sticker.` : `Esta es la isla de ${F.isle}. ¿Qué quieres hacer primero?`.replace('de el ', 'del '));
 }
 
 /* ---------- motor de juegos ---------- */

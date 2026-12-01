@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.0 — 2026-12-01 (archivos v63)
+**Isla 7 «El peso»** en el capítulo 6 (pedido de la dueña, con el libro de Astoreca 2° básico p256-263 como referencia de método; boceto aprobado: `docs/pruebas-pantallas/boceto-peso.js`). Archivo nuevo `js/peso.js`, cargado después de `js/medicion.js`.
+- **Lección:** las dos manos (la que baja tiene lo más pesado), la balanza que se inclina, más pesado y más liviano, el kilogramo (paquete de harina, 1 kg), la balanza equilibrada (se tocan las pesas para contarlas) y estimar («30 kg sería demasiado»).
+- **6 tipos de pregunta:** `pe_mira` (¿cuál pesa más o menos? con manos o balanza), `pe_fila` (el más pesado o liviano entre 3, a escala; también naranja entera, mitad y gajo), `pe_kg` (¿más o menos de 1 kg?, junto a la harina), `pe_estima` (2 opciones que difieren 10 veces), `pe_balanza` (contar pesas de 1 kg) y `pe_con` (¿balanza, regla, huincha o reloj?). Solo se comparan cosas de **clases de peso** distintas, para que haya una sola respuesta.
+- **Dibujos Gel nuevos:** balanza de dos platillos, pesa de 1 kg con asa (elegida A), manos (una silueta con su manga), harina, sandía, piña, mochila, pluma, saco de azúcar, media naranja y gajo; se reúsan frutas y juguetes del capítulo 5 y cosas de cm y m.
+- Juegos «¿Cuál pesa más?» y «¿Cuántos kilos?», Gran Desafío (+5 tipos), Repaso, Mi avance y stickers. Quien ya jugaba ve la isla con «¡Nuevo!»; el Gran Desafío ganado sigue abierto. Medallas: marca `c6b` en `keepEarned` (quien tenía todo conserva «Mente brillante» y el rango).
+- Novedades: la tarjeta de la entrega 5 suma el peso (sin subir `APPVER`: una tarjeta por entrega).
+
 ## 3.5.9 — 2026-12-02 (archivos v62)
 Después de actualizarse, Poli ya no dice la versión (no tiene sentido para un niño; dueña, 02-12): dice una frase entretenida sorteada (`ACT_FRASES` en js/actualiza.js). La versión sigue en el rincón de la portada y en el Rincón de adultos. Solo pruebas.
 
