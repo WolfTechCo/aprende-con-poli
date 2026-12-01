@@ -32,6 +32,10 @@ const OPC = {
   /* A2: la pregunta en un banderín morado (cinta con las puntas cortadas); las tarjetas de siempre */
   A2: CIELO + `
 .home .whobox p.who{background:var(--violet);color:#fff;padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))}`,
+  /* A2c: el banderín con las figuras de colores de siempre (dueña, 01-12: «¿por qué sacaste los polígonos?») */
+  A2c: COMUN + `
+.home .whobox{background:none;box-shadow:none;padding:0}
+.home .whobox p.who{background:var(--violet);color:#fff;padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))}`,
   /* A3: la pregunta sobre una nubecita blanca (va con el cielo); las tarjetas de siempre */
   A3: CIELO + `
 .home .whobox p.who{position:relative;isolation:isolate;background:#fff;color:var(--violet-d);border-radius:999px;padding:.18em 1.1em .14em;margin-top:1em;box-shadow:0 5px 0 #c7c9f0}
