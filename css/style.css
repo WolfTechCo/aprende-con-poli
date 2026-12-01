@@ -1484,6 +1484,7 @@ svg.mg:not(.arr){width:calc(var(--vw) * var(--u, .8px));height:auto;max-width:10
 .avwrap .tcard .temo{width:min(clamp(44px,8vh,76px), calc(var(--rowH) * .62));height:min(clamp(44px,8vh,76px), calc(var(--rowH) * .62))}
 @media (max-width:640px){.avwrap .tgrid{--cols:1;--g:7px;--top:96px;--rowH:min(96px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}}
 @media (max-height:500px) and (orientation:landscape){.avwrap .tgrid{--cols:3;--g:6px}.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]){--cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}} /* 7 u 8 temas (Medición con el peso): 4 columnas y 2 filas, para que no se aplasten */
+@media (orientation:landscape) and (min-height:501px){.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]){--cols:4;grid-template-columns:repeat(4,minmax(0,1fr))}.avwrap .tgrid:is([style*="--n:7"],[style*="--n:8"]) .tcard .tbody b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1}}
 @media (min-height:700px) and (min-width:641px){.avwrap .tgrid{--g:clamp(10px,2.4vh,22px);--top:170px;--rowH:min(170px, calc((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows)))}}
 @media (max-width:640px) and (max-height:700px) and (orientation:portrait){.avwrap .tgrid{--g:5px}}
 /* capítulos con 6 temas o más (Medición) en celulares bajos: cada tarjeta en dos líneas (nombre y camino; el porcentaje se ve al tocar) */
@@ -1601,7 +1602,7 @@ svg.rul .rn,svg.cal .cd,svg.week .wd{cursor:pointer}
 /* isla «El peso» (js/peso.js): la balanza y las manos llenan el alto; las pesas se encienden al contarlas */
 #app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--k:2.4}
 @container (orientation:portrait){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:40cqh}}
-@container (orientation:landscape){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:74cqh;--mw:52cqw}}
+@container (orientation:landscape){#app.stage .stepbody svg.bal,#app.stage .stepbody svg.manos{--H:60cqh;--mw:38cqw}}
 svg.bal .pesa{cursor:pointer;transition:filter .2s}
 /* cosas una al lado de la otra (el peso: tres cosas en la lección, la cosa y la harina de 1 kg) */
 #app.stage .stepbody .nshape.mrow{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:5cqw}

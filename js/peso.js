@@ -33,7 +33,7 @@ const PE = (() => {
     return rows.map((k, r) => Array.from({ length: k }, (_, j) => pesa(cx + (j - (k - 1) / 2) * 30, y - r * 27, i++)).join('')).join(''); };
 
   /* la balanza de dos platillos. tilt > 0 baja el lado derecho. left / right: (x, y) => SVG, con la base en y */
-  function balanza(left, right, tilt = 0, { col = 'lila', W = 300, H = 210 } = {}) {
+  function balanza(left, right, tilt = 0, { col = 'lila', W = 324, H = 210 } = {}) { // W: los platillos (brazo 104 + medio platillo 52) caben a cada lado
     const cx = W / 2, py = 70, arm = 104, a = Math.max(-14, Math.min(14, tilt)) * Math.PI / 180;
     const ends = [-1, 1].map(s => [cx + s * arm * Math.cos(a), py + s * arm * Math.sin(a)]);
     let g = `<g transform="translate(${cx} ${H - 6})">${piso(0, 80)}</g>`
@@ -147,10 +147,10 @@ const liv = k => /^una /.test(PE.art(k)) ? 'liviana' : 'liviano';
 const pesOpt = (k, ok, say, hint, f = PE.one) => ({ html: `${f(k)}<span>${cap(PE.nom(k))}</span>`, ok, say, hint });
 
 /* mira: ¿cuál pesa más (o menos)? Con las manos o con la balanza inclinada (libro p256 y la balanza) */
-function pesoMiraQ(vis = Math.random() < .5 ? 'manos' : 'balanza') {
+function pesoMiraQ(vis = Math.random() < .5 ? 'manos' : 'balanza', mas = Math.random() < .7) {
   const cs = pick([1, 2, 3], 2).sort((a, b) => a - b), lig = pick(PCLASE(cs[0]), 1)[0], hev = pick(PCLASE(cs[1]).filter(k => amano().includes(k)), 1)[0];
   const ladoH = Math.random() < .5 ? 'i' : 'd', [izq, der] = ladoH === 'i' ? [hev, lig] : [lig, hev];
-  const mas = Math.random() < .7, right = mas ? hev : lig;
+  const right = mas ? hev : lig;
   const pic = vis === 'manos' ? PE.manos(izq, der, ladoH) : PE.compara(izq, der, ladoH);
   const why = vis === 'manos' ? (mas ? 'su mano baja' : 'su mano queda arriba') : (mas ? 'su lado de la balanza baja' : 'su lado de la balanza sube');
   const say = mas ? `¡Sí! ${cap(PE.art(hev))} pesa más: ${why}.` : `¡Sí! ${cap(PE.art(lig))} es más ${liv(lig)}: ${why}.`;
@@ -257,7 +257,7 @@ NUMLESSON.mpeso = F => {
     { gate: true, say: 'Si la balanza está derecha, cuenta las pesas de 1 kg para saber cuánto pesa. Toca cada pesa.', render: (b, c) => stepTapPesas(b, c, 'saco', n) },
     { say: 'Para estimar, piensa en la harina: una mochila pesa más o menos 3 kg. ¿30 kg? Sería demasiado: ¡no la podrías levantar!',
       render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${PE.one('mochila', '')}<p>Más o menos 3 kg</p></div><div class="panel">${PE.one('harina', '')}<p>1 kg</p></div></div>` },
-    askStep('Ahora tú. ¿Cuál pesa más?', () => pesoMiraQ('balanza')),
+    askStep('Ahora tú. ¿Cuál pesa más?', () => pesoMiraQ('balanza', true)), // lo que dice Poli y la pregunta, iguales
     askStep('¿Pesa más o menos de 1 kg?', NQ.pe_kg),
     doneStep(F.id, '¡Lección completa!', 'Pesado, liviano y el kilo', `¡Muy bien, ${save.name}! Ya sabes comparar y medir el peso.`),
   ], () => go('island', { id: F.id }), F.d);
