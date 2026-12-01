@@ -6,7 +6,7 @@
    - Para recibirlo por correo, escribir el correo del proyecto en FEEDBACK_MAIL:
      aparece el botón "Enviar por correo" (abre el correo del adulto con el reporte escrito).
    ========================================================= */
-const FEEDBACK_MAIL = '';
+const FEEDBACK_MAIL = 'wolftechco.apps@gmail.com'; // correo del proyecto (neutro: sirve aunque la app cambie de nombre)
 const FBKEY = 'poli-opinion'; // por dispositivo: código al azar, estrellas y comentario
 const fbClean = s => String(s || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 300);
 
