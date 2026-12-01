@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Mundo de Formas y Números — app para 2° básico
+   Aprende con Poli (antes «Mundo de Formas y Números») — app para la educación básica
    Capítulo 1: polígonos · Capítulo 2: figuras 2D y 3D · Capítulo 3: números (js/numeros.js)
    Sin dependencias: HTML + CSS + JS puro (SVG, Canvas 3D, WebAudio, SpeechSynthesis)
    ========================================================= */
@@ -755,7 +755,7 @@ function viewWelcome() {
   frame(`<div class="home">${hero}<div class="txt">
     <h2>Aprende<br>con <span>Poli</span></h2>
     <span class="tagline">Matemáticas · 2° básico</span>
-    <span class="subline">Mundo de Formas y Números</span>
+    <span class="subline">Formas, números, medición y más</span>
     ${root.order.length ? `<p class="who">¿Quién va a jugar?</p><div class="whowrap who"><button class="warr off" data-d="-1" aria-label="Anteriores">‹</button><div class="whorow">${root.order.map(id => { const nm = root.profiles[id].name || '?';
       return `<button class="kid" data-id="${id}" style="--k:${COLORS[[...nm].reduce((a, c) => a + c.codePointAt(0), 0) % COLORS.length]}"><span class="av">${nm[0].toUpperCase()}</span><b>${nm}</b><small>★ ${profileStars(id)}</small></button>`; }).join('')}
 </div><button class="warr off" data-d="1" aria-label="Siguientes">›</button></div>` : '<p>¡Aprende jugando, a tu ritmo y con Poli!</p>'}
