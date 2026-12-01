@@ -185,6 +185,14 @@ const MD = (() => {
     xs.forEach((x, i) => { g += `<g class="mu ${show ? '' : 'off'}" data-i="${i}" style="--d:${i}" transform="translate(${X0 + x} ${bad === 'over' ? 50 + (i % 2) * 5 : 50})">${UNIT[unit](u, cols[i % 6])}${tap ? `<rect x="0" y="-14" width="${u}" height="28" fill="transparent"/>` : ''}</g>`; });
     return svg(W, 70, g, 'meas ' + cls);
   }
+  /* 1 unidad grande arriba y, abajo, las r chicas que caben en ella: así se ve que la grande vale por varias */
+  function unitPair(a, b, us, r) {
+    const W = us * r + 20, cols = ['rosa', 'azul', 'amarillo', 'menta'];
+    let g = `<g transform="translate(10 12)">${UNIT[b](us * r, 'lila')}</g>`;
+    for (let i = 0; i < r; i++) g += `<g transform="translate(${10 + i * us} ${a === 'cubo' ? 38 : 34})">${UNIT[a](us, cols[i % 4])}</g>`;
+    g += `<path d="M10 2V50M${10 + us * r} 2V50" stroke="${PAL.rojo[1]}" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+    return svg(W, 52, g, 'upair');
+  }
   /* la semana en fila (lunes a domingo); mark = días marcados (0 = lunes), hide = día con «?», tap: se pueden tocar */
   function week({ mark = [], hide = -1, tap = false, full = false } = {}) {
     const S = full ? 92 : 46, W = 7 * S + 8, H = 50;
@@ -221,7 +229,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
@@ -409,11 +417,21 @@ function objetoQ(type) {
       shape: `<div class="nshape mcomp">${MD.measure(k1, a, u, { u: 26 })}${MD.measure(k2, b, u, { u: 26, cc: 'rosa' })}</div>`,
       opts: [k1, k2].map(x => ({ html: cap(MD.LONG_NAME[x][1]), ok: x === big, say: `¡Sí! ${cap(MD.LONG_NAME[big][0])} mide ${Math.max(a, b)} ${uN} y ${MD.LONG_NAME[big === k1 ? k2 : k1][0]}, ${Math.min(a, b)}.`, hint: `Cuenta los ${uN} de cada uno. Más ${uN}, más largo.` })) };
   }
-  // unidad: con unidades más chicas, ¿más o menos?
-  const n = rnd(3, 4);
-  return { prompt: `Ahora medimos con cubos chicos. ¿Cuántos salen?`, voice: `${cap(art)} mide ${n} gomas. Si lo medimos con cubos chicos, ¿salen más o menos?`, cls: 'txt',
-    shape: shp(MD.measure(k, n, 'goma', { u: 36 }), `${cap(art)} mide ${n} gomas`),
-    opts: [['Más de ' + n, true], ['Menos de ' + n, false], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok, say: '¡Sí! Con algo más chico, caben más veces.', hint: 'Los cubos son más chicos que las gomas: ¿caben más o menos veces?' })) };
+  /* unidad: medir con otra unidad, en los dos sentidos (dueña 30-11, B8): con algo más chico salen MÁS veces y con algo más
+     grande salen MENOS. Abajo se ven las dos unidades juntas (1 grande = 2 o 3 chicas), para no depender de la memoria */
+  return unidadQ(k);
+}
+const UPARES = [['cubo', 'goma', 2], ['cubo', 'clip', 2], ['cubo', 'clip', 3], ['cubo', 'goma', 3]];
+function unidadQ(k, haciaMenos = Math.random() < .5) {
+  const [art] = MD.LONG_NAME[k], [a, b, r] = pick(UPARES, 1)[0], us = r === 3 ? 16 : 20, m = rnd(2, r === 3 ? 3 : 4), n = m * r;
+  const [, aN] = MD.UNAME[a], [, bN] = MD.UNAME[b];
+  const [ya, yaN, yaU, otro, otroN] = haciaMenos ? [n, aN, a, b, bN] : [m, bN, b, a, aN];
+  const fem = otro === 'goma';
+  return { prompt: `Ahora lo medimos con ${otroN}. ¿Salen más o menos?`, voice: `${cap(art)} mide ${ya} ${yaN}. Si lo medimos con ${otroN}, ¿salen más o menos?`, cls: 'txt',
+    shape: `<div class="nshape mcomp">${MD.measure(k, ya, yaU, { u: haciaMenos ? us : us * r })}${MD.unitPair(a, b, us, r)}<span class="mcap">Mide ${ya} ${yaN} · 1 ${MD.UNAME[b][0]} = ${r} ${aN}</span></div>`,
+    opts: [['Más de ' + ya, !haciaMenos], ['Menos de ' + ya, haciaMenos], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok,
+      say: haciaMenos ? `¡Sí! ${fem ? 'Las' : 'Los'} ${otroN} son más grandes: caben menos veces. Salen ${m}.` : `¡Sí! Los ${otroN} son más chicos: caben más veces. Salen ${n}.`,
+      hint: haciaMenos ? `Mira abajo: 1 ${MD.UNAME[b][0]} es tan larg${fem ? 'a' : 'o'} como ${r} ${aN}. ¿Caben más o menos veces?` : `Mira abajo: en 1 ${MD.UNAME[b][0]} caben ${r} ${aN}. ¿Caben más o menos veces?` })) };
 }
 
 /* ---------- isla 6: centímetros y metros ---------- */
@@ -805,17 +823,20 @@ NUMLESSON.mtiempo = F => runSteps([
   doneStep(F.id, '¡Lección completa!', 'Antes, después y cuánto dura', `¡Lo lograste, ${save.name}! Ya sabes cuánto tiempo pasa.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.mobjeto = F => {
-  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], n = rnd(3, 5), k2 = pick(MD.LONG_K.filter(x => x !== k), 1)[0];
+  const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], n = rnd(3, 5), [k2, k3, k4] = pick(MD.LONG_K.filter(x => x !== k), 3);
   runSteps([
     { gate: true, say: `Midamos ${art} con gomas. Toca cada goma, desde la punta de la izquierda.`, render: (b, c) => stepTapUnits(b, c, k, n, 'goma', `¡${cap(art)} mide ${n} gomas!`) },
     { say: 'Para medir bien: desde la punta, una al lado de la otra, sin espacios y sin montarlas.',
       render: b => b.innerHTML = `<div class="duo mduo">${tagOk(true, MD.measure(k2, 4, 'clip', { u: 28 }), 'Sin espacios')}${tagOk(false, MD.measure(k2, 4, 'clip', { u: 28, bad: 'gap' }), 'Con espacios')}</div>` },
-    { say: 'Si mides con algo más chico, cabe más veces. Esta cinta mide 3 gomas, pero 6 cubos.',
-      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'goma', { u: 44, cc: 'rosa' })}${MD.measure('cinta', 6, 'cubo', { u: 22, cc: 'rosa' })}<span class="mcap">3 gomas · 6 cubos</span></div>` },
+    { say: `Si mides con algo más chico, cabe más veces. ${cap(MD.LONG_NAME[k3][0])} mide 3 gomas, pero 6 cubos.`,
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure(k3, 3, 'goma', { u: 44, cc: 'rosa' })}${MD.measure(k3, 6, 'cubo', { u: 22, cc: 'rosa' })}<span class="mcap">3 gomas · 6 cubos</span></div>` },
+    { say: `Y al revés: con algo más grande, cabe menos veces. ${cap(MD.LONG_NAME[k4][0])} mide 6 cubos, pero solo 2 clips.`,
+      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure(k4, 6, 'cubo', { u: 16, cc: 'azul' })}${MD.measure(k4, 2, 'clip', { u: 48, cc: 'azul' })}<span class="mcap">6 cubos · 2 clips: más grande, menos veces</span></div>` },
     { say: 'Con los pasos pasa lo mismo: los de un adulto son largos y los tuyos, cortos. Por eso tú das más pasos.',
       render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">3 pasos largos · 6 pasos cortos</span></div>` },
     askStep('Ahora tú. ¿Cuánto mide?', NQ.ob_cuenta),
     askStep('¿Quién midió bien?', NQ.ob_bien),
+    askStep('¿Salen más o menos?', () => unidadQ(pick(MD.LONG_K, 1)[0], true)),
     doneStep(F.id, '¡Lección completa!', 'Cuántas veces cabe', `¡Excelente, ${save.name}! Ya sabes medir con objetos.`),
   ], () => go('island', { id: F.id }), F.d);
 };
