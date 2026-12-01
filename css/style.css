@@ -1826,3 +1826,19 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   #app.stage .stepbody .qwrap .opt.mpic.solo svg.mg.mopt{height:min(17cqh,34cqw);width:min(17cqh,34cqw)}
 }
 @container (orientation:landscape){#app.stage .stepbody .mcomp:has(.mlab) svg.mg{--H:23cqh} #app.stage .stepbody .mcomp:has(.mlab){gap:2px}}
+
+/* ---------- actualizarse sola (js/actualiza.js): aviso «Actualizando Poli…» ---------- */
+.actov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;animation:actin .3s ease both;touch-action:none}
+@keyframes actin{from{opacity:0}}
+.actov .actc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 34px 18px;border-radius:30px;animation:pop .4s ease both}
+.actov .actpoli{width:clamp(90px,22vmin,150px);animation:jump 1s ease-in-out infinite}
+.actov .actpoli svg{width:100%;height:auto;display:block}
+.actov p{margin:0;font-weight:800;font-size:clamp(22px,5.4vmin,40px);white-space:nowrap}
+.actdots i{font-style:normal;animation:actdot 1.2s infinite;opacity:0}
+.actdots i:nth-child(2){animation-delay:.3s}.actdots i:nth-child(3){animation-delay:.6s}
+@keyframes actdot{30%,70%{opacity:1}100%{opacity:0}}
+.actA{background:rgba(26,18,52,.42)} .actA .actc{background:#fff;box-shadow:0 8px 0 #c7c9f0,0 16px 34px rgba(43,45,110,.3)} .actA p{color:var(--ink)}
+.actB{background:linear-gradient(180deg,rgba(124,92,255,.9),rgba(90,63,224,.92))} .actB p{color:#fff;text-shadow:0 3px 0 #4a2fc0,0 6px 14px rgba(43,45,110,.35)}
+.actC{background:rgba(26,18,52,.42)} .actC .actc{background:linear-gradient(180deg,#a98bff,#7c5cff);box-shadow:0 8px 0 #5a3fe0,0 16px 34px rgba(43,45,110,.3)} .actC p{color:#fff;text-shadow:0 3px 0 #4a2fc0}
+@media (prefers-reduced-motion:reduce){.actov .actpoli,.actdots i{animation:none;opacity:1}}
+.actB .actpoli,.actC .actpoli{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 51%);border-radius:50%;padding:6%}

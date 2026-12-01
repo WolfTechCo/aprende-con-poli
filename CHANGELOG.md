@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.4 — 2026-12-02 (archivos v57)
+**La app se actualiza sola** (pedido de la dueña; solo pruebas). Archivo nuevo `js/actualiza.js`.
+- Al abrir y al volver a la app, revisa por detrás si hay una versión nueva; si no hay (o no hay internet), sigue como si nada.
+- Si hay, se aplica en un momento seguro: portada, mapa o al entrar a una isla; nunca dentro de una lección, un juego, el Gran Desafío o el Repaso (espera a que se salga). Aviso «Actualizando Poli…» de 1,7 s sin poder tocar nada (estilos A tarjeta blanca, B sobre violeta, C tarjeta de color; armado el B, `ACT_ESTILO`), recarga, vuelve a la misma pantalla y Poli dice «¡Me actualicé! Ahora tengo la versión X».
+- Rincón de adultos, Ayuda: se ve la versión (`APP_VER` y los archivos `v`) y hay un botón «Buscar actualización».
+- Probado con dos versiones servidas en el computador: primera vez sin aviso; sin versión nueva, nada; versión nueva en mitad de una lección, espera; al entrar a la isla, aviso, recarga y vuelve a la isla con la versión nueva.
+- Regla nueva en `CLAUDE.md` («Publicar una versión», punto 1): subir también `APP_VER`.
+
 ## 3.5.3 — 2026-12-02 (archivos v56)
 **En producción** (pedido de la dueña): reúne la 3.5.0 a la 3.5.3, «Medición que se ve».
 - «Mira aquí»: el marco aparece **mientras** Poli dice qué tocar (antes del «tócalo»), y acepta el toque recién cuando Poli termina (`esperaPoli`, js/mira.js: a diferencia de `afterSay`, tocar la pantalla no la adelanta). Un toque apurado no hace nada y Poli no se corta. Antes el marco aparecía después y se sentía la espera, sobre todo en el reloj.
