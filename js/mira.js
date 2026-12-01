@@ -9,6 +9,18 @@
    Estilos (MIRA_ESTILO): 'A' aro que late con globito (elegido) · 'B' foco: lo demás se oscurece · 'C' manito que apunta.
    ========================================================= */
 let MIRA_ESTILO = 'A';
+/* espera a que Poli termine de hablar (con voz: hasta que calla; sin voz: el tiempo de leer). A diferencia de afterSay, tocar
+   la pantalla NO la adelanta: así un toque apurado no marca nada antes de tiempo */
+function esperaPoli(fn) {
+  const t0 = Date.now(), leer = Math.min(5000, 900 + lastSay.length * 35);
+  const conVoz = () => save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
+  let calla = 0;
+  const tick = () => { const t = Date.now() - t0;
+    if (conVoz() && (speechSynthesis.speaking || speechSynthesis.pending)) calla = 0; else calla ||= Date.now();
+    const listo = conVoz() && t > 500 ? calla && Date.now() - calla > 250 && t > 700 : t > leer;
+    if (listo || t > 15000) fn(); else setTimeout(tick, 100); };
+  setTimeout(tick, 200);
+}
 function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } = {}) {
   const lay = document.createElement('div');
   lay.className = `mira mira${estilo}`; body.classList.add('mira-on'); body.appendChild(lay);
@@ -35,8 +47,10 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     if (i >= items.length) { body.classList.remove('mira-on'); lay.classList.add('fin'); if (done) done(); return; }
     const it = items[i];
     if (!it.el) { next(); return; }
-    /* primero Poli dice qué tocar y, cuando termina, aparece el marco (dueña, 02-12: si no, se corta y no se entiende) */
-    if (it.say && !it.dicho) { it.dicho = true; poli.say(it.say); afterSay(() => { i--; next(); }, body); return; }
+    /* Poli dice qué tocar y el marco aparece MIENTRAS habla (antes del «tócalo», se ve natural); recién cuando termina el
+       marco acepta el toque: si lo tocan antes, no pasa nada y Poli no se corta (dueña, 02-12) */
+    if (it.say && !it.dicho) { it.dicho = true; poli.say(it.say); esperaPoli(() => { it.listo = true; }); const espera = Math.min(1400, 300 + it.say.length * 14);
+      setTimeout(() => { if (body.isConnected) { i--; next(); } }, espera); return; }
     const box = document.createElement('button'), bub = document.createElement('div');
     box.className = 'mbox'; box.setAttribute('aria-label', String(it.label).replace(/<[^>]+>/g, ''));
     box.innerHTML = `<svg><rect class="mfr" pathLength="100" x="2" y="2" rx="12" style="width:calc(100% - 4px);height:calc(100% - 4px)"/></svg>`
@@ -46,7 +60,7 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     lay.append(box, bub); boxes.push([box, bub, it.el, it.lim]); place(box, bub, it.el, it.lim); requestAnimationFrame(() => place(box, bub, it.el, it.lim));
     it.el.classList.add('mira-el');
     const t0 = Date.now();
-    const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got') || Date.now() - t0 < 350) return; // el toque que adelantó a Poli no cuenta
+    const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got') || (it.say && !it.listo) || Date.now() - t0 < 350) return; // antes de que Poli termine, el toque no cuenta
       box.classList.add('got'); bub.classList.add('got'); it.el.classList.remove('mira-el'); it.el.classList.add('mira-ok');
       sfx.ok(); it.el.removeEventListener('click', tap);
       /* ok: lo que dice Poli al tocar; lo que sigue espera a que termine (así no se corta) */

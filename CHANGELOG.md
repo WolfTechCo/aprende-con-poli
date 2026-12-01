@@ -6,6 +6,11 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.3 — 2026-12-02 (archivos v56)
+**En producción** (pedido de la dueña): reúne la 3.5.0 a la 3.5.3, «Medición que se ve».
+- «Mira aquí»: el marco aparece **mientras** Poli dice qué tocar (antes del «tócalo»), y acepta el toque recién cuando Poli termina (`esperaPoli`, js/mira.js: a diferencia de `afterSay`, tocar la pantalla no la adelanta). Un toque apurado no hace nada y Poli no se corta. Antes el marco aparecía después y se sentía la espera, sobre todo en el reloj.
+- Revisión completa del capítulo 6 (9 tamaños): PASA; `actualizar.js` y `voz.js` ok.
+
 ## 3.5.2 — 2026-12-02 (archivos v55)
 Arreglo de «Mira aquí» que encontró la dueña al probar (solo pruebas).
 - **Parecía avanzar solo:** desde la 3.5.1 Poli decía cada frase **antes** de que apareciera el marco, pero esas frases eran la respuesta al toque («Del 0 al 1 hay 1 centímetro. Toca el que sigue»), así que sonaban como si ya se hubiera tocado. Ahora cada parte tiene `say` (qué tocar, antes) y `ok` (la respuesta, después del toque); lo siguiente espera a que Poli termine la respuesta. Textos reescritos en fechas, reloj (2 pasos), cuánto pasa (2 pasos) y cm y m.
