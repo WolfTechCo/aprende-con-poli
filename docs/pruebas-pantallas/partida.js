@@ -47,7 +47,8 @@ const N = +(process.argv[2] || 5);
     for (let i = 0; i < nmu; i++) { await p.evaluate(i => document.querySelector(`.mu[data-i="${i}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), i); await p.waitForTimeout(60); }
     if (nmu) await p.waitForTimeout(600);
     for (const o of await p.$$('.opt')) { await o.click({ timeout: 1500 }).catch(() => { }); if (await p.evaluate(() => !document.querySelector('#action').disabled)) break; }
-    await p.waitForTimeout(500); await p.click('#action').catch(() => { }); await p.waitForTimeout(300);
+    await p.waitForTimeout(500); await p.waitForFunction(() => !document.querySelector('#action').disabled, null, { timeout: 8000 }).catch(() => { }); // «Siguiente» espera a Poli (3.6.6)
+    await p.click('#action').catch(() => { }); await p.waitForTimeout(300);
   }
   out.push('lección de inicio completa: ' + await p.evaluate(i => !!prog(i).lesson, C.intro) + ' · estrellas ' + await p.evaluate(n => chStars(n), N));
   for (const id of C.ids) {

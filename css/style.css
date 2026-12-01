@@ -1880,3 +1880,11 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   .kid b{font-size:24px}
   .kid small{font-size:17px}
 }
+
+/* «Siguiente» que espera a Poli en las lecciones (js/app.js, waitPoliThen): gris que se va llenando de morado; al terminar, un saltito */
+#action.esperando{position:relative;isolation:isolate;overflow:hidden}
+#action.esperando::before{content:"";position:absolute;inset:0;z-index:-1;width:0;background:var(--violet);opacity:.45;border-radius:inherit;animation:llenaSig var(--dur,3s) linear forwards}
+@keyframes llenaSig{to{width:100%}}
+#action.listo{animation:saltoSig .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes saltoSig{40%{transform:translateY(-6px) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#action.esperando::before{animation:none;width:100%;opacity:.2}#action.listo{animation:none}}
