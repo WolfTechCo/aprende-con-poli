@@ -415,8 +415,8 @@ function objetoQ(type) {
 }
 
 /* ---------- isla 6: centímetros y metros ---------- */
-const BIGS = [['la puerta', 'm'], ['el patio', 'm'], ['una cancha', 'm'], ['el pasillo', 'm'], ['una piscina', 'm'], ['un bus', 'm']];
-const SMALLS = [['un lápiz', 'cm'], ['una goma', 'cm'], ['un clip', 'cm'], ['tu mano', 'cm'], ['un cuaderno', 'cm'], ['una hoja', 'cm']];
+/* modo de las escenas de cm y m (MO.escena): 'A' elegido; 'B' y 'C' quedan para comparar en las capturas */
+let MO_MODO = 'A';
 function cmQ(type) {
   const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
   if (type === 'regla' || type === 'trampa') {
@@ -425,9 +425,9 @@ function cmQ(type) {
       shape: shp(MD.ruler(cm, { obj: { k, from, len } })),
       opts: nOpts(len, tr ? [from + len, len + 1, len - 1] : [len + 1, len - 1], `¡Sí! Mide ${len} centímetros.`, tr ? `Empieza en el ${from}: cuenta los centímetros desde el ${from} hasta el ${from + len}.` : 'Mira dónde termina: la regla parte en 0.', 20).map(o => ({ ...o, html: `${o.html} cm` })) };
   }
-  if (type === 'um') { // ¿cm o m?
-    const [t, u] = pick(Math.random() < .5 ? BIGS : SMALLS, 1)[0];
-    return { prompt: `¿Con qué medirías ${t}?`, cls: 'txt', shape: shp(MD.ruler(10, {})),
+  if (type === 'um') { // ¿cm o m? La cosa se ve junto a la regla (si es chica) o junto a ti y al metro (si es grande): pendiente 48
+    const ob = pick([...MO.CHICAS, ...MO.GRANDES], 1)[0], u = MO.CHICAS.includes(ob) ? 'cm' : 'm', t = MO.NAME[ob][0];
+    return { prompt: `¿Con qué medirías ${t}?`, cls: 'txt', shape: shp(MO.escena(ob, MO_MODO)),
       opts: [['Centímetros (cm)', 'cm'], ['Metros (m)', 'm']].map(([h, x]) => ({ html: h, ok: x === u, say: u === 'm' ? '¡Sí! Las cosas grandes se miden en metros.' : '¡Sí! Las cosas chicas se miden en centímetros.', hint: 'Lo chico se mide en centímetros y lo grande en metros.' })) };
   }
   // metro: 1 m = 100 cm, más o menos de 1 metro
@@ -519,7 +519,6 @@ function objetoMasQ(type) {
   return { prompt: '¿Quién midió bien?', voice: `Tres amigos midieron ${art} con clips. ¿Quién midió bien?`,
     opts: shuffle([{ html: mk(''), ok: true }, ...bads.map(b => ({ html: mk(b), ok: false, hint: b === 'gap' ? 'Ahí quedaron espacios entre los clips.' : b === 'late' ? 'Ahí no partió en la punta.' : 'Ahí los clips quedaron montados.' }))]).map(o => ({ ...o, say: '¡Sí! Desde la punta, uno al lado del otro, sin espacios y sin montarlos.' })) };
 }
-const MASM = [['una puerta', true], ['un bus', true], ['una cama', true], ['un árbol', true], ['la pizarra', true], ['un lápiz', false], ['una goma', false], ['un cuaderno', false], ['una cuchara', false], ['tu zapato', false], ['un plátano', false]];
 function cmMasQ(type) {
   if (type === 'rep') { // la regla que calza con los datos
     const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k], len = rnd(3, 6), cm = 8, mk = (from, l) => MD.ruler(cm, { obj: { k, from, len: l }, U: 22 }).replace('class="grp mg rul', 'class="grp mg rul mgo');
@@ -531,10 +530,11 @@ function cmMasQ(type) {
     return { prompt: '¿Cuántos metros avanzó?', voice: `La ranita salta 1 metro en cada salto. Da ${n} saltos. ¿Cuántos metros avanzó?`, shape: shp(MD.saltos(n), `1 salto = 1 metro`),
       opts: nOpts(n, [n + 1, n - 1, n * 2], `¡Sí! ${n} saltos de 1 metro son ${n} metros.`, 'Cuenta los saltos: cada uno es 1 metro.', 20).map(o => ({ ...o, html: `${o.html} m` })) };
   }
-  // estima: ¿qué mide más (o menos) de 1 metro?
-  const more = Math.random() < .5, right = pick(MASM.filter(x => x[1] === more), 1)[0], wr = pick(MASM.filter(x => x[1] !== more), 2);
-  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt', shape: shp(MD.ruler(10, {}), '1 metro = 100 cm'),
-    opts: shuffle([right, ...wr]).map(([t, b]) => ({ html: cap(t), ok: t === right[0], say: `¡Sí! ${cap(right[0])} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es más o menos desde el suelo hasta tu cintura.' })) };
+  // estima: ¿qué mide más (o menos) de 1 metro? Arriba, el metro junto a ti; en cada respuesta, el dibujo de la cosa (pendiente 48)
+  const more = Math.random() < .5, big = MO.GRANDES.filter(k => !MO.LUGAR.includes(k)), sm = MO.CHICAS;
+  const right = pick(more ? big : sm, 1)[0], wr = pick(more ? sm : big, 2), nm = k => cap(MO.NAME[k][0]);
+  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt mpic', shape: shp(MO.refMetro(), '1 metro = 100 cm'),
+    opts: shuffle([right, ...wr]).map(k => ({ html: `${MO.one(k, 'mopt')}<span>${nm(k)}</span>`, ok: k === right, say: `¡Sí! ${nm(right)} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Mira el metro: es casi tan alto como tú.' })) };
 }
 
 Object.assign(NQ, {
@@ -561,7 +561,7 @@ Object.assign(N_TOPIC, { ca_wd: 'mcal', ca_nth: 'mcal', ca_mes: 'mcal', ca_dias:
 const txtLen = h => String(h).replace(/<[^>]+>/g, '').trim().length;
 for (const k of Object.keys(N_TOPIC).filter(k => /^(ca|fe|re|ti|ob|cm)_/.test(k))) {
   const g = NQ[k];
-  NQ[k] = () => { const q = g(); if (q.opts.some(o => txtLen(o.html) > 11) || q.opts.reduce((t, o) => t + txtLen(o.html), 0) > 21) q.cls = (q.cls || '') + ' vopt'; return q; };
+  NQ[k] = () => { const q = g(); if (!/mpic/.test(q.cls || '') && (q.opts.some(o => txtLen(o.html) > 11) || q.opts.reduce((t, o) => t + txtLen(o.html), 0) > 21)) q.cls = (q.cls || '') + ' vopt'; return q; };
 }
 
 /* ---------- islas del capítulo ---------- */

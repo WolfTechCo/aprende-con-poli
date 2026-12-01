@@ -161,5 +161,67 @@ const MO = (() => {
   /* el dibujo dentro de otro svg, escalado para que su largo real mida «px» unidades por cm */
   const place = (k, x, yBase, s) => `<g class="mo-${k}" transform="translate(${x} ${yBase - O[k].h * s}) scale(${s})">${O[k].d()}</g>`;
 
-  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, gl, ln, uni, at, sombra, svg, one, place };
+  /* ---------- escenas: la cosa junto a algo que da el tamaño (pendiente 48) ----------
+     modo 'A' (recomendado): lo chico junto a una regla de 30 cm (de pie si es alto) y lo grande junto a ti y a un metro,
+       a escala de verdad; los lugares (patio, cancha, pasillo, piscina) llevan a la niña o el niño adentro, chiquitito.
+     modo 'B': siempre junto a ti y al metro; lo chico, además, en una lupa sobre la regla.
+     modo 'C': la cosa sola y grande (la referencia sale recién como pista). */
+  const FONT = `font-family="'Baloo 2',Arial,sans-serif" font-weight="800"`;
+  const tx = (x, y, sz, t, c = '#2b2d6e', a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" ${FONT} font-size="${sz}" fill="${c}" stroke="#fff" stroke-width="${sz / 5}" paint-order="stroke">${t}</text>`;
+  const LUGAR = ['patio', 'cancha', 'pasillo', 'piscina'];
+  /* regla de 30 cm (u unidades por cm), acostada o de pie; números cada 5 */
+  function regla30(x, y, u, vert = false, n = 30) {
+    const L = n * u, Wd = Math.max(16, u * 2.4), c = PX.amarillo[3];
+    let g = vert ? gl(R(x, y - L - 6, Wd, L + 12, 4), 'amarillo', 1.2) : gl(R(x - 6, y, L + Wd * 1.3 + 8, Wd, 4), 'amarillo', 1.2);
+    for (let i = 0; i <= n; i++) { const t = i % 5 ? Wd * .26 : Wd * .46;
+      g += vert ? ln(`M${x + Wd} ${y - i * u}h${-t}`, c, i % 5 ? .8 : 1.2) : ln(`M${x + i * u} ${y}v${t}`, c, i % 5 ? .8 : 1.2);
+      if (i % (n > 15 ? 10 : 5) === 0) g += vert ? `<text x="${x + Wd * .32}" y="${y - i * u + Wd * .2}" text-anchor="middle" ${FONT} font-size="${Wd * .48}" fill="${c}">${i}</text>`
+        : `<text x="${x + i * u}" y="${y + Wd * .88}" text-anchor="middle" ${FONT} font-size="${Wd * .48}" fill="${c}">${i}</text>`; }
+    return g + (vert ? '' : `<text x="${x + L + Wd * .75}" y="${y + Wd * .88}" text-anchor="middle" ${FONT} font-size="${Wd * .42}" fill="${c}">cm</text>`);
+  }
+  const sz = k => { const o = O[k], s = o.real / o[o.dim]; return { s, wcm: o.w * s, hcm: o.h * s }; }; // cm por unidad, ancho y alto en cm
+  function escena(k, modo = 'A', { tu = 'Tú' } = {}) {
+    const o = O[k], { s, wcm, hcm } = sz(k), chica = CHICAS.includes(k);
+    if (modo === 'C') return svg(o.w + 8, o.h + 8, `<g transform="translate(4 4)">${o.d()}</g>`, 'mob esc escC');
+    if (chica && modo === 'A') {
+      /* la regla justa para la cosa (10, 15, 20 o 30 cm): así la goma o el clip no quedan perdidos en una regla larga */
+      const n = [10, 15, 20, 30].find(v => v >= (o.dim === 'h' ? hcm : wcm) + 3) || 30, u = 240 / n; // unidades por cm
+      if (o.dim === 'h') { // de pie junto a una regla de pie
+        const W = 30 + wcm * u + 12, H = n * u + 22, yb = H - 8;
+        return svg(W, H, regla30(4, yb, u, true, n) + place(k, 34, yb, s * u), 'mob esc escA');
+      }
+      const W = n * u + 30 + u * 2.6, oh = hcm * u, H = oh + 30 + u * .6, yb = oh + 6;
+      return svg(W, H, place(k, 12, yb, s * u) + regla30(12, yb + 2, u, false, n), 'mob esc escA');
+    }
+    /* junto a ti y al metro (y a la cosa, a escala) */
+    if (LUGAR.includes(k)) {
+      const W = o.w, H = o.h, kh = H * .3, ks = kh / O.nino.h, ms = kh * (100 / 120) / O.metro.h;
+      return svg(W + 4, H + 14, `<g transform="translate(2 2)">${o.d()}${place('nino', W * .74, H - 4, ks)}${place('metro', W * .74 + O.nino.w * ks + 2, H - 4, ms)}</g>`
+        + tx(W * .74 + O.nino.w * ks / 2 + 2, H + 13, 8, tu) + tx(W * .74 + O.nino.w * ks + 2 + O.metro.w * ms / 2 + 2, H + 13, 8, '1 m'), 'mob esc escA');
+    }
+    const H0 = 150, kidcm = 120, top = Math.max(hcm, kidcm, 100);
+    let u = H0 / top; const gap = 10;
+    const kw = O.nino.w * (kidcm / O.nino.h) * u, mw = O.metro.w * (100 / O.metro.h) * u;
+    let ow = wcm * u, oh = hcm * u;
+    let lupa = '';
+    if (chica) { // modo B: la cosa a escala (chiquitita) y en la lupa, grande sobre la regla
+      const R0 = 46, cx = kw + mw + gap * 2 + Math.max(ow, 6) + R0 + 18, cy = H0 - R0 - 6, fit = Math.min(1.5 * R0 / o.w, 1.1 * R0 / o.h);
+      lupa = `<path d="M${kw + mw + gap * 2 + ow / 2} ${H0 - oh - 2}L${cx - R0 * .8} ${cy + R0 * .3}" stroke="#7a5ce0" stroke-width="1.6" stroke-dasharray="3 3"/>`
+        + `<circle cx="${cx}" cy="${cy}" r="${R0}" fill="#fff" stroke="#7a5ce0" stroke-width="4"/>` + place(k, cx - o.w * fit / 2, cy + o.h * fit / 2, fit)
+        + `<path d="M${cx + R0 * .7} ${cy + R0 * .7}l14 14" stroke="#7a5ce0" stroke-width="8" stroke-linecap="round"/>`;
+      const W = cx + R0 + 22;
+      return svg(W, H0 + 16, place('nino', 0, H0, kidcm / O.nino.h * u) + place('metro', kw + gap, H0, 100 / O.metro.h * u) + place(k, kw + mw + gap * 2, H0, s * u) + lupa
+        + tx(kw / 2, H0 + 14, 11, tu) + tx(kw + gap + mw / 2, H0 + 14, 11, '1 m'), 'mob esc escB');
+    }
+    const W0 = 300; if (kw + mw + ow + gap * 2 > W0) { const f = (W0 - kw - mw - gap * 2) / ow; ow *= f; oh *= f; } // muy ancha: la cosa se achica un poco
+    const W = kw + mw + ow + gap * 2 + 4, H = Math.max(H0, oh) + 16, yb = H - 16;
+    return svg(W, H, place('nino', 0, yb, kidcm / O.nino.h * u) + place('metro', kw + gap, yb, 100 / O.metro.h * u) + place(k, kw + mw + gap * 2, yb, ow / o.w)
+      + tx(kw / 2, yb + 14, 11, tu) + tx(kw + gap + mw / 2, yb + 14, 11, '1 m'), 'mob esc esc' + modo);
+  }
+  /* la referencia sola: tú y el metro (para «¿Qué mide más de 1 metro?») */
+  const refMetro = (tu = 'Tú') => { const u = 150 / 120, kw = O.nino.w * u * 120 / O.nino.h, mw = O.metro.w * u * 100 / O.metro.h;
+    return svg(kw + mw + 16 + 70, 166, place('nino', 0, 150, 120 / O.nino.h * u) + place('metro', kw + 10, 150, 100 / O.metro.h * u)
+      + ln(`M${kw + mw + 14} ${150 - 125}h50`, '#ff4d64', 2, 'stroke-dasharray="4 3"') + tx(kw + mw + 44, 150 - 132, 13, '1 m') + tx(kw / 2, 164, 11, tu) + tx(kw + 10 + mw / 2, 164, 11, '1 m'), 'mob esc escR'); };
+
+  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, LUGAR, gl, ln, uni, at, sombra, svg, one, place };
 })();

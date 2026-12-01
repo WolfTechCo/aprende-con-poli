@@ -1753,3 +1753,17 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
 .apanel .ncard{margin:10px 0;box-shadow:0 4px 0 #dfe2f0}
 /* portada en celular: «Instalar» solo con su ícono, para que quepan los botones de la barra */
 @media (max-width:500px){.instpill .tx{display:none}.instpill{padding-left:10px;padding-right:10px}}
+
+/* ---------- capítulo 6 · cm y m que se ven (pendiente 48): la cosa junto a la regla o junto a ti y al metro ---------- */
+#app.stage .stepbody svg.esc{--k:2.4;--H:46cqh}
+#app.stage .stepbody svg.escR{--k:1.6;--H:30cqh}
+#app.stage .stepbody .qwrap .opts:has(.opt.mpic){flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:2.4cqw;width:min(96cqw,640px)}
+#app.stage .stepbody .qwrap .opt.mpic{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:.6cqh;padding:1.2cqh 1.4cqw;min-width:0;flex:1 1 0;font-size:clamp(15px,min(2.8cqh,4.8cqw),32px);line-height:1.1}
+#app.stage .stepbody .qwrap .opt.mpic svg.mg.mopt{width:auto;height:min(14cqh,22cqw);max-width:100%;flex:none}
+@container (orientation:landscape){
+  #app.stage .stepbody svg.esc{--H:56cqh;--mw:56cqw}
+  #app.stage .stepbody svg.escR{--H:50cqh}
+  #app.stage .stepbody .qwrap .opts:has(.opt.mpic){width:min(58cqw,640px)}
+  #app.stage .stepbody .qwrap .opt.mpic{font-size:clamp(14px,min(5cqh,2.4cqw),30px)}
+  #app.stage .stepbody .qwrap .opt.mpic svg.mg.mopt{height:min(30cqh,12cqw)}
+}
