@@ -16,8 +16,10 @@ const ASECS = [
   ['backup', '💾', 'Respaldo', 'Guardar o cargar el progreso'],
   ['install', '📲', 'Instalar la app', 'Ícono en la pantalla y sin internet'],
   ['opinion', '⭐', 'Ayúdanos a mejorar', 'Opinión y reporte anónimo'],
-  ['help', '🧭', 'Recorridos', 'Volver a ver la ayuda de Poli'],
+  ['help', '🧭', 'Ayuda', 'Recorrido del mapa y guía de este rincón'],
 ];
+/* «Instalar la app» no aparece si ya está instalada (dueña, 01-12: era redundante) */
+const aSecs = () => ASECS.filter(s => s[0] !== 'install' || !appInstalled());
 const aNarrow = () => innerWidth < 700;
 /* ‹ en el Rincón: en celular, desde una sección vuelve a la lista; si no, a donde estaba (sin jugadores, a la portada) */
 function adultBack() {
@@ -94,35 +96,39 @@ const SECBODY = {
       <p class="asum2">Último uso: <b>${ago(last)}</b> · Hoy: <b>${t ? `${t.n} respuestas, ${Math.round(100 * t.ok / t.n)} % a la primera` : 'sin práctica'}</b> · Racha: <b>${streakInfo().cur} ${streakInfo().cur === 1 ? 'día' : 'días'}</b> · Medallas: <b>${medalsEarned().length} de ${MEDALS.length}</b></p>
       ${rows || '<p class="anote">Aún no aprende ningún tema.</p>'}</div>`;
   })).join('') + '<p class="anote">El porcentaje considera las últimas 20 respuestas de cada tema, a la primera (juegos, Repaso y desafíos). Bajo 70 % sale en naranjo: el Repaso del día le da más preguntas de ese tema.</p>' : '<p>Aún no hay jugadores.</p>'}`,
-  news: () => `<h3>Novedades</h3><div class="splitrow"><p>Lo nuevo de cada versión de la app.</p><button class="btn sm ghost" id="bNewsA">🔔 Ver novedades</button></div>`,
+  /* novedades a la vista (dueña, 01-12: antes era un texto y un botón para ir a otra pantalla) */
+  news: () => { try { localStorage.setItem(NEWSKEY, APPVER); } catch (e) { }
+    return `<h3>Novedades</h3>${NEWS.map((n, i) => `<div class="ncard ${i ? '' : 'top'}"><div class="nhead"><span class="ndate">${fmtDate(n.date)}</span>${i ? '' : '<span class="nnew">Lo más nuevo</span>'}</div>${newsItems(n.items)}</div>`).join('')}
+    <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
   backup: () => `<h3>Respaldo del progreso</h3><p>Guarda un archivo con el progreso de todos los jugadores de este dispositivo. Sirve para pasarlo a otro dispositivo o recuperarlo si se borran los datos del navegador.</p>
     <div class="pbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>`,
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     return `<h3>Instalar la app</h3>${installed ? '<p><b>✓ La app ya está instalada en este dispositivo.</b> Funciona sin internet.</p>'
-      : `<div class="splitrow"><p>Al instalarla queda con su ícono en la pantalla de inicio y funciona sin internet. También se puede seguir usando desde el link.</p>${installPrompt ? '<button class="btn sm gold" id="bInst">Instalar app</button>' : ''}</div>
-        <ul class="psteps"><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar app</i> o <i>Agregar a la pantalla principal</i>.</li>
-        <li><b>iPad o iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>. En Apple la app instalada guarda su progreso aparte de Safari: usa el respaldo para pasarlo.</li></ul>`}`; },
+      : `${installPrompt ? '<div class="pbtns"><button class="btn sm gold" id="bInst">Instalar app</button></div>' : ''}${INSTALL_STEPS}<p class="anote">También se puede seguir usando desde el link.</p>`}`; },
   opinion: () => `<h3>Ayúdanos a mejorar</h3><p>¿Te gusta Aprende con Poli? Cuéntanos qué tanto la recomendarías. El reporte <b>no lleva nombres</b> y nada se envía solo: tú decides si lo compartes.</p>
     <div class="rate" id="rate" role="slider" tabindex="0" aria-label="Recomendación de 0,5 a 5 estrellas" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="0">${[1, 2, 3, 4, 5].map(i => `<span class="rs" data-i="${i}"><i class="rbg">★</i><i class="rfg">★</i></span>`).join('')}<b id="rval"></b></div>
     <textarea id="fbText" maxlength="300" rows="2" placeholder="¿Quieres contarnos algo más? (opcional)" aria-label="Comentario opcional"></textarea>
     <p class="fbhint">Esto es lo que se compartiría:</p><textarea id="fbRep" readonly rows="6" aria-label="Reporte que se compartiría"></textarea>
     <div class="pbtns">${FEEDBACK_MAIL ? '<button class="btn sm gold" id="bFbMail">Enviar por correo</button>' : ''}<button class="btn sm green" id="bFbCopy">Copiar reporte</button><button class="btn sm ghost" id="bFbFile">Guardar archivo</button></div>`,
-  help: () => `<h3>Recorridos</h3><div class="splitrow"><p>Poli muestra las partes del mapa: capítulos, islas, el menú «+» y las estrellas.</p><button class="btn sm ghost" id="bTourMap" ${root.cur ? '' : 'disabled'}>🧭 Ver recorrido</button></div>`,
+  /* ayuda (antes «Recorridos»): el recorrido del mapa y una guía corta de este rincón, que no tiene recorrido (es sobrio) */
+  help: () => `<h3>Ayuda</h3><div class="splitrow"><p><b>Recorrido del mapa:</b> Poli muestra los capítulos, las islas, el menú «+» y las estrellas.</p><button class="btn sm ghost" id="bTourMap" ${root.cur ? '' : 'disabled'}>🧭 Ver recorrido</button></div>
+    <h3>Qué hay en este rincón</h3><ul class="aguide">${aSecs().filter(x => x[0] !== 'help').map(([, e, t, d]) => `<li><span class="ae">${e}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
+    <p class="anote">El rincón tiene candado para que solo entren adultos. Nada de lo que hay aquí sale del dispositivo.</p>`,
 };
 
 function viewAdultos() {
   if (!cur.ok) return adultGate();
-  const narrow = aNarrow(), sec = ASECS.some(s => s[0] === cur.sec) ? cur.sec : narrow ? '' : 'kids';
-  const nav = `<nav class="anav">${ASECS.map(([k, e, t, s]) => `<button class="${k === sec ? 'on' : ''}" data-sec="${k}"><span class="ae">${e}</span><span class="at"><b>${t}</b>${narrow ? `<small>${s}</small>` : ''}</span>${narrow ? '<span class="chev">›</span>' : ''}</button>`).join('')}</nav>`;
+  const narrow = aNarrow(), sec = aSecs().some(s => s[0] === cur.sec) ? cur.sec : narrow ? '' : 'kids';
+  const nav = `<nav class="anav">${aSecs().map(([k, e, t, s]) => `<button class="${k === sec ? 'on' : ''}" data-sec="${k}"><span class="ae">${e}</span><span class="at"><b>${t}</b>${narrow ? `<small>${s}</small>` : ''}</span>${narrow ? '<span class="chev">›</span>' : ''}</button>`).join('')}</nav>`;
   const el = frame(`<div class="adult ${narrow ? 'narrow' : ''} ${narrow && sec ? 'detail' : ''}">${narrow && sec ? '' : nav}${sec ? `<section class="apanel" id="ap-${sec}">${SECBODY[sec]()}</section>` : ''}</div>
     <p class="amsg" id="aMsg" role="status" hidden></p>`, 'fill');
-  if (narrow && sec) $('#title').textContent = ASECS.find(s => s[0] === sec)[2];
+  if (narrow && sec) $('#title').textContent = aSecs().find(s => s[0] === sec)[2];
   $('#btnBack').hidden = false;
   $$('[data-sec]', el).forEach(b => b.onclick = () => aGo({ sec: b.dataset.sec }));
   // la campana de novedades también está aquí (como en la portada)
   $('#barSlot2').innerHTML = '';
-  ({ kids: wireKids, news: () => { $('#bNewsA').onclick = () => go('news', { from: 'adultos', afrom: cur.from }); }, backup: wireBackup, opinion: wireOpinion,
-    install: () => { if ($('#bInst')) $('#bInst').onclick = async () => { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; aGo({ sec: 'install' }); }; },
+  ({ kids: wireKids, backup: wireBackup, opinion: wireOpinion,
+    install: () => { if ($('#bInst')) $('#bInst').onclick = () => askInstall(() => aGo({ sec: appInstalled() ? 'kids' : 'install' })); },
     help: () => { if ($('#bTourMap')) $('#bTourMap').onclick = () => { sfx.pop(); startMapTour(() => go('map')); }; } }[sec] || (() => { }))(el);
   if (cur.msg) aMsg(cur.msg), delete cur.msg;
   if (cur.edit) setTimeout(() => $(`.krow[data-id="${cur.edit}"]`)?.scrollIntoView({ block: 'nearest' }), 30);
