@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.6 — 2026-12-01 (archivos v69)
+**En las lecciones, «Siguiente» espera a que Poli termine de hablar** (dueña, 01-12; `waitPoliThen` en `runSteps`, `js/app.js`), en todos los capítulos:
+- Solo **con voz**: el botón parte gris, se va llenando de morado mientras Poli habla y se activa con un saltito al terminar.
+- **Sin voz** (o si se apaga mientras habla) queda activo al tiro: el niño decide cuándo terminó de leer.
+- En una **lección ya completada** queda libre desde el comienzo (repasar no obliga a esperar).
+- Los pasos con acción (tocar, contar, responder) siguen esperando la acción, como antes.
+- `partida.js` espera a que «Siguiente» se active.
+
 ## 3.6.5 — 2026-12-01 (archivos v68)
 Peso, lo que vio la dueña en la tablet:
 - **Textos de la balanza que se leen:** el «1 kg» de las pesas va oscuro y más grande (antes gris sobre gris); la harina con su «1 kg» grande en una banda roja más alta; la etiqueta del azúcar más grande.

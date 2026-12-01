@@ -1017,23 +1017,24 @@ function isleSvg() {
     + '<path d="M-7 10q1.2 -.8 2.4 0t2.4 0M2 10q1.2 -.8 2.4 0t2.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>';
 }
 /* «Siguiente» de las lecciones espera a Poli (dueña, 01-12): en los pasos donde Poli solo explica, el botón se activa cuando
-   termina de hablar; sin voz, cuando hubo tiempo de leer (2 a 6 s según el largo). Mientras, se ve gris y se va llenando.
+   termina de hablar. SOLO con voz: sin voz (o si se apaga mientras habla) queda activo al tiro, porque el niño decide cuándo
+   terminó de leer (dueña, 01-12). Mientras espera, se ve gris y se va llenando.
    En una lección ya completada queda libre desde el comienzo (repasar no obliga a esperar). Los pasos con acción (gate) siguen
    esperando la acción, como antes. token: si el niño se fue de la pantalla o volvió atrás, no hace nada */
 let stepToken = 0;
+const voiceOn = () => !!save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
 function waitPoliThen(fn, text) {
-  const tok = ++stepToken, t0 = Date.now(), read = Math.min(6000, Math.max(2000, 900 + String(text).length * 35));
-  const voiceOn = () => save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
+  const tok = ++stepToken, t0 = Date.now();
   const talking = () => speechSynthesis.speaking || speechSynthesis.pending;
   let quietSince = 0;
   const b = $('#action'); b.classList.remove('listo'); b.classList.add('esperando');
-  b.style.setProperty('--dur', `${voiceOn() ? Math.min(9000, 600 + String(text).length * 60) : read}ms`);
+  b.style.setProperty('--dur', `${Math.min(9000, 600 + String(text).length * 60)}ms`);
   const tick = () => {
     if (tok !== stepToken) return;
     const t = Date.now() - t0;
     if (voiceOn() && talking()) quietSince = 0; else quietSince ||= Date.now();
-    const done = voiceOn() && t > 500 ? quietSince && Date.now() - quietSince > 300 && t > 900 : t > read;
-    if (done || t > 15000) { b.classList.remove('esperando'); b.classList.add('listo'); fn(); } else setTimeout(tick, 120);
+    const done = !voiceOn() || (t > 500 && quietSince && Date.now() - quietSince > 300 && t > 900); // sin voz: al tiro
+    if (done || t > 20000) { b.classList.remove('esperando'); b.classList.add('listo'); fn(); } else setTimeout(tick, 120);
   };
   setTimeout(tick, 300);
 }
@@ -1050,7 +1051,7 @@ function runSteps(steps, onFinish, accent) {
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
     stepToken++; $('#action').classList.remove('esperando', 'listo');
-    const t = typeof s.say === 'function' ? s.say() : s.say, wait = !free && !s.gate && !passed.has(i) && !!t;
+    const t = typeof s.say === 'function' ? s.say() : s.say, wait = !free && !s.gate && !passed.has(i) && !!t && voiceOn(); // sin voz no espera
     setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !wait && (!s.gate || passed.has(i)), last ? 'green' : '');
     const body = $('.stepbody', el), at = i;
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
