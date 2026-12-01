@@ -11,7 +11,7 @@
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.5.7';
+const APP_VER = '3.5.8';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
 let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
@@ -59,3 +59,10 @@ function actIniciar() {
 { const goSinAct = go; go = function (name, params) { goSinAct(name, params); if (ACT.pend) setTimeout(actAplicar, 350); }; }
 /* la versión, chica y tenue, en un rincón de la portada (dueña, 02-12) */
 { const vistaSinVer = viewWelcome; viewWelcome = function () { vistaSinVer(); const sc = $('#screen'); if (sc && !$('.vertag', sc)) sc.insertAdjacentHTML('beforeend', `<span class="vertag" aria-hidden="true">v${APP_VER}</span>`); }; }
+/* alto de la app = alto real de la pantalla, medido con JavaScript (dueña, 02-12: en la app instalada en Android, después de
+   recargarse por una actualización, la app quedaba más alta que el teléfono y la franja de Poli se cortaba abajo; 100dvh
+   no siempre se recalcula bien al recargar). Se mide al abrir, unos instantes después (cuando Android termina de acomodar
+   sus barras) y cada vez que cambia el tamaño o se gira el teléfono */
+{ const ajustaAlto = () => { const h = Math.round(innerHeight); if (h > 200) document.documentElement.style.setProperty('--appH', h + 'px'); };
+  ajustaAlto(); addEventListener('resize', ajustaAlto); addEventListener('orientationchange', () => setTimeout(ajustaAlto, 300)); addEventListener('pageshow', ajustaAlto);
+  [150, 500, 1200, 2500].forEach(t => setTimeout(ajustaAlto, t)); }

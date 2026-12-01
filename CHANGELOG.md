@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.8 — 2026-12-02 (archivos v61)
+Segundo arreglo del descuadre al actualizarse (solo pruebas). La captura de la dueña mostró que **no era zoom**: la página estaba a su tamaño normal, pero la app quedaba **más alta que el teléfono** (la franja de Poli cortada abajo) en la app instalada en Android, después de recargarse. Ahora el alto de la app se mide con JavaScript (`--appH` = `innerHeight`, en js/actualiza.js) al abrir, a los 0,15 / 0,5 / 1,2 / 2,5 s y al cambiar el tamaño o girar, en vez de confiar solo en `100dvh`. No se reproduce en el emulador: confirmar en el celular.
+
 ## 3.5.7 — 2026-12-02 (archivos v60)
 Arreglo que encontró la dueña (solo pruebas): **después de actualizarse, en la app instalada (Android) la portada quedaba agrandada**, con la mitad de la franja de Poli fuera de la pantalla, y el zoom con los dedos la movía.
 - **Causa (probable, no se reproduce en el emulador):** la app dejaba hacer zoom con los dedos y, al recargar, Android recuerda el zoom y el desplazamiento de antes.
