@@ -11,18 +11,22 @@ let MIRA_ESTILO = 'A';
 function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } = {}) {
   const lay = document.createElement('div');
   lay.className = `mira mira${estilo}`; body.classList.add('mira-on'); body.appendChild(lay);
-  const items = parts.map(p => ({ ...p, el: typeof p.el === 'string' ? body.querySelector(p.el) : p.el }));
+  const items = parts.map(p => { const el = typeof p.el === 'string' ? body.querySelector(p.el) : p.el;
+    /* dentro: el marco no se sale de esa caja (por ejemplo, la pantalla negra del reloj) */
+    return { ...p, el, lim: el && p.dentro ? (typeof p.dentro === 'string' ? el.closest('svg')?.querySelector(p.dentro) : p.dentro) : null }; });
   let i = -1;
-  const place = (box, bub, el) => {
+  const place = (box, bub, el, lim) => {
     const B = body.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = Math.max(4, Math.min(10, r.height * .12));
-    const x = r.left - B.left - pad, y = r.top - B.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    let x = r.left - B.left - pad, y = r.top - B.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    if (lim) { const L = lim.getBoundingClientRect(), x0 = Math.max(x, L.left - B.left + 3), y0 = Math.max(y, L.top - B.top + 3);
+      w = Math.min(x + w, L.right - B.left - 3) - x0; h = Math.min(y + h, L.bottom - B.top - 3) - y0; x = x0; y = y0; }
     Object.assign(box.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     if (bub) { const up = y > 54; bub.classList.toggle('abajo', !up);
       const hw = (bub.offsetWidth || 0) / 2 + 4; // la burbuja entera dentro de la pantalla
       Object.assign(bub.style, { left: Math.max(hw, Math.min(B.width - hw, x + w / 2)) + 'px', top: (up ? y - 8 : y + h + 8) + 'px' }); }
   };
   const boxes = [];
-  const redo = () => boxes.forEach(([box, bub, el]) => el.isConnected && place(box, bub, el));
+  const redo = () => boxes.forEach(([box, bub, el, lim]) => el.isConnected && place(box, bub, el, lim));
   const ro = new ResizeObserver(() => { if (!body.isConnected) { ro.disconnect(); return; } redo(); });
   ro.observe(body); [...body.children].forEach(c => c !== lay && ro.observe(c)); // si el dibujo se mueve (aparece algo abajo), los marcos lo siguen
   const next = () => {
@@ -30,20 +34,22 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     if (i >= items.length) { body.classList.remove('mira-on'); lay.classList.add('fin'); if (done) done(); return; }
     const it = items[i];
     if (!it.el) { next(); return; }
+    /* primero Poli dice qué tocar y, cuando termina, aparece el marco (dueña, 02-12: si no, se corta y no se entiende) */
+    if (it.say && !it.dicho) { it.dicho = true; poli.say(it.say); afterSay(() => { i--; next(); }, body); return; }
     const box = document.createElement('button'), bub = document.createElement('div');
     box.className = 'mbox'; box.setAttribute('aria-label', String(it.label).replace(/<[^>]+>/g, ''));
-    box.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect class="mfr" pathLength="100" x="2" y="2" width="96" height="96" rx="14" vector-effect="non-scaling-stroke"/></svg>`
+    box.innerHTML = `<svg><rect class="mfr" pathLength="100" x="2" y="2" rx="12" style="width:calc(100% - 4px);height:calc(100% - 4px)"/></svg>`
       + (estilo === 'C' ? `<svg class="mano" viewBox="0 0 40 44"><path d="M14 42C9 36 3 30 2 25C1 21 5 19 8 22L12 26V6C12 2 18 2 18 6V18C18 15 24 15 24 18V20C24 17 30 17 30 20V22C30 19 36 19 36 23V32C36 38 32 42 28 42Z" fill="#ffd4bc" stroke="#b86e50" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 8Q15 5 16 8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>` : '');
     bub.className = 'mbub'; bub.innerHTML = it.label;
     if (soloUna) boxes.forEach(([, bb]) => bb.classList.add('ida')); // partes muy juntas (la regla): queda solo la burbuja nueva
-    lay.append(box, bub); boxes.push([box, bub, it.el]); place(box, bub, it.el); requestAnimationFrame(() => place(box, bub, it.el));
+    lay.append(box, bub); boxes.push([box, bub, it.el, it.lim]); place(box, bub, it.el, it.lim); requestAnimationFrame(() => place(box, bub, it.el, it.lim));
     it.el.classList.add('mira-el');
-    if (it.say) poli.say(it.say);
     const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got')) return;
       box.classList.add('got'); bub.classList.add('got'); it.el.classList.remove('mira-el'); it.el.classList.add('mira-ok');
       sfx.ok(); if (it.ok) poli.cheer(it.ok);
       it.el.removeEventListener('click', tap); setTimeout(() => { if (body.isConnected) next(); }, it.ok ? 900 : 550); };
     box.onclick = tap; it.el.addEventListener('click', tap);
   };
-  next();
+  /* se parte cuando Poli termina lo que dice el paso de la lección (que se dice justo después de dibujarlo) */
+  setTimeout(() => afterSay(next, body), 0);
 }

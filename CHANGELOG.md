@@ -6,6 +6,16 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.1 — 2026-12-02 (archivos v54)
+Ajustes de la dueña tras jugar «Medición que se ve» (solo pruebas).
+- **Dibujos elegidos** (boceto `docs/pruebas-pantallas/boceto-medicion-2.js`): niña o niño **D**, una figura entera con cabeza de tamaño intermedio (según quien juega, `gx`); goma blanca de lado redondo con funda de papel fina; plátano curvo; lápiz en perspectiva; **cama** de dos piezas unidas (marco de madera y ropa de cama, sin piezas encimadas). Lápiz de medir de lado, con caras del hexágono y la goma de un lado. **Chocolate:** papel delgado y liso, y el envoltorio no se alarga en las barras largas (se ven más cuadritos).
+- **cm y m, Aprende:** paso 4 con el **medidor de pared** (`MO.medidor`): el metro en rojo y tu altura en verde (1 m 20 cm); paso 5 con el cuaderno sobre la regla y su largo (28 cm) y la **puerta con una huincha** y la llave «2 metros (200 centímetros)» (`MO.huinchaPuerta`), sin niño.
+- **«¿Con qué medirías…?»:** el dibujo solo, sin regla ni niño (`MO_MODO = 'C'`; así lo hace SM: jirafa, avión, zapatilla). **«¿Qué mide más / menos de 1 metro?»:** sin la comparación de arriba; las respuestas con dibujo grandes (de pie, una debajo de otra).
+- **Medir con objetos:** cada dibujo con su etiqueta debajo y la conclusión aparte (`mlab`, `mconc`), en vez de una línea con «·»; en la pregunta de la lección Poli lee el enunciado completo (`askStepV`).
+- **Reloj:** en la lección Poli lee la pregunta de AM/PM con su contexto («Poli entra al colegio a las 8:00»); sin el texto final que no aportaba.
+- **«Mira aquí»:** el marco verde se cierra completo (`stroke-dasharray:101`, sin `vector-effect`); el marco aparece cuando Poli termina de decir qué tocar (`afterSay`); puede quedar dentro de una caja (`dentro: '.scr'`, la pantalla del reloj); en «cuánto pasa» se ajusta al borde del reloj (`.cbd`). Fechas: la fecha en palabras tiene su lugar desde el comienzo (nada salta) y aparece despacio.
+- Revisión completa del capítulo 6 en 9 tamaños: PASA (se arregló un desborde de 6 px en celular bajo acostado); `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
 ## 3.5.0 — 2026-12-01 (archivos v53)
 **Medición que se ve** (prioridad de la dueña, 01-12; pendientes 8 a 12, 14 y 48). Publicado solo en pruebas.
 - **Dibujos nuevos** (`js/medicion-dibujos.js`, `MO`): cuaderno, goma, clip, mano, hoja, cuchara, zapato, plátano; puerta, bus, cama, árbol, pizarra, patio, cancha, pasillo y piscina, más una niña o niño de 1 m 20 y un metro de referencia. Estilo Gel con la forma de cada cosa; los seres vivos en una sola silueta (`uni`: un contorno y los colores recortados adentro). Cada dibujo sabe su medida real (`real`, `dim`).

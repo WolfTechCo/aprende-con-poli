@@ -70,7 +70,7 @@ const MD = (() => {
     const W = 168, H = 112;
     const txt = hide ? '?' : `${h}:${pad(mi)}`, txtH = hide ? '?' : `<tspan class="chh">${h}</tspan>:<tspan class="cmm">${pad(mi)}</tspan>`; // hora y minutos se pueden resaltar («Mira aquí»)
     const g = `<g transform="translate(${W / 2} 0)">${piso(H - 4, 66)}</g>` + gel(R(36, H - 16, 18, 12, 6), col, 1.2) + gel(R(W - 54, H - 16, 18, 12, 6), col, 1.2)
-      + TOPS[top](col) + gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)
+      + TOPS[top](col) + `<g class="cbd">${gel(R(6, 8, W - 12, H - 20, 30), col, 1.8)}</g>`
       + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
       + `<rect class="scr" x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
       /* con AM o PM la hora usa el espacio de la izquierda (de 22 a W-58) y se achica si tiene dos cifras: así no se sale de la pantalla */
@@ -82,9 +82,12 @@ const MD = (() => {
 
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
   const LONG = {
-    lapiz: (L, c = 'azul') => gel(P(`M10 -8H${L - 14}L${L} 0L${L - 14} 8H10Q2 8 2 0Q2 -8 10 -8Z`), c, 1.2)
-      + `<path d="M${L - 14} -8L${L} 0L${L - 14} 8Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M${L - 5} -2.6L${L} 0L${L - 5} 2.6Z" fill="#4a4060"/>`
-      + gel(R(2, -8, 12, 16, 5), 'rosa', 1) + `<rect x="14" y="-8" width="5" height="16" fill="#d4d9ea"/>` + arc(`M22 -4H${L - 22}`, 1.8, .6) + `<g transform="translate(${L / 2} .5)">${face(0, .95, { sep: 3.6 })}</g>`,
+    /* lápiz (dueña, 02-12): de lado, con las caras del hexágono (3 franjas), la virola metálica y la goma vista de un solo lado */
+    lapiz: L => { const b = L - 18;
+      return gel(P('M3 -7H11V7H3Q0 7 0 4V-4Q0 -7 3 -7Z'), 'rosa', 1.1) + gel(R(10, -7.5, 7, 15, 1), 'blanco', 1) + `<path d="M12.6 -7.5V7.5M14.6 -7.5V7.5" stroke="#8f97b8" stroke-width=".7"/>`
+        + `<path d="M17 -7.5H${b}V7.5H17Z" fill="url(#kg-amarillo)" stroke="${PAL.amarillo[3]}" stroke-width="1.1"/><path d="M17 -2.5H${b}V2.5H17Z" fill="#ffe27a"/><path d="M17 2.5H${b}V7.5H17Z" fill="${PAL.amarillo[2]}" opacity=".55"/>`
+        + `<path d="M${b} -7.5L${L} 0L${b} 7.5Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M${L - 6} -2.1L${L} 0L${L - 6} 2.1Z" fill="#3a3248"/>`
+        + arc(`M21 -5.6H${b - 6}`, 1.3, .8) + `<g transform="translate(${(17 + b) / 2} 0)">${face(0, .95, { sep: 3.6 })}</g>`; },
     cuncuna: (L, c = 'verde') => { const n = Math.max(3, Math.round(L / 13)), s = (L - 16) / (n - 1);
       return Array.from({ length: n }, (_, i) => gel(C(8 + i * s, 0, i === n - 1 ? 9 : 7.5), i % 2 ? 'hoja' : c, 1)).join('')
         + `<path d="M${L - 10} -8L${L - 13} -15M${L - 4} -8L${L - 2} -15" stroke="#2a7414" stroke-width="1.4" stroke-linecap="round"/><circle cx="${L - 13}" cy="-15" r="1.6" fill="#ff8cbf"/><circle cx="${L - 2}" cy="-15" r="1.6" fill="#ff8cbf"/>`
@@ -127,18 +130,20 @@ const MD = (() => {
     /* chocolate (dueña, 01-12: «que se reconozca al tiro»): la tableta café con sus cuadritos en relieve (borde claro arriba
        y oscuro abajo), una mordida en la punta, el papel plateado arrugado que asoma y el envoltorio rojo abierto con su
        franja dorada. La mordida es una máscara: se ve el fondo, sea cual sea */
-    chocolate: L => { const W0 = L * .6, H = 11, n = Math.max(2, Math.round((W0 - 4) / 11)), s = (W0 - 4) / n, id = `mo-mord-${Math.round(L)}`;
+    chocolate: L => { const W0 = L - Math.min(L * .4, 44), H = 11, n = Math.max(2, Math.round((W0 - 4) / 11)), s = (W0 - 4) / n, id = `mo-mord-${Math.round(L)}`;
       const sq = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#6b3a1c"/><path d="M${x} ${y + h}V${y + 1.2}Q${x} ${y} ${x + 1.2} ${y}H${x + w}L${x + w - 1.8} ${y + 1.8}H${x + 1.8}V${y + h - 1.8}Z" fill="#b97445"/>`
         + `<path d="M${x + w} ${y}V${y + h - 1.2}Q${x + w} ${y + h} ${x + w - 1.2} ${y + h}H${x}L${x + 1.8} ${y + h - 1.8}H${x + w - 1.8}V${y + 1.8}Z" fill="#4a2410"/><rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" rx=".8" fill="#8a4c26"/>`
         + `<path d="M${x + 2.6} ${y + 3}H${x + w * .55}" stroke="#d9a070" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
       return `<mask id="${id}"><rect x="-2" y="-14" width="${L + 4}" height="28" fill="#fff"/>${[[1.5, -8, 5.2], [7.5, -11.8, 4.4], [-1, -1.5, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask>`
         + `<g mask="url(#${id})">${gel(R(0, -H, W0 + 2, H * 2, 3), 'cafe', 1.2)}<rect x="1" y="${-H + 1}" width="${W0}" height="${H * 2 - 2}" rx="2.4" fill="#5a2e14"/>`
         + Array.from({ length: n * 2 }, (_, i) => sq(2 + (i % n) * s, i < n ? -H + 2 : .6, s - 1.2, H - 2.6)).join('') + '</g>'
-        + `<path d="M${W0 - 4} -12L${W0 - 1} -8.5L${W0 - 4.5} -5L${W0 - .5} -1.5L${W0 - 4} 2L${W0 - .5} 5.5L${W0 - 4.5} 9L${W0 - 1} 12H${W0 + 6}V-12Z" fill="url(#kg-blanco)" stroke="#8f97b8" stroke-width=".8" stroke-linejoin="round"/>`
-        + `<path d="M${W0 - 1.5} -9L${W0 + 2} -6M${W0 - 1} 3L${W0 + 3} 6" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`
-        + gel(P(`M${W0 + 3} -12.5L${W0 + 6} -9L${W0 + 3} -5L${W0 + 6} -1L${W0 + 3} 3L${W0 + 6} 7L${W0 + 3} 12.5H${L - 3}Q${L} 12.5 ${L} 9.5V-9.5Q${L} -12.5 ${L - 3} -12.5Z`), 'rojo', 1.2)
-        + `<rect x="${W0 + 6}" y="-4.4" width="${L - W0 - 6}" height="8.8" fill="url(#kg-amarillo)" opacity=".95"/>` + `<path d="M${W0 + 6} -4.4H${L}M${W0 + 6} 4.4H${L}" stroke="#a87200" stroke-width=".7"/>`
-        + arc(`M${W0 + 8} -9.5H${L - 4}`, 1.3, .7) + `<g transform="translate(${(W0 + 6 + L) / 2} .3)">${face(0, .62, { sep: 3.2 })}</g>`; },
+        /* el papel plateado y el rojo son delgados (sobresalen medio punto, como la funda de la goma) y lisos, con su borde roto */
+        + (() => { const Hw = H + .5, xa = W0 - 3, xr = W0 + 3, roto = (x0, amp) => [-Hw, -7, -3.5, 0, 3.5, 7, Hw].map((y, i) => `L${x0 + (i % 2 ? amp : 0)} ${y}`).join('');
+          return `<path d="M${xr + 1} ${-Hw}H${xa}${roto(xa, -1.6)}L${xr + 1} ${Hw}Z" fill="url(#kg-blanco)" stroke="#8f97b8" stroke-width=".7" stroke-linejoin="round"/>`
+            + [[0, -Hw, 3, -6, -1, -2], [1, -2, 4, 2, 0, 6], [-.5, 5, 3, Hw, 1, 9]].map(([a, y1, b, y2, c, y3]) => `<path d="M${xa + a} ${y1}L${xa + b + 2} ${y2}L${xa + c} ${y3}Z" fill="#fff" opacity=".55"/>`).join('')
+            + `<path d="M${L - 2} ${-Hw}H${xr}${roto(xr, 1.8)}L${L - 2} ${Hw}Q${L} ${Hw} ${L} ${Hw - 2}V${-Hw + 2}Q${L} ${-Hw} ${L - 2} ${-Hw}Z" fill="url(#kg-rojo)" stroke="${PAL.rojo[3]}" stroke-width=".8" stroke-linejoin="round"/>`
+            + `<rect x="${xr + 1.8}" y="-4" width="${L - xr - 1.8}" height="8" fill="url(#kg-amarillo)" opacity=".95"/>` + arc(`M${xr + 4} ${-Hw + 2}H${L - 4}`, 1.1, .6)
+            + `<g transform="translate(${(xr + L) / 2 + 1} .3)">${face(0, .62, { sep: 3.2 })}</g>`; })(); },
   });
   const LONG_K = Object.keys(LONG);
   const LONG_NAME = { lapiz: ['el lápiz', 'lápiz'], cuncuna: ['la cuncuna', 'cuncuna'], cinta: ['la cinta', 'cinta'], tren: ['el tren', 'tren'],
@@ -402,6 +407,10 @@ function tiempoQ(type) {
     opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durW(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
 }
 
+/* cada dibujo con su etiqueta debajo; la conclusión va aparte, en una línea propia (dueña, 02-12) */
+const mlab = (svg, txt) => `<div class="mlab">${svg}<span class="mcap">${txt}</span></div>`;
+const mconc = txt => `<span class="mcap mconc">${txt}</span>`;
+
 /* ---------- isla 5: medir con objetos ---------- */
 function objetoQ(type) {
   const k = pick(MD.LONG_K, 1)[0], [art, nm] = MD.LONG_NAME[k], u = pick(['clip', 'goma', 'cubo'], 1)[0], [u1, uN] = MD.UNAME[u];
@@ -427,16 +436,16 @@ function unidadQ(k, haciaMenos = Math.random() < .5) {
   const [, aN] = MD.UNAME[a], [, bN] = MD.UNAME[b];
   const [ya, yaN, yaU, otro, otroN] = haciaMenos ? [n, aN, a, b, bN] : [m, bN, b, a, aN];
   const fem = otro === 'goma';
-  return { prompt: `Ahora lo medimos con ${otroN}. ¿Salen más o menos?`, voice: `${cap(art)} mide ${ya} ${yaN}. Si lo medimos con ${otroN}, ¿salen más o menos?`, cls: 'txt',
-    shape: `<div class="nshape mcomp">${MD.measure(k, ya, yaU, { u: haciaMenos ? us : us * r })}${MD.unitPair(a, b, us, r)}<span class="mcap">Mide ${ya} ${yaN} · 1 ${MD.UNAME[b][0]} = ${r} ${aN}</span></div>`,
+  return { prompt: `Ahora lo medimos con ${otroN}. ¿Salen más o menos?`, voice: `${cap(art)} mide ${ya} ${yaN}. Si lo medimos con ${otroN}, ¿salen más o menos?`, cls: 'txt vopt',
+    shape: `<div class="nshape mcomp">${mlab(MD.measure(k, ya, yaU, { u: haciaMenos ? us : us * r }), `${cap(art)} mide ${ya} ${yaN}`)}${mlab(MD.unitPair(a, b, us, r), `1 ${MD.UNAME[b][0]} = ${r} ${aN}`)}</div>`,
     opts: [['Más de ' + ya, !haciaMenos], ['Menos de ' + ya, haciaMenos], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok,
       say: haciaMenos ? `¡Sí! ${fem ? 'Las' : 'Los'} ${otroN} son más grandes: caben menos veces. Salen ${m}.` : `¡Sí! Los ${otroN} son más chicos: caben más veces. Salen ${n}.`,
       hint: haciaMenos ? `Mira abajo: 1 ${MD.UNAME[b][0]} es tan larg${fem ? 'a' : 'o'} como ${r} ${aN}. ¿Caben más o menos veces?` : `Mira abajo: en 1 ${MD.UNAME[b][0]} caben ${r} ${aN}. ¿Caben más o menos veces?` })) };
 }
 
 /* ---------- isla 6: centímetros y metros ---------- */
-/* modo de las escenas de cm y m (MO.escena): 'A' elegido; 'B' y 'C' quedan para comparar en las capturas */
-let MO_MODO = 'A';
+/* modo de las escenas de cm y m (MO.escena): 'C' (la cosa sola) desde el 02-12; 'A' y 'B' quedan para comparar */
+let MO_MODO = 'C'; // dueña, 02-12: «¿Con qué medirías…?» va sin regla ni niño, con el dibujo solo y bien definido
 function cmQ(type) {
   const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
   if (type === 'regla' || type === 'trampa') {
@@ -531,7 +540,7 @@ function objetoMasQ(type) {
     const n = rnd(3, 4), big = pick(['La profe', 'El papá', 'El abuelo', 'La tía'], 1)[0], kid = pick(['Ana', 'Tomás', 'Sofía', 'Benja', 'Poli'], 1)[0];
     const ask = Math.random() < .5;
     return { prompt: ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?', voice: `${big} y ${kid} miden la alfombra con pasos. ${big} da pasos largos y ${kid}, pasos cortos. ${ask ? '¿Quién da más pasos?' : '¿Quién da menos pasos?'}`, cls: 'txt',
-      shape: `<div class="nshape mcomp">${MD.measure('cinta', n, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', n * 2, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">${big}: pasos largos · ${kid}: pasos cortos</span></div>`,
+      shape: `<div class="nshape mcomp">${mlab(MD.measure('cinta', n, 'paso', { u: 46, cc: 'lila' }), `${big}: pasos largos`)}${mlab(MD.measure('cinta', n * 2, 'paso', { u: 23, cc: 'lila' }), `${kid}: pasos cortos`)}</div>`,
       opts: [[big, !ask], [kid, ask], ['Los dos igual', false]].map(([t, ok]) => ({ html: t, ok, say: ask ? `¡Sí! Con pasos cortos se necesitan más pasos.` : '¡Sí! Con pasos largos se necesitan menos pasos.', hint: 'Si el paso es más corto, cabe más veces.' })) };
   }
   // bien: ¿quién midió bien?
@@ -553,8 +562,8 @@ function cmMasQ(type) {
   // estima: ¿qué mide más (o menos) de 1 metro? Arriba, el metro junto a ti; en cada respuesta, el dibujo de la cosa (pendiente 48)
   const more = Math.random() < .5, big = MO.GRANDES.filter(k => !MO.LUGAR.includes(k)), sm = MO.CHICAS;
   const right = pick(more ? big : sm, 1)[0], wr = pick(more ? sm : big, 2), nm = k => cap(MO.NAME[k][0]);
-  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt mpic', shape: shp(MO.refMetro(), '1 metro = 100 cm'),
-    opts: shuffle([right, ...wr]).map(k => ({ html: `${MO.one(k, 'mopt')}<span>${nm(k)}</span>`, ok: k === right, say: `¡Sí! ${nm(right)} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Mira el metro: es casi tan alto como tú.' })) };
+  return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt mpic solo',
+    opts: shuffle([right, ...wr]).map(k => ({ html: `${MO.one(k, 'mopt')}<span>${nm(k)}</span>`, ok: k === right, say: `¡Sí! ${nm(right)} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es casi tan alto como tú. ¿Qué es más grande que eso?' })) };
 }
 
 Object.assign(NQ, {
@@ -746,6 +755,8 @@ function stepTapRuler(b, ctx, k, from, len, done) {
     sfx.ok(); g.classList.add('on'); poli.cheer(done); ctx.unlock();
   });
 }
+/* pregunta dentro de una lección: Poli dice la pregunta entera (con su contexto), no solo una frase fija */
+const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${q.voice || q.prompt}`.trim()); } });
 const tagOk = (ok, html, p) => `<div class="panel"><span class="tagx" style="background:${ok ? 'var(--good)' : '#ff8a3d'}">${ok ? '✓ Bien' : '✗ Mal'}</span>${html}<p>${p}</p></div>`;
 
 /* ---------- lecciones de las islas ---------- */
@@ -768,11 +779,11 @@ NUMLESSON.mfecha = F => {
     { say: `Una fecha dice el día, el mes y el año. Por ejemplo: ${d} de ${MES[m]} de ${y}.`, render: b => b.innerHTML = mBig6(`${d} de ${MES[m]} de ${y}`, 'Forma larga') },
     /* «Mira aquí» (pendiente 9): se toca el día, el mes y el año de la fecha corta, y Poli lee cada parte */
     { gate: true, say: 'También se escribe corta, con números. Toca cada parte de la fecha.',
-      render: (b, c) => { b.innerHTML = `<div class="col"><span class="fecha fgr"><span class="fp" data-p="d">${pad2(d)}</span>/<span class="fp" data-p="m">${pad2(m + 1)}</span>/<span class="fp" data-p="y">${yy}</span></span></div>`;
+      render: (b, c) => { b.innerHTML = `<div class="col"><span class="fecha fgr"><span class="fp" data-p="d">${pad2(d)}</span>/<span class="fp" data-p="m">${pad2(m + 1)}</span>/<span class="fp" data-p="y">${yy}</span></span><span class="sub fpal">${d} de ${MES[m]} de ${y}</span></div>`;
         miraAqui(b, [{ el: '[data-p="d"]', label: 'día', say: `Primero va el día: el ${d}. Tócalo.` },
           { el: '[data-p="m"]', label: 'mes', say: `Después va el mes: ${MES[m]} es el mes ${m + 1}. Tócalo.` },
           { el: '[data-p="y"]', label: 'año', say: `Al final va el año: ${yy} es ${y}. Tócalo.` }],
-        { done: () => { $('.col', b).insertAdjacentHTML('beforeend', `<span class="sub">${d} de ${MES[m]} de ${y}</span>`); poli.cheer(`¡Eso es! Día, mes y año: ${d} de ${MES[m]} de ${y}.`); c.unlock(); } }); } },
+        { done: () => setTimeout(() => { if (!b.isConnected) return; $('.fpal', b).classList.add('on'); poli.cheer(`¡Eso es! Día, mes y año: ${d} de ${MES[m]} de ${y}.`); c.unlock(); }, 700) }); } },
     { gate: true, say: `Una semana son 7 días. En el calendario, una semana después queda justo abajo. Toca la fecha una semana después del ${n0}.`,
       render: (b, c) => stepTapCal(b, c, m, y, n0 + 7, { mark: [n0], right: `¡Sí! ${n0} más 7 es ${n0 + 7}: justo abajo.`, wrong: x => x === n0 ? `Ese es el ${n0}. Baja una fila.` : 'Busca justo abajo, en la misma columna.' }) },
     askStep('Ahora tú. ¿Qué fecha es?', NQ.fe_simp),
@@ -784,13 +795,13 @@ NUMLESSON.mreloj = F => runSteps([
   /* «Mira aquí» (pendiente 10): burbuja sobre la hora y sobre los minutos, y avanza al tocarlos */
   { gate: true, say: 'Este es un reloj digital. Toca lo que va antes de los dos puntos.',
     render: (b, c) => { b.innerHTML = `<div class="col">${MD.clock(3, 0, { col: 'azul', top: 'gato' })}</div>`;
-      miraAqui(b, [{ el: '.chh', label: 'la hora', say: 'Antes de los dos puntos va la hora: las tres. Tócala.' },
-        { el: '.cmm', label: 'los minutos', say: 'Después de los dos puntos van los minutos. Tócalos.' }],
-      { done: () => { poli.cheer('¡Bien! La hora, los dos puntos y los minutos.'); c.unlock(); } }); } },
+      miraAqui(b, [{ el: '.chh', dentro: '.scr', label: 'la hora', say: 'Antes de los dos puntos va la hora: las tres. Tócala.' },
+        { el: '.cmm', dentro: '.scr', label: 'los minutos', say: 'Después de los dos puntos van los minutos. Tócalos.' }],
+      { done: () => c.unlock() }); } },
   { gate: true, say: 'Si dice cero cero, es en punto. Si dice treinta, es y media. Toca los minutos de cada reloj.',
     render: (b, c) => { b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(4, 0, { col: 'menta', top: 'oso' })}<p>Las cuatro en punto</p></div><div class="panel">${MD.clock(4, 30, { col: 'rosa', top: 'conejo' })}<p>Las cuatro y media</p></div></div>`;
       const [m0, m3] = $$('.cmm', b);
-      miraAqui(b, [{ el: m0, label: 'en punto', say: 'Cero cero: en punto. Ahora toca los minutos del otro reloj.' }, { el: m3, label: 'y media', say: 'Treinta: y media.' }],
+      miraAqui(b, [{ el: m0, dentro: '.scr', label: 'en punto', say: 'Cero cero: en punto. Tócalo.' }, { el: m3, dentro: '.scr', label: 'y media', say: 'Treinta: y media. Tócalo.' }],
         { done: () => { poli.cheer('¡Eso! Cero cero es en punto y treinta es y media.'); c.unlock(); } }); } },
   { gate: true, say: 'Toca el botón para que el reloj avance media hora. Llega hasta las nueve.', render: (b, c) => stepClock(b, c, 7, 0, 4, { col: 'lila', done: () => '¡Las nueve en punto! Cada media hora son 30 minutos.' }) },
   { say: 'AM es de la mañana, antes del mediodía. PM es de la tarde y de la noche, después del mediodía.',
@@ -798,14 +809,14 @@ NUMLESSON.mreloj = F => runSteps([
   { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
     render: b => b.innerHTML = `<div class="ttab t1"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
   askStep('Ahora tú. ¿Qué hora marca?', NQ.re_leer),
-  askStep('¿Es AM o PM?', NQ.re_ampm),
+  askStepV('Ahora tú.', NQ.re_ampm),
   doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.mtiempo = F => runSteps([
   /* «Mira aquí» (pendiente 11): relojes en fila; en cada salto aparece la burbuja «+ media hora» al tocar el reloj que sigue */
   { gate: true, say: 'Son las tres. Toca el reloj que sigue para ver cuánto avanzó.',
     render: (b, c) => { b.innerHTML = `<div class="col"><div class="clk2 clk3"><div>${MD.clock(3, 0, { col: 'azul', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(3, 30, { col: 'menta', top: 'boton', small: true })}</div><span class="mrot">➜</span><div>${MD.clock(4, 0, { col: 'rosa', top: 'boton', small: true })}</div></div></div>`;
-      const ck = $$('svg.clk', b);
+      const ck = $$('svg.clk .cbd', b);
       miraAqui(b, [{ el: ck[1], label: '+ media hora', say: 'Media hora después de las tres: ¡las tres y media! Toca el último reloj.' },
         { el: ck[2], label: '+ media hora', say: 'Y media hora después: ¡las cuatro!' }],
       { done: () => { poli.cheer('¡Dos saltos de media hora son una hora!'); c.unlock(); } }); } },
@@ -814,7 +825,7 @@ NUMLESSON.mtiempo = F => runSteps([
   /* sumando las horas: se toca cada hora y la burbuja va diciendo 1 hora, 2 horas */
   { gate: true, say: 'Para saber cuánto duró algo, cuenta las horas desde que empieza hasta que termina. Empieza a las nueve: toca las diez.',
     render: (b, c) => { b.innerHTML = `<div class="col"><div class="clk2 clk3"><div>${MD.clock(9, 0, { col: 'azul', top: 'oso', small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(10, 0, { col: 'menta', top: 'oso', small: true })}<span class="mcap">&nbsp;</span></div><span class="mrot">➜</span><div>${MD.clock(11, 0, { col: 'rosa', top: 'oso', small: true })}<span class="mcap">Termina</span></div></div></div>`;
-      const ck = $$('svg.clk', b);
+      const ck = $$('svg.clk .cbd', b);
       miraAqui(b, [{ el: ck[1], label: '1 hora', say: 'De las nueve a las diez pasó una hora. Ahora toca las once.' },
         { el: ck[2], label: '2 horas', say: 'De las diez a las once, otra hora: ¡dos horas!' }],
       { done: () => { poli.cheer('De las nueve a las once duró dos horas.'); c.unlock(); } }); } },
@@ -829,14 +840,14 @@ NUMLESSON.mobjeto = F => {
     { say: 'Para medir bien: desde la punta, una al lado de la otra, sin espacios y sin montarlas.',
       render: b => b.innerHTML = `<div class="duo mduo">${tagOk(true, MD.measure(k2, 4, 'clip', { u: 28 }), 'Sin espacios')}${tagOk(false, MD.measure(k2, 4, 'clip', { u: 28, bad: 'gap' }), 'Con espacios')}</div>` },
     { say: `Si mides con algo más chico, cabe más veces. ${cap(MD.LONG_NAME[k3][0])} mide 3 gomas, pero 6 cubos.`,
-      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure(k3, 3, 'goma', { u: 44, cc: 'rosa' })}${MD.measure(k3, 6, 'cubo', { u: 22, cc: 'rosa' })}<span class="mcap">3 gomas · 6 cubos</span></div>` },
+      render: b => b.innerHTML = `<div class="nshape mcomp">${mlab(MD.measure(k3, 3, 'goma', { u: 44, cc: 'rosa' }), '3 gomas')}${mlab(MD.measure(k3, 6, 'cubo', { u: 22, cc: 'rosa' }), '6 cubos')}${mconc('Más chico, más veces')}</div>` },
     { say: `Y al revés: con algo más grande, cabe menos veces. ${cap(MD.LONG_NAME[k4][0])} mide 6 cubos, pero solo 2 clips.`,
-      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure(k4, 6, 'cubo', { u: 16, cc: 'azul' })}${MD.measure(k4, 2, 'clip', { u: 48, cc: 'azul' })}<span class="mcap">6 cubos · 2 clips: más grande, menos veces</span></div>` },
+      render: b => b.innerHTML = `<div class="nshape mcomp">${mlab(MD.measure(k4, 6, 'cubo', { u: 16, cc: 'azul' }), '6 cubos')}${mlab(MD.measure(k4, 2, 'clip', { u: 48, cc: 'azul' }), '2 clips')}${mconc('Más grande, menos veces')}</div>` },
     { say: 'Con los pasos pasa lo mismo: los de un adulto son largos y los tuyos, cortos. Por eso tú das más pasos.',
-      render: b => b.innerHTML = `<div class="nshape mcomp">${MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' })}${MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' })}<span class="mcap">3 pasos largos · 6 pasos cortos</span></div>` },
+      render: b => b.innerHTML = `<div class="nshape mcomp">${mlab(MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' }), '3 pasos largos')}${mlab(MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' }), '6 pasos cortos')}${mconc('3 pasos largos son menos que 6 pasos cortos')}</div>` },
     askStep('Ahora tú. ¿Cuánto mide?', NQ.ob_cuenta),
     askStep('¿Quién midió bien?', NQ.ob_bien),
-    askStep('¿Salen más o menos?', () => unidadQ(pick(MD.LONG_K, 1)[0], true)),
+    askStepV('Ahora tú.', () => unidadQ(pick(MD.LONG_K, 1)[0], true)),
     doneStep(F.id, '¡Lección completa!', 'Cuántas veces cabe', `¡Excelente, ${save.name}! Ya sabes medir con objetos.`),
   ], () => go('island', { id: F.id }), F.d);
 };
@@ -853,10 +864,10 @@ NUMLESSON.mcm = F => {
     { gate: true, say: `${cap(art)} parte en el cero. Toca el número donde termina.`, render: (b, c) => stepTapRuler(b, c, k, 0, len, `¡Mide ${len} centímetros!`) },
     { say: '¡Cuidado! Si no parte en el cero, cuenta los centímetros desde donde empieza. De 2 a 7 hay 5 centímetros.',
       render: b => b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k: 'lapiz', from: 2, len: 5 } })}<span class="mcap">De 2 a 7: 5 centímetros</span></div>` },
-    { say: 'Para cosas grandes, como una puerta o el patio, usamos el metro. Un metro tiene 100 centímetros: es casi tan alto como tú.',
-      render: b => b.innerHTML = `<div class="duo mduo mmet"><div class="panel">${MO.refMetro()}</div><div class="col"><div class="mbig mcm">1 metro <i>=</i> 100 centímetros</div><span class="sub">1 m = 100 cm</span></div></div>` },
-    { say: 'Lo chico se mide en centímetros, con la regla. Lo grande se mide en metros.',
-      render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MO.escena('cuaderno')}<p>Centímetros</p></div><div class="panel">${MO.escena('puerta')}<p>Metros</p></div></div>` },
+    { say: 'Para cosas grandes usamos el metro. Un metro tiene 100 centímetros: en el medidor es la raya roja. ¡Tú mides más de un metro, más o menos 1 metro y 20 centímetros!',
+      render: b => b.innerHTML = `<div class="duo mduo mmet"><div class="panel">${MO.medidor()}</div><div class="col"><div class="mbig mcm">1 metro <i>=</i> 100 centímetros</div><span class="sub">1 m = 100 cm</span></div></div>` },
+    { say: 'Lo chico se mide en centímetros, con la regla: el cuaderno mide 28 centímetros. Lo grande se mide en metros, con la huincha: la puerta mide 2 metros.',
+      render: b => b.innerHTML = `<div class="duo mduo mcmp"><div class="panel">${MO.escena('cuaderno', 'A', { medida: true })}<p>Centímetros, con la regla</p></div><div class="panel">${MO.huinchaPuerta()}<p>Metros, con la huincha</p></div></div>` },
     askStep('Ahora tú. ¿Cuánto mide?', NQ.cm_trampa),
     askStep('¿Con qué medirías?', NQ.cm_um),
     doneStep(F.id, '¡Lección completa!', 'La regla y el metro', `¡Muy bien, ${save.name}! Ya sabes medir en centímetros y metros.`),

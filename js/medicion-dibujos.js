@@ -10,7 +10,7 @@
    para ponerlo a escala junto a la regla, al metro o a una persona (MO.escena).
    ========================================================= */
 const MO = (() => {
-  const { PAL, DEFS, P, C, E, R, arc, dot, face } = MG.KIT;
+  const { PAL, DEFS, P, C, E, R, gel, arc, dot, face } = MG.KIT;
   /* colores que no estaban en la paleta: piel, plata y pasto (mismo orden: claro, base, oscuro, contorno) */
   const PX = { ...PAL, piel: ['#fff1e8', '#ffd4bc', '#f2a989', '#b86e50'], plata: ['#ffffff', '#e4e9f4', '#aab3cc', '#6f7894'],
     pasto: ['#d8f7b0', '#8fdc5a', '#4fae2e', '#2f7a18'], pelo: ['#a9735a', '#6e4630', '#4a2c1c', '#2e1a10'], tabla: ['#7fd8a8', '#2f9e6e', '#1f7a52', '#14543a'] };
@@ -27,6 +27,94 @@ const MO = (() => {
     + `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
 
+  /* ---------- dibujos elegidos por la dueña (02-12; boceto en docs/pruebas-pantallas/boceto-medicion-2.js) ----------
+     niña o niño D (UNA figura entera, cabeza de tamaño intermedio), plátano curvo, goma blanca de lado redondo con funda de
+     papel fina y lápiz en perspectiva */
+  const IZQ = [ // mitad izquierda del contorno, de arriba al centro de abajo: [c1x,c1y,c2x,c2y,x,y]
+    [20, 4, 9, 15, 9, 32], [9, 44, 14, 50, 21, 53], [25, 55, 28, 55.5, 30, 56], [30, 57, 30, 58, 30, 59], [26, 59, 22, 60, 19, 62],
+    [15, 64, 13, 68, 13, 74], [12.5, 80, 12, 86, 12, 90], [11.5, 94, 14, 96, 16.5, 95.5], [19, 95, 19.5, 92, 19.4, 89],
+    [19.6, 84, 20, 78, 20.6, 74], [21, 80, 21.4, 86, 21.6, 92], [21.8, 97, 22.4, 103, 22.8, 109], [20, 110, 17.5, 112, 18, 115],
+    [18.5, 118, 22, 118.5, 26, 118.5], [30, 118.5, 33.5, 118.5, 33.6, 115], [33.6, 112, 33.6, 108, 33.8, 103], [34, 99, 34.4, 97, 35, 96.5]];
+  const silueta = () => { const S = [35, 4], m = ([a, b, c, d, x, y]) => [70 - a, b, 70 - c, d, 70 - x, y];
+    let d = `M${S[0]} ${S[1]}`; IZQ.forEach(q => d += `C${q.join(' ')}`);
+    const der = IZQ.map(m), pts = [S, ...IZQ.map(q => [q[4], q[5]])].map(([x, y]) => [70 - x, y]);
+    for (let i = der.length - 1; i >= 0; i--) { const q = der[i], p0 = pts[i]; d += `C${q[2]} ${q[3]} ${q[0]} ${q[1]} ${p0[0]} ${p0[1]}`; }
+    return d + 'Z'; };
+  const COL = { piel: ['#ffe6d6', '#f7c8ac', '#c98a6a'], pelo: ['#8a5a3c', '#5c3820', '#3a2214'], a: ['#ffc2dc', '#ff8cbf', '#c94f86'], o: ['#bfe1ff', '#5fb0ff', '#2f6fc0'],
+    short: ['#9aa0f2', '#6a6fe0', '#4146a8'], zap: ['#ffb3b3', '#ff6b6b', '#c94a4a'], medias: ['#ffffff', '#f0f2fa', '#c7cbe0'] };
+  /* real: cabeza más proporcionada (dueña, 02-12: «más real y no tan grande», para que el metro calce): la cabeza se achica
+     hacia el cuello (hs) y el cuerpo se alarga por tramos (Y): tronco ×1,25, piernas ×1,7, zapatos igual. Cabeza ≈ 27 % del alto */
+  /* término medio (dueña, 02-12): ni la cabeza original (≈ 46 % del alto) ni la «real» (≈ 27 %, se veía chica): ≈ 36 % */
+  const HS = .8, K1 = 1.12, K2 = 1.4, Yr = y => y <= 57 ? y : y <= 88 ? 57 + (y - 57) * K1 : y <= 110 ? 57 + 31 * K1 + (y - 88) * K2 : 57 + 31 * K1 + 22 * K2 + (y - 110);
+  const ALTO = { top: real => real ? 57 - 53 * HS : 4, pie: real => real ? Yr(118.5) : 118.5 }; // del pelo a la suela
+  function ninoD(g, vol = false, real = false) {
+    const Y = real ? Yr : y => y, hs = real ? HS : 1, HT = real ? `translate(35 57) scale(${HS}) translate(-35 -57)` : '';
+    const Pt = (x, y) => y <= 57 ? [35 + (x - 35) * hs, 57 - (57 - y) * hs] : [x, Y(y)];
+    const id = `nD${g}${vol ? 'v' : ''}${real ? 'r' : ''}`, ro = COL[g], OUT = '#7a4a3a';
+    /* contorno: el mismo de siempre, con cada punto llevado a la proporción pedida */
+    const S0 = Pt(35, 4), m = q => [Pt(q[0], q[1]), Pt(q[2], q[3]), Pt(q[4], q[5])].flat();
+    const L = IZQ.map(m), f2 = v => +v.toFixed(2);
+    let d = `M${S0.map(f2).join(' ')}`; L.forEach(q => d += `C${q.map(f2).join(' ')}`);
+    const ends = [S0, ...L.map(q => [q[4], q[5]])];
+    for (let i = L.length - 1; i >= 0; i--) { const q = L[i], p0 = ends[i]; d += `C${f2(70 - q[2])} ${f2(q[3])} ${f2(70 - q[0])} ${f2(q[1])} ${f2(70 - p0[0])} ${f2(p0[1])}`; }
+    d += 'Z';
+    const lg = (k, [a, b]) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    let s = `<defs>${lg('p', COL.piel)}${lg('h', COL.pelo)}${lg('r', ro)}${lg('s', COL.short)}${lg('z', COL.zap)}${lg('m', COL.medias)}`
+      + `<linearGradient id="${id}L" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="${vol ? .35 : .18}"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2a5a" stop-opacity="${vol ? .22 : .12}"/></linearGradient>`
+      + `<clipPath id="${id}c"><path d="${d}"/></clipPath></defs>`;
+    s += `<ellipse cx="35" cy="${Y(118.5)}" rx="20" ry="2.6" fill="#3a2a5a" opacity=".16"/>`;
+    const z = (fill, path, extra = '') => `<path d="${path}" fill="${fill}" ${extra}/>`;
+    const pelo = g === 'a' ? 'M0 0H70V54Q63 50 59 42Q60 28 54 24Q49 17 42 22Q35 15 28 22Q21 17 16 24Q10 28 11 42Q7 50 0 54Z' : 'M0 0H70V40Q65 37 61 37Q60 25 54 22Q49 15 42 20Q36 13 30 20Q23 15 17 22Q10 25 9 37Q5 37 0 40Z'; // el pelo enmarca la cara (lados), con flequillo de mechones
+    let head = '';
+    if (g === 'a') head += [[5, 30, -1], [65, 30, 1]].map(([x, y, k]) => `<path d="M${x} ${y - 9}Q${x - 8 * k} ${y - 4} ${x - 6 * k} ${y + 8}Q${x - 4 * k} ${y + 14} ${x + 2 * k} ${y + 10}Z" fill="url(#${id}h)" stroke="${OUT}" stroke-width="${1.6 / hs}" stroke-linejoin="round"/>`).join('');
+    s += `<g transform="${HT}">${head}</g>`;
+    const H = (x1, y1, x2) => `M${x1} ${Y(y1)}H${x2}`;
+    s += `<g clip-path="url(#${id}c)">` + z(`url(#${id}p)`, 'M0 0H70V160H0Z')
+      + z(`url(#${id}r)`, `M0 ${Y(57)}H70V${Y(73)}H49.2V${Y(g === 'a' ? 93 : 88)}H20.8V${Y(73)}H0Z`)
+      + (g === 'a' ? '' : z(`url(#${id}s)`, `M20.8 ${Y(87)}H49.2V${Y(97)}H20.8Z`))
+      + z(`url(#${id}m)`, `M0 ${Y(107)}H70V${Y(111.5)}H0Z`) + z(`url(#${id}z)`, `M0 ${Y(111.5)}H70V160H0Z`)
+      + `<g transform="${HT}">${z(`url(#${id}h)`, pelo)}<ellipse cx="35" cy="56" rx="9" ry="3" fill="${COL.piel[2]}" opacity=".35"/></g>` // pelo y sombra bajo la barbilla
+      + `<path d="M28.5 ${Y(57.5)}Q35 ${Y(62)} 41.5 ${Y(57.5)}" fill="none" stroke="${ro[2]}" stroke-width="1.3"/>` // cuello de la polera
+      + `<path d="${H(12, 73, 20.6)}${H(49.4, 73, 58)}" stroke="${ro[2]}" stroke-width="1.3"/>` // borde de las mangas
+      + `<path d="M20.4 ${Y(75)}Q20.8 ${Y(84)} 21.4 ${Y(92)}M49.6 ${Y(75)}Q49.2 ${Y(84)} 48.6 ${Y(92)}" fill="none" stroke="#3a2a5a" stroke-width="1.6" opacity=".14"/>` // sombra entre brazo y cuerpo
+      + (g === 'a' ? `<path d="${H(21, 93, 49)}" stroke="${ro[2]}" stroke-width="1.2"/>` + [74, 79].map(y => `<path d="${H(22, y, 48)}" stroke="#fff" stroke-width="1.6" opacity=".45"/>`).join('')
+        : `<path d="${H(21, 88, 49)}M35 ${Y(88)}V${Y(95)}" stroke="${COL.short[2]}" stroke-width="1.1"/>` + [76, 82].map(y => `<path d="${H(22, y, 48)}" stroke="#fff" stroke-width="1.8" opacity=".5"/>`).join(''))
+      + `<path d="${H(18, 111.5, 34)}${H(36, 111.5, 52)}" stroke="#fff" stroke-width="1.2" opacity=".8"/>` + `<path d="M28 ${Y(98)}Q28.6 ${Y(102)} 28.2 ${Y(105)}M42 ${Y(98)}Q41.4 ${Y(102)} 41.8 ${Y(105)}" fill="none" stroke="${COL.piel[2]}" stroke-width=".8" opacity=".5"/>` + `<path d="${H(18, 115.5, 33)}${H(37, 115.5, 52)}" stroke="#fff" stroke-width="1.6" opacity=".7"/>` // rodillas y suela
+      + `<path d="M15.5 ${Y(91.5)}Q17 ${Y(90)} 18.4 ${Y(91)}M54.5 ${Y(91.5)}Q53 ${Y(90)} 51.6 ${Y(91)}" fill="none" stroke="${COL.piel[2]}" stroke-width=".9" opacity=".7"/>` // pulgar de la manito
+      + z(`url(#${id}L)`, 'M0 0H70V160H0Z') // volumen: luz a la izquierda, sombra a la derecha
+      + (vol ? `<g transform="${HT}"><ellipse cx="25" cy="14" rx="10" ry="4" fill="#fff" opacity=".28" transform="rotate(-20 25 14)"/></g><ellipse cx="27" cy="${Y(64)}" rx="5" ry="2" fill="#fff" opacity=".35"/>` : '')
+      + '</g>' + `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="1.7" stroke-linejoin="round"/>`;
+    let cara = '';
+    if (g === 'a') cara += [[19, 19, -20], [51, 19, 20]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><path d="M${x - 6} ${y - 4}L${x} ${y}L${x - 6} ${y + 4}ZM${x + 6} ${y - 4}L${x} ${y}L${x + 6} ${y + 4}Z" fill="#ff6bb0" stroke="#c94f86" stroke-width="1" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="1.8" fill="#ffd166"/></g>`).join('');
+    /* cara: ojos grandes y bajos con iris café y varios brillos, nariz mínima, mejillas y boca chica */
+    cara += [-1, 1].map(k => { const x = 35 + k * 9.5, y = 36;
+      return `<ellipse cx="${x}" cy="${y}" rx="4.6" ry="5.6" fill="#3a2214"/><ellipse cx="${x}" cy="${y + 1}" rx="3.6" ry="4.4" fill="#8a5232"/><ellipse cx="${x}" cy="${y + 1.6}" rx="2" ry="2.6" fill="#2a160c"/>`
+        + `<circle cx="${x + 1.4}" cy="${y - 2}" r="1.7" fill="#fff"/><circle cx="${x - 1.6}" cy="${y + 2.6}" r=".8" fill="#fff"/><circle cx="${x + 2}" cy="${y + 1.4}" r=".5" fill="#fff" opacity=".9"/>`
+        + (g === 'a' ? `<path d="M${x - 4.6 * k} ${y - 3}l${-2 * k} -1.6M${x - 3.4 * k} ${y - 4.6}l${-1.4 * k} -1.8" stroke="#3a2214" stroke-width="1" stroke-linecap="round"/>` : '')
+        + `<path d="M${x - 3} ${y - 8.5}Q${x} ${y - 10} ${x + 3} ${y - 8.5}" fill="none" stroke="#5c3820" stroke-width="1.1" stroke-linecap="round"/>`
+        + `<ellipse cx="${35 + k * 15}" cy="${y + 7}" rx="3.6" ry="2.2" fill="#ff8fab" opacity=".55"/>`; }).join('')
+      + `<ellipse cx="35" cy="41.5" rx=".9" ry=".6" fill="${COL.piel[2]}"/><path d="M32 45Q35 48 38 45" fill="none" stroke="#7a2a44" stroke-width="1.3" stroke-linecap="round"/>`;
+    return s + `<g transform="${HT}">${cara}</g>`; }
+  const platano1 = (cara) => { // curvo y gordito, con sus aristas, tallo verde-café arriba y punta café
+    const d = 'M13 14C13 44 40 62 74 58C86 56 95 48 99 39L97 36C88 42 79 45 68 44C42 42 26 28 22 10Z';
+    return `<ellipse cx="58" cy="66" rx="36" ry="4" fill="#3a2a5a" opacity=".14"/>` + gel(P(d), 'amarillo', 1.5)
+      + ln('M17 22C22 42 44 54 72 52', PAL.amarillo[2], 1.4, 'opacity=".8"') + ln('M20 16C27 34 46 45 70 47', '#fff', 1.6, 'opacity=".55"')
+      + `<path d="M95 37L100 38L99 42L95 41Z" fill="#6e4220"/>` + gel(P('M12 15L10 3Q12 0 16 1L22 11Z'), 'hoja', 1.1) + `<path d="M10 3Q12 0 16 1L15.5 4L11 5Z" fill="#8a5a2b"/>`
+      + (cara ? `<g transform="translate(52 50)">${face(0, 1.3)}</g>` : ''); };
+  const goma1b = (cara) => // de frente, blanca, con el lado redondo a la vista y la funda de papel fina (como la goma 2)
+    `<ellipse cx="42" cy="48" rx="34" ry="3.4" fill="#3a2a5a" opacity=".14"/>` + gel(P('M8 10H58Q76 10 76 27Q76 44 58 44H8Q4 44 4 40V14Q4 10 8 10Z'), 'blanco', 1.5)
+    + `<path d="M3.4 9.2H46V44.2H3.4Q3.4 44.2 3.4 41V12.4Q3.4 9.2 6.6 9.2Z" fill="url(#kg-azul)" stroke="${PAL.azul[3]}" stroke-width="1"/>` + `<path d="M5 10.4H45" stroke="#fff" stroke-width="1" opacity=".6"/>`
+    + `<rect x="9" y="20" width="31" height="14" rx="3" fill="#fff" opacity=".92"/>` + arc('M52 15Q64 14 70 20', 1.8, .8)
+    + (cara ? `<g transform="translate(24.5 27)">${face(0, 1.2)}</g>` : tx(24.5, 30.5, 8.5, 'GOMA', PAL.azul[3]));
+  const lapiz2 = (cara) => { // en perspectiva: cruzado en diagonal; se ve un lado y el final de la goma como un óvalo
+    const k = 'rotate(-14 56 30)';
+    return `<ellipse cx="56" cy="50" rx="46" ry="3" fill="#3a2a5a" opacity=".14"/><g transform="${k}">`
+      + `<path d="M8 22L12 20H86V40H12L8 38Z" fill="url(#kg-amarillo)" stroke="${PAL.amarillo[3]}" stroke-width="1.2"/><path d="M12 27H86V33H12Z" fill="#ffe27a"/><path d="M12 33H86V40H12Z" fill="${PAL.amarillo[2]}" opacity=".5"/>`
+      + gl(R(12, 19.5, 10, 21, 1), 'plata', 1.1) + gel(P('M12 20.5V39.5Q2 39.5 2 30Q2 20.5 12 20.5Z'), 'rosa', 1.2) + `<ellipse cx="5" cy="30" rx="2.6" ry="8.6" fill="#ffd0e4" opacity=".8"/>`
+      + `<path d="M86 20L108 30L86 40Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M100 27.3L108 30L100 32.7Z" fill="#3a3248"/>`
+      + arc('M26 22H78', 1.4, .8) + (cara ? `<g transform="translate(56 30)">${face(0, 1.2)}</g>` : '') + '</g>'; };
+  const nGx = () => typeof gx === 'function' ? gx('a', 'o') : 'o'; // niña o niño según quien juega
+
   const O = {
     /* ---------- cosas chicas (se miden en centímetros) ---------- */
     cuaderno: { w: 84, h: 104, real: 28, dim: 'h', d: () => sombra(44, 101, 34)
@@ -36,11 +124,7 @@ const MO = (() => {
       + arc('M18 10Q30 7 46 8', 2.2, .7)
       + Array.from({ length: 9 }, (_, i) => `<path d="M6 ${12 + i * 9.5}q-4 3 0 6h9" fill="none" stroke="${PX.plata[3]}" stroke-width="3.6" stroke-linecap="round"/><path d="M6 ${12 + i * 9.5}q-4 3 0 6h9" fill="none" stroke="${PX.plata[1]}" stroke-width="1.8" stroke-linecap="round"/>`).join('')
       + at(46, 58, 1.5, face(0, 1)) },
-    goma: { w: 78, h: 44, real: 6, dim: 'w', d: () => sombra(39, 41, 32)
-      + gl(P('M10 14L18 6H72L64 14Z'), 'azul', 1) + gl(P('M64 14L72 6V30L64 38Z'), 'azul', 1)
-      + gl(P('M10 6Q10 6 10 6M30 6L22 14H10L18 6Z'), 'rosa', 1)
-      + gl(R(6, 14, 58, 24, 5), 'azul', 1.3) + `<path d="M11 14H28V38H11Q6 38 6 33V19Q6 14 11 14Z" fill="url(#kg-rosa)" stroke="${PX.rosa[3]}" stroke-width="1.2"/>`
-      + arc('M10 18Q16 16 24 17', 1.6, .8) + arc('M34 18H58', 1.6, .6) + at(46, 27, 1.25, face(0, 1)) },
+    goma: { w: 82, h: 52, real: 6, dim: 'w', d: () => goma1b(true) },
     /* clip: el alambre con sus tres vueltas (adentro a la izquierda, al medio a la derecha y afuera a la izquierda) */
     clip: { w: 96, h: 36, real: 3.5, dim: 'w', d: () => { const d = 'M68 21H22A3.5 3.5 0 0 1 22 14H82A7 7 0 0 1 82 28H14A10 10 0 0 1 14 8H72';
       return sombra(48, 34, 40) + ln(d, PX.lila[3], 5.6) + ln(d, PX.lila[1], 3.4) + ln('M20 9.2H60M30 26.8H70', '#fff', 1.1, 'opacity=".85"'); } },
@@ -63,11 +147,8 @@ const MO = (() => {
       + gl(R(5, 44, 97, 11, 5.5), 'blanco', 1.3) + ln('M8 50H98', PX.blanco[2], 1)
       + [0, 1, 2, 3].map(i => ln(`M${41 + i * 6} ${16 + i * 3.6}L${48 + i * 6} ${12 + i * 3.6}`, '#fff', 2.2)).join('')
       + gl(R(9, 12, 8, 14, 4), 'amarillo', 1) + arc('M15 16Q20 12 30 12', 1.8, .8) + at(30, 33, 1.3, face(0, 1)) },
-    platano: { w: 104, h: 54, real: 18, dim: 'w', d: () => { const d = 'M12 12C15 34 40 48 70 45C84 43 95 35 99 25C90 31 77 35 63 35C41 35 24 27 19 9Z';
-      return sombra(56, 51, 40) + gl(R(9, 2, 9, 11, 3), 'cafe', 1)
-        + uni('platano', d, 'amarillo', [['#8a5a2b', 'M94 20L104 20L104 40L94 40Z']], 1.4, PX.amarillo[3])
-        + ln('M22 26C34 38 52 42 72 40', PX.amarillo[2], 1.1, 'opacity=".7"') + arc('M20 16Q26 30 40 36', 1.8, .7) + at(56, 38, 1.15, face(0, 1)); } },
-    lapiz: { w: 104, h: 30, real: 17, dim: 'w', d: () => sombra(52, 28, 46) + at(2, 14, 1.6, MD_LAPIZ(62)) },
+    platano: { w: 104, h: 70, real: 18, dim: 'w', d: () => platano1(true) },
+    lapiz: { w: 112, h: 60, real: 17, dim: 'w', d: () => lapiz2(true) },
 
     /* ---------- cosas grandes (se miden en metros) ---------- */
     puerta: { w: 72, h: 120, real: 200, dim: 'h', d: () => sombra(36, 118, 34)
@@ -85,13 +166,15 @@ const MO = (() => {
       + gl(C(161, 58, 3.4), 'blanco', 1) + gl(R(4, 56, 8, 6, 2), 'rojo', .8)
       + [36, 138].map(x => gl(C(x, 70, 12), 'oscuro', 1.4) + gl(C(x, 70, 5), 'plata', 1)).join('')
       + arc('M14 12Q30 9 60 10', 2.4, .7) + at(146, 46, 1.3, face(0, 1)) },
-    cama: { w: 150, h: 84, real: 200, dim: 'w', d: () => sombra(76, 82, 70)
-      + gl(R(4, 14, 20, 66, 8), 'cafe', 1.4) + gl(R(130, 38, 16, 42, 7), 'cafe', 1.4)
-      + gl(R(18, 46, 118, 18, 7), 'blanco', 1.3)
-      + gl(P('M58 40Q100 36 136 42V64Q136 72 128 72H58Q52 58 58 40Z'), 'azul', 1.4)
-      + [0, 1, 2].map(i => `<circle cx="${78 + i * 20}" cy="${54 + (i % 2) * 6}" r="3.4" fill="#fff" opacity=".55"/>`).join('')
-      + gl(P('M24 36Q22 28 32 28H52Q60 28 58 38Q58 46 50 46H30Q24 46 24 36Z'), 'blanco', 1.2) + at(41, 38, 1.1, face(0, 1, { boca: 'sonrisa' }))
-      + gl(R(8, 76, 8, 6, 2), 'cafe', 1) + gl(R(134, 76, 8, 6, 2), 'cafe', 1) + arc('M8 20V60', 2, .55) },
+    /* cama (dueña, 02-12: eran puras formas encimadas): el marco de madera es UNA pieza (cabecera, baranda, pie y patas) y la
+       ropa de cama es otra (colchón, almohada y plumón de un solo contorno, con la almohada pintada adentro) */
+    cama: { w: 150, h: 88, real: 200, dim: 'w', d: () => { const marco = 'M4 82V18Q4 8 13 8Q22 8 22 18V54H130V42Q130 36 138 36Q146 36 146 42V82H139V64H29V82Z';
+      const ropa = 'M22 57V40Q22 30 32 30Q44 28 50 34Q54 38 62 36Q96 30 132 38V58Q130 66 122 66Q92 64 62 66Q40 68 22 62Z';
+      return sombra(76, 84, 70) + gl(P(marco), 'cafe', 1.5) + arc('M9 16V72', 2, .5) + arc('M134 42V72', 1.6, .45)
+        + uni('cama', ropa, 'azul', [['blanco', 'M0 0H57V55H0Z']], 1.4, PX.azul[3])
+        + ln('M57 35Q61 46 57 58', PX.azul[3], 1.1, 'opacity=".7"') + ln('M30 36Q40 32 49 37', '#fff', 1.5, 'opacity=".85"') + ln('M70 41Q96 36 124 42', '#fff', 1.5, 'opacity=".55"')
+        + [[78, 46], [98, 44], [118, 48], [86, 58], [108, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" opacity=".55"/>`).join('')
+        + at(96, 51, 1.3, face(0, 1)); } },
     arbol: { w: 110, h: 140, real: 500, dim: 'h', d: () => { // UNA silueta: copa y tronco con un solo contorno
       const d = 'M48 136C50 122 50 108 48 96C36 100 18 96 12 84C2 80 2 62 12 56C6 44 14 28 28 28C30 12 48 4 60 10C72 4 90 12 90 28C104 30 110 46 102 58C110 66 106 84 94 88C88 98 74 100 62 96C60 108 60 122 64 136Z';
       return sombra(56, 136, 30) + uni('arbol', d, 'hoja', [['cafe', 'M40 92H72V140H40Z'], ['cafe', 'M36 94Q56 104 76 94V100H36Z']], 1.6, '#2f6a1e')
@@ -138,15 +221,12 @@ const MO = (() => {
 
     /* ---------- referencias de tamaño ---------- */
     /* niña o niño de 2° básico (más o menos 1 m 20): UNA sola silueta (cabeza, cuerpo, brazos y piernas juntos) */
-    nino: { w: 44, h: 90, real: 120, dim: 'h', d: () => { const d = 'M22 2C32 2 39 9 39 18C39 25 35 30 30 32C35 33 39 36 41 43L43 54C43.5 57 39.6 58 38.8 55L36 46L35 64L33 86Q33 88 31 88H25.5Q23.5 88 23.5 86L22.6 70H21.4L20.5 86Q20.5 88 18.5 88H13Q11 88 11 86L9 64L8 46L5.2 55C4.4 58 .5 57 1 54L3 43C5 36 9 33 14 32C9 30 5 25 5 18C5 9 12 2 22 2Z';
-      return sombra(22, 88, 16) + uni('nino', d, 'piel', [['azul', 'M0 31H44V66H0Z'], ['lila', 'M0 64H44V82H0Z'], ['rojo', 'M0 82H44V90H0Z'], ['pelo', 'M0 0H44V12Q34 8 22 13Q10 8 0 12Z']], 1.3, '#8a5a48')
-        + arc('M11 9Q16 4 24 4', 1.6, .6) + at(22, 20, 1.45, face(0, 1)); } },
+    /* niña o niño de referencia (1 m 20): el D elegido, de cabeza a pies */
+    nino: { w: 70, h: ALTO.pie(true) - ALTO.top(true) + 6, real: 120, dim: 'h', d: () => `<g transform="translate(0 ${-(ALTO.top(true) - 2)})">${ninoD(nGx(), false, true)}</g>` },
     /* el metro: una vara de 1 m con sus rayas (cada 10 cm) */
     metro: { w: 22, h: 106, real: 100, dim: 'h', d: () => sombra(11, 104, 10) + gl(R(4, 2, 14, 102, 3), 'amarillo', 1.3)
       + Array.from({ length: 11 }, (_, i) => ln(`M4 ${104 - i * 10.2}h${i % 5 ? 5 : 8}`, PX.amarillo[3], 1.2)).join('') + arc('M8 6V50', 1.6, .7) },
   };
-  /* el lápiz se dibuja con el de medir con objetos (js/medicion.js), que se define después: se llama al usarlo */
-  function MD_LAPIZ(L) { return typeof MD !== 'undefined' ? MD.LONGRAW.lapiz(L) : ''; }
 
   const NAME = { cuaderno: ['un cuaderno', 'cuaderno'], goma: ['una goma', 'goma'], clip: ['un clip', 'clip'], mano: ['tu mano', 'mano'], hoja: ['una hoja', 'hoja'],
     cuchara: ['una cuchara', 'cuchara'], zapato: ['tu zapato', 'zapato'], platano: ['un plátano', 'plátano'], lapiz: ['un lápiz', 'lápiz'],
@@ -180,15 +260,17 @@ const MO = (() => {
     return g + (vert ? '' : `<text x="${x + L + Wd * .75}" y="${y + Wd * .88}" text-anchor="middle" ${FONT} font-size="${Wd * .42}" fill="${c}">cm</text>`);
   }
   const sz = k => { const o = O[k], s = o.real / o[o.dim]; return { s, wcm: o.w * s, hcm: o.h * s }; }; // cm por unidad, ancho y alto en cm
-  function escena(k, modo = 'A', { tu = 'Tú' } = {}) {
+  function escena(k, modo = 'A', { tu = 'Tú', medida = false } = {}) {
     const o = O[k], { s, wcm, hcm } = sz(k), chica = CHICAS.includes(k);
     if (modo === 'C') return svg(o.w + 8, o.h + 8, `<g transform="translate(4 4)">${o.d()}</g>`, 'mob esc escC');
     if (chica && modo === 'A') {
       /* la regla justa para la cosa (10, 15, 20 o 30 cm): así la goma o el clip no quedan perdidos en una regla larga */
       const n = [10, 15, 20, 30].find(v => v >= (o.dim === 'h' ? hcm : wcm) + 3) || 30, u = 240 / n; // unidades por cm
       if (o.dim === 'h') { // de pie junto a una regla de pie
-        const W = 30 + wcm * u + 12, H = n * u + 22, yb = H - 8;
-        return svg(W, H, regla30(4, yb, u, true, n) + place(k, 34, yb, s * u), 'mob esc escA');
+        const W = 30 + wcm * u + 12 + (medida ? 76 : 0), H = n * u + 22, yb = H - 8, xm = 34 + wcm * u + 10, ym = yb - hcm * u + 4;
+        /* medida: una llave punteada con el largo de verdad (el cuaderno universitario mide unos 28 cm de alto) */
+        const llave = medida ? `<path d="M${xm - 4} ${ym}H${xm}V${yb - 4}H${xm - 4}" fill="none" stroke="#ff4d64" stroke-width="2" stroke-dasharray="4 3"/>` + tx(xm + 32, (ym + yb) / 2 + 7, 22, `${o.real} cm`, '#d42645') : '';
+        return svg(W, H, regla30(4, yb, u, true, n) + place(k, 34, yb, s * u) + llave, 'mob esc escA');
       }
       const W = n * u + 30 + Math.min(34, u * 1.6) * 1.4, oh = hcm * u, H = oh + Math.max(16, Math.min(34, u * 1.6)) + 14, yb = oh + 6;
       return svg(W, H, place(k, 12, yb, s * u) + regla30(12, yb + 2, u, false, n), 'mob esc escA');
@@ -218,10 +300,33 @@ const MO = (() => {
     return svg(W, H, place('nino', 0, yb, kidcm / O.nino.h * u) + place('metro', kw + gap, yb, 100 / O.metro.h * u) + place(k, kw + mw + gap * 2, yb, ow / o.w)
       + tx(kw / 2, yb + 14, 11, tu) + tx(kw + gap + mw / 2, yb + 14, 11, '1 m'), 'mob esc esc' + modo);
   }
+  /* medidor de estatura de pared (cada 10 cm de un color), con la niña o el niño al lado: el metro en rojo y su alto en verde */
+  function medidor({ alto = 120 } = {}) {
+    const U = .8, yb = 132, X = 58, cols = ['#ffd6e8', '#ffe8b0', '#d2f7e8', '#d2ebff', '#e9e0ff'], t = ALTO.top(true), b = ALTO.pie(true), sc = alto * U / (b - t);
+    let g = `<rect x="${X - 2}" y="${yb - 150 * U - 2}" width="38" height="${150 * U + 2}" rx="4" fill="#fff" stroke="#c7c9f0" stroke-width="1.4"/>`;
+    for (let i = 0; i < 15; i++) g += `<rect x="${X}" y="${yb - (i + 1) * 10 * U}" width="34" height="${10 * U}" fill="${cols[i % 5]}" stroke="#fff" stroke-width=".6"/>` + `<text x="${X + 30}" y="${yb - i * 10 * U - 2}" text-anchor="end" ${FONT} font-size="6.4" fill="#8f97b8">${(i + 1) * 10}</text>`;
+    g += `<rect x="${X}" y="${yb - 100 * U - 1.6}" width="34" height="3.2" fill="#ff4d64"/>` + tx(X + 40, yb - 100 * U + 5, 13, '1 m', '#d42645', 'start');
+    g += `<g transform="translate(-4 ${yb - b * sc}) scale(${sc.toFixed(3)})">${ninoD(nGx(), false, true)}</g>`;
+    g += ln(`M8 ${yb - alto * U}H${X + 36}`, '#45a826', 1.8, 'stroke-dasharray="4 3"') + tx(X + 40, yb - alto * U + 5, 13, 'tú', '#2a7414', 'start');
+    return svg(X + 64, yb + 6, g, 'mob esc escM', 0, yb - 150 * U - 8);
+  }
+  /* la puerta (2 m) con una huincha de verdad (caja con su botón, cinta con rayas y gancho arriba) y una llave punteada */
+  function huinchaPuerta() {
+    const yb = 126, pu = O.puerta, sc = 120 / pu.h, X = 84, top = yb - 120;
+    let g = place('puerta', 4, yb, sc);
+    g += `<rect x="${X}" y="${top}" width="7" height="${120 - 14}" fill="url(#kg-amarillo)" stroke="${PX.amarillo[3]}" stroke-width=".8"/>`
+      + Array.from({ length: 21 }, (_, i) => ln(`M${X} ${yb - 14 - i * (106 / 20)}h${i % 5 ? 2.4 : 4.4}`, PX.amarillo[3], .7)).join('')
+      + `<path d="M${X - 1} ${top}h9v3h-9z" fill="url(#kg-plata)" stroke="${PX.plata[3]}" stroke-width=".7"/>`
+      + gl(R(X - 9, yb - 18, 26, 18, 6), 'amarillo', 1.3) + `<circle cx="${X + 4}" cy="${yb - 9}" r="5.4" fill="url(#kg-plata)" stroke="${PX.plata[3]}" stroke-width=".8"/><circle cx="${X + 4}" cy="${yb - 9}" r="1.6" fill="${PX.plata[3]}"/>`
+      + gl(R(X + 13, yb - 16, 6, 4, 1.5), 'rojo', .8) + arc(`M${X - 6} ${yb - 15}H${X + 2}`, 1.2, .8);
+    g += `<path d="M${X + 26} ${top}V${yb}M${X + 22} ${top}H${X + 30}M${X + 22} ${yb}H${X + 30}" fill="none" stroke="#ff4d64" stroke-width="2" stroke-dasharray="4 3"/>`
+      + tx(X + 64, yb - 66, 17, '2 metros', '#d42645') + tx(X + 64, yb - 50, 10, '(200 centímetros)', '#d42645');
+    return svg(X + 108, yb + 8, g, 'mob esc escP', 0, top - 4);
+  }
   /* la referencia sola: tú y el metro (para «¿Qué mide más de 1 metro?») */
   const refMetro = (tu = 'Tú') => { const u = 150 / 120, kw = O.nino.w * u * 120 / O.nino.h, mw = O.metro.w * u * 100 / O.metro.h;
     return svg(kw + mw + 16 + 70, 166, place('nino', 0, 150, 120 / O.nino.h * u) + place('metro', kw + 10, 150, 100 / O.metro.h * u)
       + ln(`M${kw + mw + 14} ${150 - 125}h50`, '#ff4d64', 2, 'stroke-dasharray="4 3"') + tx(kw + mw + 44, 150 - 132, 13, '1 m') + tx(kw / 2, 164, 11, tu) + tx(kw + 10 + mw / 2, 164, 11, '1 m'), 'mob esc escR'); };
 
-  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, LUGAR, gl, ln, uni, at, sombra, svg, one, place };
+  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, medidor, huinchaPuerta, LUGAR, gl, ln, uni, at, sombra, svg, one, place };
 })();
