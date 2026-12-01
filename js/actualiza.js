@@ -4,18 +4,21 @@
    - Si no hay (o no hay internet), sigue como si nada.
    - Si hay, se actualiza sola en un momento seguro: en la portada, el mapa o al entrar a una isla; nunca dentro de una
      lección, un juego, el Gran Desafío o el Repaso (espera a que el niño o la niña salga). Muestra «Actualizando Poli…»
-     un momento (sin poder tocar nada), se recarga, vuelve a la misma pantalla y Poli dice «¡Me actualicé!».
+     un momento (sin poder tocar nada), se recarga, vuelve a la misma pantalla y Poli dice una frase entretenida (sin la versión).
    - El progreso no se toca (está guardado aparte, en el aparato).
    - En el Rincón de adultos (Ayuda) se ve la versión y hay un botón «Buscar actualización».
    Cómo funciona: el service worker (sw.js) baja la versión nueva y toma el control (controllerchange); desde ese momento
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.5.8';
+const APP_VER = '3.5.9';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
 let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
 const ACTKEY = 'poli-actualizado';
+/* lo que dice Poli después de actualizarse: algo entretenido, sorteado */
+const ACT_FRASES = ['¡Tarán! Me acabo de poner al día. ¡Sigamos jugando!', '¡Listo! Fui a buscar cosas nuevas y ya volví.', '¡Me estrené! Tengo todo listo para jugar contigo.',
+  '¡Ya está! Me cambié las pilas y tengo más energía.', '¡Volví! Estaba ordenando mis islas.', '¡Uf, qué rápido! Ya me puse al día. ¿Jugamos?'];
 const actSeguro = () => ['welcome', 'map', 'island'].includes(cur.name) && !(typeof tourOn !== 'undefined' && tourOn) && !document.querySelector('.modal');
 
 /* el aviso: no deja tocar nada mientras está (se recarga enseguida) */
@@ -47,7 +50,7 @@ function actIniciar() {
   if (vuelta) setTimeout(() => {
     if (vuelta.name === 'island' && vuelta.id && FIG[vuelta.id] && root.cur) go('island', { id: vuelta.id });
     else if (vuelta.name === 'map' && root.cur && save.g && cur.name !== 'map') go('map');
-    poli.say(`¡Me actualicé! Ahora tengo la versión ${APP_VER}.`);
+    poli.cheer(pick(ACT_FRASES, 1)[0]); // sin la versión: no le dice nada a un niño (dueña, 02-12); la versión queda en la portada y en el Rincón
   }, 400);
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   let primera = !navigator.serviceWorker.controller; // la primera vez que se abre, el service worker se instala: no es una actualización
