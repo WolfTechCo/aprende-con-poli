@@ -77,7 +77,8 @@
     short: ['#9aa0f2', '#6a6fe0', '#4146a8'], zap: ['#ffb3b3', '#ff6b6b', '#c94a4a'], medias: ['#ffffff', '#f0f2fa', '#c7cbe0'] };
   /* real: cabeza más proporcionada (dueña, 02-12: «más real y no tan grande», para que el metro calce): la cabeza se achica
      hacia el cuello (hs) y el cuerpo se alarga por tramos (Y): tronco ×1,25, piernas ×1,7, zapatos igual. Cabeza ≈ 27 % del alto */
-  const HS = .6, Yr = y => y <= 57 ? y : y <= 88 ? 57 + (y - 57) * 1.25 : y <= 110 ? 95.75 + (y - 88) * 1.7 : 133.15 + (y - 110);
+  /* término medio (dueña, 02-12): ni la cabeza original (≈ 46 % del alto) ni la «real» (≈ 27 %, se veía chica): ≈ 36 % */
+  const HS = .8, K1 = 1.12, K2 = 1.4, Yr = y => y <= 57 ? y : y <= 88 ? 57 + (y - 57) * K1 : y <= 110 ? 57 + 31 * K1 + (y - 88) * K2 : 57 + 31 * K1 + 22 * K2 + (y - 110);
   const ALTO = { top: real => real ? 57 - 53 * HS : 4, pie: real => real ? Yr(118.5) : 118.5 }; // del pelo a la suela
   function ninoD(g, vol = false, real = false) {
     const Y = real ? Yr : y => y, hs = real ? HS : 1, HT = real ? `translate(35 57) scale(${HS}) translate(-35 -57)` : '';
@@ -161,6 +162,25 @@
     + `<path d="M3.4 9.2H46V44.2H3.4Q3.4 44.2 3.4 41V12.4Q3.4 9.2 6.6 9.2Z" fill="url(#kg-azul)" stroke="${PAL.azul[3]}" stroke-width="1"/>` + `<path d="M5 10.4H45" stroke="#fff" stroke-width="1" opacity=".6"/>`
     + `<rect x="9" y="20" width="31" height="14" rx="3" fill="#fff" opacity=".92"/>` + arc('M52 15Q64 14 70 20', 1.8, .8)
     + (cara ? `<g transform="translate(24.5 27)">${face(0, 1.2)}</g>` : tx(24.5, 30.5, 8.5, 'GOMA', PAL.azul[3]));
+  /* chocolate 2 (dueña, 02-12: «muy bueno», pero el envoltorio era grueso como la funda de antes y le faltaban arrugas):
+     el papel rojo y el plateado casi del mismo alto que la tableta, con pliegues (rayas claras y oscuras) y bordes rotos */
+  function chocolate2(L) { const W0 = L * .6, H = 11, n = Math.max(2, Math.round((W0 - 4) / 11)), s2 = (W0 - 4) / n, id = `mo-mord2-${Math.round(L)}`;
+    const sq = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="#6b3a1c"/><path d="M${x} ${y + h}V${y + 1.2}Q${x} ${y} ${x + 1.2} ${y}H${x + w}L${x + w - 1.8} ${y + 1.8}H${x + 1.8}V${y + h - 1.8}Z" fill="#b97445"/>`
+      + `<path d="M${x + w} ${y}V${y + h - 1.2}Q${x + w} ${y + h} ${x + w - 1.2} ${y + h}H${x}L${x + 1.8} ${y + h - 1.8}H${x + w - 1.8}V${y + 1.8}Z" fill="#4a2410"/><rect x="${x + 1.8}" y="${y + 1.8}" width="${w - 3.6}" height="${h - 3.6}" rx=".8" fill="#8a4c26"/>`
+      + `<path d="M${x + 2.6} ${y + 3}H${x + w * .55}" stroke="#d9a070" stroke-width=".9" stroke-linecap="round" opacity=".8"/>`;
+    const Hw = H + .5, xa = W0 - 3, xr = W0 + 3; // el papel sobresale apenas medio punto
+    const roto = (x0, amp) => [-Hw, -7, -3.5, 0, 3.5, 7, Hw].map((y, i) => `L${x0 + (i % 2 ? amp : 0)} ${y}`).join('');
+    /* pliegues del envoltorio: pares de raya clara y oscura en diagonal, irregulares */
+    const pl = [[.12, -1], [.3, 1], [.5, -1], [.68, 1], [.86, -1]].map(([t, k]) => { const x = xr + 4 + (L - xr - 8) * t;
+      return `<path d="M${x} ${-Hw + .6}L${x + 2.4 * k} -2L${x - .6 * k} ${Hw - .6}" fill="none" stroke="#fff" stroke-width="1" opacity=".6" stroke-linejoin="round"/><path d="M${x + .9} ${-Hw + .6}L${x + 3.3 * k} -2L${x + .3 * k} ${Hw - .6}" fill="none" stroke="#7a1022" stroke-width=".8" opacity=".45" stroke-linejoin="round"/>`; }).join('');
+    const plata = [[0, -Hw, 3, -6, -1, -2], [1, -2, 4, 2, 0, 6], [-.5, 5, 3, Hw, 1, 9]].map(([a, y1, b, y2, c, y3]) => `<path d="M${xa + a} ${y1}L${xa + b + 2} ${y2}L${xa + c} ${y3}Z" fill="#fff" opacity=".55"/>`).join('');
+    return `<mask id="${id}"><rect x="-2" y="-14" width="${L + 4}" height="28" fill="#fff"/>${[[1.5, -8, 5.2], [7.5, -11.8, 4.4], [-1, -1.5, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#000"/>`).join('')}</mask>`
+      + `<g mask="url(#${id})">${gel(R(0, -H, W0 + 2, H * 2, 3), 'cafe', 1.2)}<rect x="1" y="${-H + 1}" width="${W0}" height="${H * 2 - 2}" rx="2.4" fill="#5a2e14"/>`
+      + Array.from({ length: n * 2 }, (_, i) => sq(2 + (i % n) * s2, i < n ? -H + 2 : .6, s2 - 1.2, H - 2.6)).join('') + '</g>'
+      + `<path d="M${xr + 1} ${-Hw}H${xa}${roto(xa, -1.6)}L${xr + 1} ${Hw}Z" fill="url(#kg-blanco)" stroke="#8f97b8" stroke-width=".7" stroke-linejoin="round"/>` + plata
+      + `<path d="M${L - 2} ${-Hw}H${xr}${roto(xr, 1.8)}L${L - 2} ${Hw}Q${L} ${Hw} ${L} ${Hw - 2}V${-Hw + 2}Q${L} ${-Hw} ${L - 2} ${-Hw}Z" fill="url(#kg-rojo)" stroke="${PAL.rojo[3]}" stroke-width=".8" stroke-linejoin="round"/>`
+      + `<rect x="${xr + 1.8}" y="-4" width="${L - xr - 1.8}" height="8" fill="url(#kg-amarillo)" opacity=".95"/>` + pl
+      + `<g transform="translate(${(xr + L) / 2 + 1} .3)">${face(0, .62, { sep: 3.2 })}</g>`; }
   /* ---------- lápiz ---------- */
   const lapiz1 = (cara) => // de lado, con sus caras del hexágono (3 franjas), virola metálica y la goma vista de lado
     `<ellipse cx="56" cy="27" rx="48" ry="2.6" fill="#3a2a5a" opacity=".14"/>` + gel(P('M4 8H14V22H4Q1 22 1 19V11Q1 8 4 8Z'), 'rosa', 1.2)
@@ -199,5 +219,5 @@
     s += `<rect x="40" y="${yb - 100 * U - 1.5}" width="34" height="3" fill="#ff4d64"/>` + tx(76, yb - 100 * U + 3, 8, '1 m', '#d42645', 'start');
     return `<rect x="38" y="${yb - 150 * U - 2}" width="38" height="${150 * U + 2}" rx="4" fill="none" stroke="#c7c9f0" stroke-width="1.4"/>` + s + kid(-6, yb) + ln(`M2 ${yb - 120 * U}H76`, '#45a826', 1.6, 'stroke-dasharray="4 3"') + tx(78, yb - 120 * U + 3, 7, 'tú: 1 m 20 cm', '#2a7414', 'start') + tx(20, yb + 10, 8, 'Tú'); }
 
-  window.BOC2 = { ALTO, goma1b, goma2b, ninoD, svg, ninoA, ninoB, ninoC, platano1, platano2, goma1, goma2, lapiz1, lapiz2, regla1, regla2, regla3 };
+  window.BOC2 = { chocolate2, ALTO, goma1b, goma2b, ninoD, svg, ninoA, ninoB, ninoC, platano1, platano2, goma1, goma2, lapiz1, lapiz2, regla1, regla2, regla3 };
 })();
