@@ -1,5 +1,6 @@
 /* Juega un capítulo de punta a punta (lección de inicio, los juegos de cada isla y el Gran Desafío) y comprueba que
-   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 6 = Medición) */
+   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 6 = Medición)
+   Responde también las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6). */
 const { chromium } = require('playwright');
 const N = +(process.argv[2] || 5);
 (async () => {
@@ -20,10 +21,17 @@ const N = +(process.argv[2] || 5);
   out.push('al actualizar (ya tenía todo): ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), badges: save.badges.slice().sort().join(), stars: totalStars() + '/' + maxStars() }))));
   out.push('con temas nuevos sin aprender: ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), todosAprendidos: TOPICS.every(T => T.learned()) }))));
   out.push('jugador nuevo: ' + JSON.stringify(await p.evaluate(() => { addProfile('Luis', 'o'); const r = { r: rankOf(), mente: medalsEarned().includes('mente'), n: medalsEarned().length }; switchProfile(root.order[0]); return r; })));
+  /* preguntas que se responden tocando el dibujo (calendario, meses…): la app no muestra la respuesta, así que se escucha
+     cada pregunta que se dibuja (choice) y se guarda qué hay que tocar; así se toca lo correcto, sin intentos al azar */
+  await p.evaluate(() => { const orig = choice; window.choice = (b, args) => { window.__tap = args.tap || null; return orig(b, args); }; });
+  const tapAns = () => p.evaluate(() => { const t = window.__tap; if (!t) return false;
+    const el = [...document.querySelectorAll(t.sel)].find(e => t.val(e) === t.ans); if (!el) return false;
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; });
   const play = async maxQ => {
     for (let q = 0; q < maxQ; q++) {
       await p.waitForTimeout(350);
-      const opts = await p.$$('.opt'); if (!opts.length) return q;
+      const opts = await p.$$('.opt');
+      if (!opts.length) { if (await p.$('.qwrap.tapq') && await tapAns()) { await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600); continue; } return q; }
       for (const o of opts) { const d = await o.evaluate(e => e.classList.contains('wrong') || e.classList.contains('right')); if (d) continue; await o.click({ timeout: 2000 }).catch(() => { }); await p.waitForTimeout(120); if (await p.evaluate(() => !!document.querySelector('.opt.right'))) break; }
       await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600);
     }
