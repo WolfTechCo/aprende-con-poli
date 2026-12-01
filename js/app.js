@@ -717,6 +717,11 @@ function render() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stepBack = null;
   $('#btnBack').hidden = !backTarget();
+  /* en los juegos de una isla no se retrocede: el botón de arriba es la islita y lleva a la isla (dueña, 30-11, opción A).
+     La flecha queda para «un paso atrás» (lecciones) y para volver a la pantalla anterior (mapa, premios…) */
+  const bb = $('#btnBack'), isleBtn = ['game', 'build', 'paint', 'hunt'].includes(cur.name) && FIG[cur.id] && typeof MG !== 'undefined';
+  if (!bb.dataset.arrow) bb.dataset.arrow = bb.innerHTML;
+  bb.innerHTML = isleBtn ? isleSvg() : bb.dataset.arrow; bb.classList.toggle('isle', !!isleBtn); bb.setAttribute('aria-label', isleBtn ? 'Volver a la isla' : 'Volver');
   $('#barSlot').innerHTML = ''; $('#barSlot2').innerHTML = '';
   $$('#app > .modal').forEach(m => m.remove());
   $('#app').classList.toggle('is-home', cur.name === 'welcome');

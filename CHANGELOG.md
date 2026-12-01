@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.4.11 — 2026-12-01 (archivos v49)
+**Cada símbolo con un solo significado** (dueña, opción A): la flecha es «un paso atrás» y la islita es «volver a la isla». En los juegos de una isla (preguntas de los capítulos 3 a 6, y Construye, Caza y Pinta de los capítulos 1 y 2) no se retrocede, así que el botón de arriba ahora es la islita (`render`, clase `isle` en `#btnBack`), en vez de una flecha que llevaba a la isla. En «Aprende» siguen la flecha y la islita junto a los puntitos. El Gran Desafío, el Taller y las demás pantallas mantienen la flecha (vuelven a la pantalla anterior). Revisión en 4 tamaños de todos los capítulos: sin fallas nuevas.
+
 ## 3.4.10 — 2026-11-30 (archivos v48)
 **Islita para volver a la isla desde «Aprende»** (dueña, 30-11; pendiente del 23-11): al inicio de los puntitos de avance de cada lección de isla va una isla Gel (palmera frondosa en un círculo de mar, `isleSvg` en `js/app.js`) que lleva directo a la isla. La flecha de arriba sigue retrocediendo un paso. En las lecciones de inicio de capítulo no aparece (vuelven al mapa). El botón tiene el alto de un puntito y el dibujo sobresale, así la fila no crece. Revisión en 6 tamaños (capítulos 1 a 6): las mismas fallas de antes en celulares chicos de los capítulos 1 a 3, ninguna nueva. «Otra vez» queda para la revisión de la app por fases.
 
