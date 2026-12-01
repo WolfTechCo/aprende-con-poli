@@ -762,7 +762,8 @@ function viewWelcome() {
     <div class="field" ${root.order.length ? 'hidden' : ''}><input id="nm" maxlength="14" placeholder="¿Cómo te llamas?" autocomplete="off"><button class="btn gold" id="go">¡Empezar!</button></div></div></div>`, 'welcome');
   // Recorrido: botón con texto en la esquina de arriba (en la portada está libre)
   // Rincón de adultos: al lado (debajo de las tarjetas no cabe en celular acostado). Crear jugadores se hace allí
-  $('#barSlot').innerHTML = '<button class="tourpill" id="bTour">🧭 Recorrido</button><button class="adultpill" id="bAdult">🔒 Adultos</button>';
+  $('#barSlot').innerHTML = '<button class="tourpill" id="bTour">🧭 Recorrido</button><button class="adultpill" id="bAdult">🔒 Adultos</button>' + (appInstalled() ? '' : '<button class="tourpill instpill" id="bInstall" aria-label="Instalar la app">📲<span class="tx"> Instalar</span></button>');
+  if ($('#bInstall')) $('#bInstall').onclick = () => { sfx.pop(); askInstall(() => go('welcome')); }; // se va solo cuando la app queda instalada
   $('#bTour').onclick = () => { sfx.pop(); startMapTour(() => go('welcome')); };
   $('#bAdult').onclick = () => go('adultos', { from: 'welcome' });
   // Novedades: botón redondo arriba, al lado del volumen
@@ -1601,5 +1602,16 @@ const boot = () => {
 };
 /* instalar la app: el navegador avisa cuando se puede (Chrome / Android) */
 let installPrompt = null;
+/* ¿la app ya está instalada? (abierta como app, sin la barra del navegador) */
+const appInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/* instalar: en Android/Chrome abre la instalación del navegador; si no se puede (iPhone, otros), muestra los pasos */
+async function askInstall(after) {
+  if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; if (after) after(); return; }
+  const ov = document.createElement('div'); ov.className = 'modal';
+  ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Instalar la app"><h2>📲 Instalar la app</h2>${INSTALL_STEPS}<button class="btn gold" id="mOk">Listo</button></div>`;
+  $('#app').appendChild(ov); $('#mOk', ov).onclick = () => { sfx.pop(); ov.remove(); };
+}
+const INSTALL_STEPS = `<p>Queda con su ícono en la pantalla de inicio y funciona sin internet.</p><ul class="psteps"><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar app</i> o <i>Agregar a la pantalla principal</i>.</li>
+  <li><b>iPad o iPhone (Safari):</b> botón Compartir → <i>Agregar a inicio</i>. En Apple la app instalada guarda su progreso aparte de Safari: usa el respaldo para pasarlo.</li></ul>`;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; });
 document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();

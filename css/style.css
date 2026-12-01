@@ -1744,3 +1744,12 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
 /* botón de arriba en los juegos: la islita en lugar de la flecha (llena el círculo, sin fondo blanco) */
 #btnBack.isle{background:transparent;box-shadow:none;padding:0}
 #btnBack.isle svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 #9fc3e0)}
+/* Rincón de adultos (01-12): guía de secciones en «Ayuda» y novedades dentro de la sección */
+.aguide{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.aguide li{display:flex;gap:10px;align-items:center}
+.aguide .ae{font-size:1.2em;width:1.6em;text-align:center}
+.aguide small{display:block;color:var(--ink2);font-weight:600}
+.apanel{min-width:0}  /* sin esto, un texto largo ensanchaba el panel y se cortaba a la derecha (tablet) */
+.apanel .ncard{margin:10px 0;box-shadow:0 4px 0 #dfe2f0}
+/* portada en celular: «Instalar» solo con su ícono, para que quepan los botones de la barra */
+@media (max-width:500px){.instpill .tx{display:none}.instpill{padding-left:10px;padding-right:10px}}
