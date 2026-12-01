@@ -6,10 +6,11 @@
    ========================================================= */
 const APPVER = '3.4.4';
 const NEWS = [
-  /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.4.7. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */
+  /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.5.0. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */
   { v: '3.4.4', date: '2026-11-30', items: [
     ['📏', 'Capítulo 6: Medición', 'Calendario, fechas, reloj digital, cuánto tiempo pasa y medir con clips y regla.'],
     ['🧩', 'Crea tus patrones', 'Dos islas nuevas en Patrones: se arman patrones y secuencias.'],
+    ['👀', 'La medición se ve', 'Las cosas que se miden en cm y m aparecen junto a la regla o junto a ti y un metro. En las lecciones se toca cada parte: el día, la hora, cada centímetro.'],
     ['🗓️', 'El calendario se toca', 'Las fechas se responden tocando el día. Si hay error, Poli muestra dónde mirar.'],
     ['🚦', 'Aprende, juega y avanza', 'En cada isla primero va «Aprende». La isla siguiente se abre al ganar un juego. Lo que ya estaba abierto sigue abierto.'],
     ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, una islita para volver a la isla, dibujos más tiernos y Poli lee mejor las horas.'],

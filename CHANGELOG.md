@@ -6,6 +6,16 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.0 — 2026-12-01 (archivos v53)
+**Medición que se ve** (prioridad de la dueña, 01-12; pendientes 8 a 12, 14 y 48). Publicado solo en pruebas.
+- **Dibujos nuevos** (`js/medicion-dibujos.js`, `MO`): cuaderno, goma, clip, mano, hoja, cuchara, zapato, plátano; puerta, bus, cama, árbol, pizarra, patio, cancha, pasillo y piscina, más una niña o niño de 1 m 20 y un metro de referencia. Estilo Gel con la forma de cada cosa; los seres vivos en una sola silueta (`uni`: un contorno y los colores recortados adentro). Cada dibujo sabe su medida real (`real`, `dim`).
+- **cm y m con la cosa dibujada** (opción A de 3): en «¿Con qué medirías…?» lo chico aparece sobre una regla justa (10, 15, 20 o 30 cm; de pie si es alto) y lo grande junto a ti y al metro, a escala (`MO.escena`); los lugares llevan a la persona adentro. En «¿Qué mide más / menos de 1 metro?» arriba va el metro junto a ti y cada respuesta lleva su dibujo (`.opt.mpic`). Las opciones B (lupa) y C (sola) quedan en `MO_MODO`.
+- **Pieza «Mira aquí»** (`js/mira.js`, `miraAqui`): resalta una parte con un aro que late y una burbuja; al tocarla queda el marco verde que se dibuja despacio y sigue la siguiente. Estilos A (elegido), B (foco) y C (manito) en `MIRA_ESTILO`. Los marcos siguen al dibujo si este se mueve.
+- **Lecciones que se tocan:** fechas (día, mes y año de la fecha corta), reloj (la hora y los minutos; 00 en punto y 30 y media; hora y minutos en `tspan` `.chh`/`.cmm`), cuánto pasa (relojes en fila con «+ media hora» en cada salto; 9 → 10 → 11 sumando «1 hora», «2 horas»), cm y m (tocar cada espacio de 1 centímetro en la regla, `ruler({ seg })`; palabras completas; el metro junto a ti; lo chico en cm y lo grande en m).
+- **Medir con objetos en los dos sentidos:** «con algo más grande salen menos» (`unidadQ`, 4 pares de unidades, objetos al azar y las dos unidades dibujadas juntas con `MD.unitPair`); la lección muestra los dos sentidos con objetos que cambian.
+- **Chocolate nuevo:** tableta con cuadritos en relieve, mordida, papel plateado y envoltorio abierto con franja dorada.
+- Novedades: una línea más en la tarjeta de la entrega 5 (sin subir `APPVER`). Revisión completa del capítulo 6 en 9 tamaños: PASA (0 fallas); `preguntas.js`, `voz.js` y `actualizar.js` ok.
+
 ## 3.4.13 — 2026-12-01 (archivos v52)
 Rincón de adultos más directo (pedido de la dueña).
 - **Novedades:** se ven directo en la sección (tarjetas por fecha), sin un texto y un botón para ir a otra pantalla.

@@ -171,7 +171,7 @@ const MO = (() => {
   const LUGAR = ['patio', 'cancha', 'pasillo', 'piscina'];
   /* regla de 30 cm (u unidades por cm), acostada o de pie; números cada 5 */
   function regla30(x, y, u, vert = false, n = 30) {
-    const L = n * u, Wd = Math.max(16, u * 2.4), c = PX.amarillo[3];
+    const L = n * u, Wd = Math.max(16, Math.min(34, u * 1.6)), c = PX.amarillo[3]; // grosor con tope: con reglas cortas no se pone gorda
     let g = vert ? gl(R(x, y - L - 6, Wd, L + 12, 4), 'amarillo', 1.2) : gl(R(x - 6, y, L + Wd * 1.3 + 8, Wd, 4), 'amarillo', 1.2);
     for (let i = 0; i <= n; i++) { const t = i % 5 ? Wd * .26 : Wd * .46;
       g += vert ? ln(`M${x + Wd} ${y - i * u}h${-t}`, c, i % 5 ? .8 : 1.2) : ln(`M${x + i * u} ${y}v${t}`, c, i % 5 ? .8 : 1.2);
@@ -190,7 +190,7 @@ const MO = (() => {
         const W = 30 + wcm * u + 12, H = n * u + 22, yb = H - 8;
         return svg(W, H, regla30(4, yb, u, true, n) + place(k, 34, yb, s * u), 'mob esc escA');
       }
-      const W = n * u + 30 + u * 2.6, oh = hcm * u, H = oh + 30 + u * .6, yb = oh + 6;
+      const W = n * u + 30 + Math.min(34, u * 1.6) * 1.4, oh = hcm * u, H = oh + Math.max(16, Math.min(34, u * 1.6)) + 14, yb = oh + 6;
       return svg(W, H, place(k, 12, yb, s * u) + regla30(12, yb + 2, u, false, n), 'mob esc escA');
     }
     /* junto a ti y al metro (y a la cosa, a escala) */

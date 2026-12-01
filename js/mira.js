@@ -18,7 +18,8 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     const x = r.left - B.left - pad, y = r.top - B.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
     Object.assign(box.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
     if (bub) { const up = y > 54; bub.classList.toggle('abajo', !up);
-      Object.assign(bub.style, { left: Math.max(4, Math.min(B.width - 4, x + w / 2)) + 'px', top: (up ? y - 8 : y + h + 8) + 'px' }); }
+      const hw = (bub.offsetWidth || 0) / 2 + 4; // la burbuja entera dentro de la pantalla
+      Object.assign(bub.style, { left: Math.max(hw, Math.min(B.width - hw, x + w / 2)) + 'px', top: (up ? y - 8 : y + h + 8) + 'px' }); }
   };
   const boxes = [];
   const redo = () => boxes.forEach(([box, bub, el]) => el.isConnected && place(box, bub, el));
@@ -35,7 +36,7 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
       + (estilo === 'C' ? `<svg class="mano" viewBox="0 0 40 44"><path d="M14 42C9 36 3 30 2 25C1 21 5 19 8 22L12 26V6C12 2 18 2 18 6V18C18 15 24 15 24 18V20C24 17 30 17 30 20V22C30 19 36 19 36 23V32C36 38 32 42 28 42Z" fill="#ffd4bc" stroke="#b86e50" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 8Q15 5 16 8" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>` : '');
     bub.className = 'mbub'; bub.innerHTML = it.label;
     if (soloUna) boxes.forEach(([, bb]) => bb.classList.add('ida')); // partes muy juntas (la regla): queda solo la burbuja nueva
-    lay.append(box, bub); boxes.push([box, bub, it.el]); place(box, bub, it.el);
+    lay.append(box, bub); boxes.push([box, bub, it.el]); place(box, bub, it.el); requestAnimationFrame(() => place(box, bub, it.el));
     it.el.classList.add('mira-el');
     if (it.say) poli.say(it.say);
     const tap = e => { if (e) e.stopPropagation(); if (box.classList.contains('got')) return;
