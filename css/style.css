@@ -1767,3 +1767,39 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
   #app.stage .stepbody .qwrap .opt.mpic{font-size:clamp(14px,min(5cqh,2.4cqw),30px)}
   #app.stage .stepbody .qwrap .opt.mpic svg.mg.mopt{height:min(30cqh,12cqw)}
 }
+
+/* ---------- «Mira aquí» (js/mira.js): resaltar una parte, Poli la nombra y se toca para seguir ---------- */
+.stepbody:has(>.mira){position:relative}
+.mira{position:absolute;inset:0;pointer-events:none;z-index:5}
+.mira .mbox{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;margin:0;border-radius:16px;cursor:pointer;box-shadow:none;min-width:0;min-height:0}
+.mira .mbox>svg:first-child{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mira .mfr{fill:rgba(255,226,120,.16);stroke:#ffb400;stroke-width:4.5;stroke-dasharray:7 5;stroke-linecap:round}
+.mira .mbox.got .mfr{fill:rgba(126,214,80,.12);stroke:#45a826;stroke-dasharray:100;stroke-dashoffset:100;animation:gfr 1.1s ease-out forwards}
+.mira .mbub{position:absolute;translate:-50% -100%;background:#fff;color:var(--ink);font-weight:800;font-size:clamp(15px,min(3.4vw,3.6vh),30px);line-height:1.15;padding:.18em .7em;border-radius:99px;box-shadow:0 4px 0 #ffb400,0 6px 14px rgba(43,45,110,.2);white-space:nowrap;animation:mbubin .35s ease both;z-index:2}
+.mira .mbub::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.mira .mbub.abajo{translate:-50% 0}
+.mira .mbub.abajo::after{bottom:auto;top:-8px;border:8px solid transparent;border-bottom-color:#fff;border-top:0}
+.mira .mbub.got{box-shadow:0 4px 0 #45a826,0 6px 14px rgba(43,45,110,.2);color:#2a7414}
+@keyframes mbubin{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.miraA .mbox:not(.got){animation:mlate 1.1s ease-in-out infinite}
+.miraA .mbox:not(.got)::after{content:'';position:absolute;inset:0;border-radius:16px;animation:mping 1.1s ease-out infinite}
+@keyframes mlate{50%{scale:1.07}}
+@keyframes mping{from{box-shadow:0 0 0 0 rgba(255,180,0,.65)}to{box-shadow:0 0 0 18px rgba(255,180,0,0)}}
+.stepbody:has(>.miraB:not(.fin)){overflow:hidden}
+.miraB .mbox:not(.got){box-shadow:0 0 0 200vmax rgba(26,18,52,.5);transition:box-shadow .4s}
+.miraB .mbox .mfr{fill:none}
+.miraC .mano{position:absolute;right:-26px;bottom:-34px;width:42px;height:46px;animation:mmano .8s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(43,45,110,.25))}
+.miraC .mbox.got .mano{display:none}
+@keyframes mmano{50%{translate:-5px -7px}}
+@media (prefers-reduced-motion:reduce){.mira .mbox,.mira .mbox::after,.miraC .mano{animation:none!important}.mira .mbox.got .mfr{animation:none;stroke-dashoffset:0}}
+.fecha .fp{display:inline-block;padding:0 .1em}
+#app.stage .fecha.fgr{font-size:clamp(40px,min(14cqh,17cqw),140px);letter-spacing:.06em}
+@container (orientation:landscape){#app.stage .fecha.fgr{font-size:clamp(36px,min(22cqh,10cqw),140px)}}
+@container (orientation:portrait){#app.stage .stepbody>.col .clk2.clk3 svg.mg{--mw:27cqw;--H:24cqh} #app.stage .stepbody>.col .clk2.clk3{gap:1cqw} #app.stage .stepbody>.col .clk2.clk3 .mrot{font-size:5cqw}}
+.mira .mbub.ida{visibility:hidden}
+svg .rseg{cursor:pointer}
+svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
+.mbig.mcm small{font-size:.55em;opacity:.7}
+#app.stage .stepbody .mmet .panel svg.escR.mg{--H:52cqh;--mw:40cqw}
+#app.stage .stepbody .mbig.mcm{font-size:clamp(24px,min(7cqh,8cqw),60px);line-height:1.1}
+@container (orientation:portrait){#app.stage .stepbody .mmet{flex-direction:column} #app.stage .stepbody .mmet .panel svg.escR.mg{--H:36cqh;--mw:80cqw}}
