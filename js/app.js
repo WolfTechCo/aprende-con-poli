@@ -1597,8 +1597,9 @@ const boot = () => {
      ya quedan guardados); con dos o más, la portada para que cada niño toque su tarjeta */
   if (root.order.length === 1 && root.cur && save.g) cur = { name: 'map' };
   initBg(); updateVoiceIcon(); render();
-  // modo sin internet (solo cuando la app está publicada, no al abrir el archivo directo)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  // modo sin internet y actualizarse sola (js/actualiza.js; solo cuando la app está publicada, no al abrir el archivo directo)
+  if (typeof actIniciar === 'function') actIniciar();
+  else if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
 };
 /* instalar la app: el navegador avisa cuando se puede (Chrome / Android) */
 let installPrompt = null;

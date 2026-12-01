@@ -6,6 +6,33 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.5.9 — 2026-12-02 (archivos v62)
+Después de actualizarse, Poli ya no dice la versión (no tiene sentido para un niño; dueña, 02-12): dice una frase entretenida sorteada (`ACT_FRASES` en js/actualiza.js). La versión sigue en el rincón de la portada y en el Rincón de adultos. Solo pruebas.
+
+## 3.5.8 — 2026-12-02 (archivos v61)
+Segundo arreglo del descuadre al actualizarse (solo pruebas). La captura de la dueña mostró que **no era zoom**: la página estaba a su tamaño normal, pero la app quedaba **más alta que el teléfono** (la franja de Poli cortada abajo) en la app instalada en Android, después de recargarse. Ahora el alto de la app se mide con JavaScript (`--appH` = `innerHeight`, en js/actualiza.js) al abrir, a los 0,15 / 0,5 / 1,2 / 2,5 s y al cambiar el tamaño o girar, en vez de confiar solo en `100dvh`. No se reproduce en el emulador: confirmar en el celular.
+
+## 3.5.7 — 2026-12-02 (archivos v60)
+Arreglo que encontró la dueña (solo pruebas): **después de actualizarse, en la app instalada (Android) la portada quedaba agrandada**, con la mitad de la franja de Poli fuera de la pantalla, y el zoom con los dedos la movía.
+- **Causa (probable, no se reproduce en el emulador):** la app dejaba hacer zoom con los dedos y, al recargar, Android recuerda el zoom y el desplazamiento de antes.
+- **Arreglo:** sin zoom con los dedos ni doble toque dentro de la app (`maximum-scale=1, user-scalable=no` en `index.html` y `touch-action:pan-x pan-y` en `body`; la lupa de accesibilidad del sistema sigue funcionando); al recargar no se recuerda el desplazamiento (`history.scrollRestoration = 'manual'`) y se parte desde arriba.
+- «¿Quién va a jugar?» un poco más chico en celular acostado (la portada se pasaba 1 px).
+- Pendiente aparte: el Repaso en celular bajo acostado se pasa 9 px con algunas preguntas (al azar; 1 de 5 pasadas).
+
+## 3.5.6 — 2026-12-02 (archivos v59)
+Portada (dueña, solo pruebas): «¿Quién va a jugar?» ya no sale en negro: blanco con sombra violeta, como los títulos de la portada (`.home p.who`).
+
+## 3.5.5 — 2026-12-02 (archivos v58)
+Pedidos de la dueña (solo pruebas): la **versión en la portada**, chica y tenue en el rincón de abajo a la derecha (`.vertag`); el aviso «Actualizando Poli…» con **tarjeta blanca** (`ACT_ESTILO = 'A'`). Sirve también para ver la actualización automática en el celular (de la 3.5.4 a la 3.5.5).
+
+## 3.5.4 — 2026-12-02 (archivos v57)
+**La app se actualiza sola** (pedido de la dueña; solo pruebas). Archivo nuevo `js/actualiza.js`.
+- Al abrir y al volver a la app, revisa por detrás si hay una versión nueva; si no hay (o no hay internet), sigue como si nada.
+- Si hay, se aplica en un momento seguro: portada, mapa o al entrar a una isla; nunca dentro de una lección, un juego, el Gran Desafío o el Repaso (espera a que se salga). Aviso «Actualizando Poli…» de 1,7 s sin poder tocar nada (estilos A tarjeta blanca, B sobre violeta, C tarjeta de color; armado el B, `ACT_ESTILO`), recarga, vuelve a la misma pantalla y Poli dice «¡Me actualicé! Ahora tengo la versión X».
+- Rincón de adultos, Ayuda: se ve la versión (`APP_VER` y los archivos `v`) y hay un botón «Buscar actualización».
+- Probado con dos versiones servidas en el computador: primera vez sin aviso; sin versión nueva, nada; versión nueva en mitad de una lección, espera; al entrar a la isla, aviso, recarga y vuelve a la isla con la versión nueva.
+- Regla nueva en `CLAUDE.md` («Publicar una versión», punto 1): subir también `APP_VER`.
+
 ## 3.5.3 — 2026-12-02 (archivos v56)
 **En producción** (pedido de la dueña): reúne la 3.5.0 a la 3.5.3, «Medición que se ve».
 - «Mira aquí»: el marco aparece **mientras** Poli dice qué tocar (antes del «tócalo»), y acepta el toque recién cuando Poli termina (`esperaPoli`, js/mira.js: a diferencia de `afterSay`, tocar la pantalla no la adelanta). Un toque apurado no hace nada y Poli no se corta. Antes el marco aparecía después y se sentía la espera, sobre todo en el reloj.

@@ -65,7 +65,7 @@ Nunca dar por hecho que «lo último» está en `main`.
   respaldos) se limpian (`cleanName`, `cleanProfile`).
 
 ## Publicar una versión
-1. Subir `?v=` en `index.html` **y** `VERSION` en `sw.js` (deben coincidir); si hay un archivo JS nuevo, agregarlo a `FILES` en `sw.js`.
+1. Subir `?v=` en `index.html` **y** `VERSION` en `sw.js` (deben coincidir) y `APP_VER` en `js/actualiza.js` (la versión X.Y.Z que se ve en el Rincón de adultos y que Poli dice al actualizarse); si hay un archivo JS nuevo, agregarlo a `FILES` en `sw.js`.
 2. La clave del progreso `poligonos-magicos-v1` **no se cambia nunca** (guarda todos los perfiles).
 3. **Lo ganado nunca se pierde** (prometido a las familias en la 3.1.0; dueña, 29-11-2026: nunca quitar estrellas ni stickers para que rehagan algo).
    - **Agregar** islas o capítulos: no hay que hacer nada. Para quien ya jugaba salen con «¡Nuevo!» en el mapa (`save.isles`, `knowIsles`) y el Gran Desafío ya jugado sigue abierto con sus estrellas y dice «¡Nuevo!» (`save.chalN`).
@@ -77,5 +77,5 @@ Nunca dar por hecho que «lo último» está en `main`.
 ## Archivos
 - `js/app.js`: base (guardado y perfiles, navegación, Poli, voz, mapa, portada) y capítulos 1–2.
 - `js/numeros.js`: capítulo 3 · `js/patrones.js` y `js/patrones-crear.js`: capítulo 4 · `js/multiplicacion.js`: capítulo 5 · `js/medicion.js`: capítulo 6 · `js/premios.js`: Mis premios y stickers · `js/medallas.js`: racha y medallas · `js/guardarropa.js`: ropa de Poli · `js/diploma.js`
-- `js/repaso.js`: Repaso, Mi avance, respaldo y `cleanProfile` · `js/adultos.js`: Rincón de adultos · `js/opinion.js`: reporte de uso y opinión · `js/novedades.js` · `js/recorrido.js`.
+- `js/repaso.js`: Repaso, Mi avance, respaldo y `cleanProfile` · `js/adultos.js`: Rincón de adultos · `js/opinion.js`: reporte de uso y opinión · `js/novedades.js` · `js/recorrido.js` · `js/actualiza.js`: se actualiza sola en un momento seguro · `js/mira.js`: pieza «Mira aquí».
 - `css/style.css`: estilos; las reglas por tamaño de pantalla están al final.

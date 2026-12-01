@@ -111,7 +111,8 @@ const SECBODY = {
     <p class="fbhint">Esto es lo que se compartiría:</p><textarea id="fbRep" readonly rows="6" aria-label="Reporte que se compartiría"></textarea>
     <div class="pbtns">${FEEDBACK_MAIL ? '<button class="btn sm gold" id="bFbMail">Enviar por correo</button>' : ''}<button class="btn sm green" id="bFbCopy">Copiar reporte</button><button class="btn sm ghost" id="bFbFile">Guardar archivo</button></div>`,
   /* ayuda (antes «Recorridos»): el recorrido del mapa y una guía corta de este rincón, que no tiene recorrido (es sobrio) */
-  help: () => `<h3>Ayuda</h3><div class="splitrow"><p><b>Recorrido del mapa:</b> Poli muestra los capítulos, las islas, el menú «+» y las estrellas.</p><button class="btn sm ghost" id="bTourMap" ${root.cur ? '' : 'disabled'}>🧭 Ver recorrido</button></div>
+  help: () => `<h3>Ayuda</h3><div class="splitrow"><p><b>Versión ${typeof APP_VER !== 'undefined' ? APP_VER : ''}</b>${typeof APP_FILES !== 'undefined' && APP_FILES ? ` <small>(archivos v${APP_FILES})</small>` : ''}<br><small id="actMsg">La app se actualiza sola cuando hay una versión nueva.</small></p><button class="btn sm ghost" id="bAct">🔄 Buscar actualización</button></div>
+    <div class="splitrow"><p><b>Recorrido del mapa:</b> Poli muestra los capítulos, las islas, el menú «+» y las estrellas.</p><button class="btn sm ghost" id="bTourMap" ${root.cur ? '' : 'disabled'}>🧭 Ver recorrido</button></div>
     <h3>Qué hay en este rincón</h3><ul class="aguide">${aSecs().filter(x => x[0] !== 'help').map(([, e, t, d]) => `<li><span class="ae">${e}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
     <p class="anote">El rincón tiene candado para que solo entren adultos. Nada de lo que hay aquí sale del dispositivo.</p>`,
 };
@@ -129,7 +130,14 @@ function viewAdultos() {
   $('#barSlot2').innerHTML = '';
   ({ kids: wireKids, backup: wireBackup, opinion: wireOpinion,
     install: () => { if ($('#bInst')) $('#bInst').onclick = () => askInstall(() => aGo({ sec: appInstalled() ? 'kids' : 'install' })); },
-    help: () => { if ($('#bTourMap')) $('#bTourMap').onclick = () => { sfx.pop(); startMapTour(() => go('map')); }; } }[sec] || (() => { }))(el);
+    help: () => { if ($('#bTourMap')) $('#bTourMap').onclick = () => { sfx.pop(); startMapTour(() => go('map')); };
+      /* buscar actualización: si hay, se aplica aquí mismo (el Rincón es un momento seguro); si no, avisa que está al día */
+      if ($('#bAct')) $('#bAct').onclick = () => { sfx.pop(); const m = $('#actMsg'), b = $('#bAct'); b.disabled = true; m.textContent = 'Buscando…';
+        if (typeof actBuscar !== 'function' || !navigator.onLine) { m.textContent = 'Sin internet: se buscará la próxima vez.'; b.disabled = false; return; }
+        actBuscar().then(() => setTimeout(() => { if (!m.isConnected) return;
+          const r = ACT.reg, nueva = ACT.pend || (r && (r.installing || r.waiting));
+          if (nueva) { m.textContent = 'Hay una versión nueva: se instala ahora.'; ACT.pend = true; ACT.yendo = false; setTimeout(() => { if (ACT.yendo) return; ACT.yendo = true; try { sessionStorage.setItem(ACTKEY, JSON.stringify({ name: 'map' })); } catch (e) { } actAviso(); setTimeout(() => location.reload(), 1700); }, 1500); }
+          else { m.textContent = `Estás al día: versión ${APP_VER}.`; b.disabled = false; } }, 1200)); }; } }[sec] || (() => { }))(el);
   if (cur.msg) aMsg(cur.msg), delete cur.msg;
   if (cur.edit) setTimeout(() => $(`.krow[data-id="${cur.edit}"]`)?.scrollIntoView({ block: 'nearest' }), 30);
 }
