@@ -15,28 +15,29 @@ const COMUN = `
 .welcome .tagline{background:rgba(255,255,255,.82);color:var(--violet-d);box-shadow:none}
 .home .whobox{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:26px;padding:8px 14px 0;max-width:100%}
 .home .whobox p.who{text-shadow:none;margin:2px 0 0}`;
+/* sobre la A, sin la tarjeta blanca detrás de los jugadores (dueña, 01-12): tres formas de mostrar «¿Quién va a jugar?» */
+const CIELO = COMUN + `
+.hero .orb{opacity:.8;filter:none}
+.hero .orb svg *{fill:#fff!important;stroke:#fff!important}
+.home .whobox{background:none;box-shadow:none;padding:0}`;
 const OPC = {
   hoy: '',
-  A: COMUN + `
-.hero .orb{opacity:.8;filter:none}
-.hero .orb svg *{fill:#fff!important;stroke:#fff!important}
-.home .whobox{background:#fff;box-shadow:0 6px 0 #c7c9f0,0 12px 24px rgba(43,45,110,.14)}
-.home .whobox p.who{color:var(--violet-d)}
-.home .whobox .kid{background:#f3f0ff;box-shadow:0 4px 0 #d9d2ff}`,
-  B: COMUN + `
-.hero .orb{opacity:.8;filter:none}
-.hero .orb svg *{fill:#fff!important;stroke:#fff!important}
-.home .whobox{background:var(--violet);box-shadow:0 6px 0 var(--violet-d),0 12px 24px rgba(43,45,110,.2)}
-.home .whobox p.who{color:#fff}
-.home .whobox .kid{background:#fff;box-shadow:0 4px 0 var(--violet-d)}`,
-  C: COMUN + `
-.hero .orb{display:none}
-.home .txt{background:#fff;border-radius:30px;padding:14px 20px 6px;box-shadow:0 6px 0 #c7c9f0,0 14px 28px rgba(43,45,110,.15)}
-.home h2{color:var(--violet);text-shadow:0 4px 0 #d9d2ff}
-.welcome .tagline{background:#f3f0ff}
-.home .whobox{padding-top:0}
-.home .whobox p.who{color:var(--violet-d)}
-.home .whobox .kid{background:#f3f0ff;box-shadow:0 4px 0 #d9d2ff}`,
+  /* A1: la pregunta como título (blanco con sombra morada, como «Aprende con Poli») y los niños como avatares grandes, sin tarjeta */
+  A1: CIELO + `
+.home .whobox p.who{color:#fff;font-size:clamp(22px,min(3.4vw,4.4vh),36px);text-shadow:0 4px 0 var(--violet-d),0 8px 0 rgba(79,54,168,.28),0 12px 18px rgba(43,45,110,.25)}
+.home .whobox .kid{background:none;box-shadow:none;padding:2px 6px}
+.home .whobox .kid .av{width:clamp(58px,9vh,84px);height:clamp(58px,9vh,84px);font-size:clamp(30px,4.6vh,44px);border:5px solid #fff;box-shadow:0 6px 0 rgba(79,54,168,.35)}
+.home .whobox .kid b{background:#fff;color:var(--violet-d);border-radius:99px;padding:0 .7em;margin-top:5px;text-shadow:none;box-shadow:0 3px 0 #c7c9f0}
+.home .whobox .kid small{color:#ffd23c;text-shadow:0 2px 0 var(--violet-d)}`,
+  /* A2: la pregunta en un banderín morado (cinta con las puntas cortadas); las tarjetas de siempre */
+  A2: CIELO + `
+.home .whobox p.who{background:var(--violet);color:#fff;padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))}`,
+  /* A3: la pregunta sobre una nubecita blanca (va con el cielo); las tarjetas de siempre */
+  A3: CIELO + `
+.home .whobox p.who{position:relative;isolation:isolate;background:#fff;color:var(--violet-d);border-radius:999px;padding:.18em 1.1em .14em;margin-top:1em;box-shadow:0 5px 0 #c7c9f0}
+.home .whobox p.who::before,.home .whobox p.who::after{content:"";position:absolute;z-index:-1;background:#fff;border-radius:50%}
+.home .whobox p.who::before{width:1.9em;height:1.9em;top:-.95em;left:16%}
+.home .whobox p.who::after{width:2.5em;height:2.5em;top:-1.3em;right:18%}`,
 };
 (async () => {
   const b = await chromium.launch(), shots = [];
