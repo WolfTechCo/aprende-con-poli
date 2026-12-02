@@ -378,7 +378,7 @@ function relojQ(type) {
       opts: shuffle([[hh, m2, M.ap], [hh, m2, other], [h2, m2, M.ap]]).map(([a, b, c]) => ({ html: dt(a, b, c), ok: a === hh && c === M.ap, say: `¡Sí! ${cap(horaW(hh, m2))} ${w} es ${hora(hh, m2)} ${M.ap}.`, hint: `${cap(w)} es ${M.ap}. Fíjate también en la hora.` })) };
   }
   // datos: 1 día = 24 horas, 1 hora = 60 minutos, media hora = 30 minutos
-  const F = pick([['¿Cuántas horas tiene un día?', 24, [12, 30, 60], 'Un día completo, de noche a noche, tiene 24 horas.'], ['¿Cuántos minutos tiene una hora?', 60, [30, 24, 100], 'Una hora tiene 60 minutos.'], ['¿Cuántos minutos son media hora?', 30, [60, 15, 50], 'Media hora es la mitad de 60: 30 minutos.']], 1)[0];
+  const F = pick([['¿Cuántas horas tiene un día?', 24, [12, 30, 60], 'Un día completo, de noche a noche, tiene 24 horas.'], ['¿Cuántos minutos tiene una hora?', 60, [30, 24, 100], 'Una hora tiene 60 minutos.'], ['¿Cuántos minutos son media hora?', 30, [60, 15, 50], 'Media hora es la mitad de 60, o sea 30 minutos.']], 1)[0];
   return { prompt: F[0], shape: shp(MD.clock(h, mi, { col })), opts: shuffle([F[1], ...pick(F[2], 2)]).map(v => ({ html: v, ok: v === F[1], say: `¡Sí! ${F[3]}`, hint: F[3] })) };
 }
 
@@ -416,8 +416,8 @@ function objetoQ(type) {
   const k = pick(MD.LONG_K, 1)[0], [art, nm] = MD.LONG_NAME[k], u = pick(['clip', 'goma', 'cubo'], 1)[0], [u1, uN] = MD.UNAME[u];
   if (type === 'cuenta') {
     const n = rnd(3, 8);
-    return { prompt: `¿Cuántos ${uN} mide ${art}?`, shape: shp(MD.measure(k, n, u, { u: u === 'cubo' ? 24 : 30 })),
-      opts: nOpts(n, [n + 1, n - 1, n + 2], `¡Sí! ${cap(art)} mide ${n} ${uN}.`, `Cuenta los ${uN} de una punta a la otra.`) };
+    return { prompt: `¿${u === 'goma' ? 'Cuántas' : 'Cuántos'} ${uN} mide ${art}?`, shape: shp(MD.measure(k, n, u, { u: u === 'cubo' ? 24 : 30 })),
+      opts: nOpts(n, [n + 1, n - 1, n + 2], `¡Sí! ${cap(art)} mide ${n} ${uN}.`, `Cuenta ${u === 'goma' ? 'las' : 'los'} ${uN} de una punta a la otra.`) };
   }
   if (type === 'comp') { // dos objetos medidos con lo mismo: ¿cuál es más largo?
     const [k1, k2] = pick(MD.LONG_K, 2), a = rnd(3, 7); let b = rnd(3, 7); if (b === a) b = a + pick([-2, 2], 1)[0];
@@ -436,7 +436,7 @@ function unidadQ(k, haciaMenos = Math.random() < .5) {
   const [, aN] = MD.UNAME[a], [, bN] = MD.UNAME[b];
   const [ya, yaN, yaU, otro, otroN] = haciaMenos ? [n, aN, a, b, bN] : [m, bN, b, a, aN];
   const fem = otro === 'goma';
-  return { prompt: `Ahora lo medimos con ${otroN}. ¿Salen más o menos?`, voice: `${cap(art)} mide ${ya} ${yaN}. Si lo medimos con ${otroN}, ¿salen más o menos?`, cls: 'txt vopt',
+  return { prompt: `Ahora ${/^la /.test(art) ? 'la' : 'lo'} medimos con ${otroN}. ¿Salen más o menos?`, voice: `${cap(art)} mide ${ya} ${yaN}. Si ${/^la /.test(art) ? 'la' : 'lo'} medimos con ${otroN}, ¿salen más o menos?`, cls: 'txt vopt',
     shape: `<div class="nshape mcomp">${mlab(MD.measure(k, ya, yaU, { u: haciaMenos ? us : us * r }), `${cap(art)} mide ${ya} ${yaN}`)}${mlab(MD.unitPair(a, b, us, r), `1 ${MD.UNAME[b][0]} = ${r} ${aN}`)}</div>`,
     opts: [['Más de ' + ya, !haciaMenos], ['Menos de ' + ya, haciaMenos], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok,
       say: haciaMenos ? `¡Sí! ${fem ? 'Las' : 'Los'} ${otroN} son más grandes: caben menos veces. Salen ${m}.` : `¡Sí! Los ${otroN} son más chicos: caben más veces. Salen ${n}.`,
@@ -459,18 +459,18 @@ function cmQ(type) {
     return { prompt: `¿Con qué medirías ${t}?`, cls: 'txt', shape: shp(MO.escena(ob, MO_MODO)),
       opts: [['Centímetros (cm)', 'cm'], ['Metros (m)', 'm']].map(([h, x]) => ({ html: h, ok: x === u, say: u === 'm' ? '¡Sí! Las cosas grandes se miden en metros.' : '¡Sí! Las cosas chicas se miden en centímetros.', hint: 'Lo chico se mide en centímetros y lo grande en metros.' })) };
   }
-  // metro: 1 m = 100 cm, más o menos de 1 metro
+  // metro: 1 m = 100 cm, más o menos que 1 metro (se compara con «que», como el peso)
   if (Math.random() < .35) return { prompt: '¿Cuántos centímetros tiene 1 metro?', shape: shp(MD.ruler(10, {}), '1 m = ? cm'),
     opts: shuffle([100, 10, 50]).map(v => ({ html: v, ok: v === 100, say: '¡Sí! 1 metro tiene 100 centímetros.', hint: 'Un metro es largo: tiene 100 centímetros.' })) };
   const a = pick([20, 30, 40, 50, 60, 70], 1)[0], b = pick([20, 30, 40, 50, 60], 1)[0], s = a + b;
   if (s === 100) return cmQ('metro');
-  return { prompt: '¿Más o menos de 1 metro?', voice: `Juntamos ${a} centímetros y ${b} centímetros. ¿Es más o menos de un metro?`, cls: 'txt',
+  return { prompt: '¿Más o menos que 1 metro?', voice: `Juntamos ${a} centímetros y ${b} centímetros. ¿Es más o menos que 1 metro?`, cls: 'txt',
     shape: shp(`<div class="mbig">${a} cm <i>+</i> ${b} cm</div>`, '1 metro = 100 cm'),
-    opts: [['Más de 1 metro', s > 100], ['Menos de 1 metro', s < 100]].map(([h, ok]) => ({ html: h, ok, say: `¡Sí! ${a} más ${b} es ${s}: ${s > 100 ? 'más' : 'menos'} de 100 centímetros.`, hint: `Suma ${a} más ${b} y compara con 100.` })) };
+    opts: [['Más que 1 metro', s > 100], ['Menos que 1 metro', s < 100]].map(([h, ok]) => ({ html: h, ok, say: `¡Sí! ${a} más ${b} es ${s}: ${s > 100 ? 'más' : 'menos'} que 100 centímetros.`, hint: `Suma ${a} más ${b} y compara con 100.` })) };
 }
 
 /* ---------- más preguntas sacadas de SM (Unidad 5: Texto y Cuaderno) ---------- */
-const EFEM = [[21, 4, 'el Día de las Glorias Navales'], [18, 8, 'Fiestas Patrias'], [12, 9, 'el Día del Encuentro de Dos Mundos'], [27, 3, 'el Día del Carabinero'], [30, 5, 'el Día del Bombero'],
+const EFEM = [[21, 4, 'el Día de las Glorias Navales'], [18, 8, 'el día de las Fiestas Patrias'], [12, 9, 'el Día del Encuentro de Dos Mundos'], [27, 3, 'el Día del Carabinero'], [30, 5, 'el Día del Bombero'],
   [23, 3, 'el Día del Libro'], [1, 2, 'el inicio de las clases'], [25, 11, 'Navidad'], [31, 9, 'Halloween'], [21, 8, 'el Día de la Primavera']];
 function calMasQ(type) {
   const { m, y } = randMonth(), n = MD.daysIn(m, y);
@@ -512,7 +512,7 @@ function fechaMasQ(type) {
   const days = pick([[0, 2, 4], [1, 3], [0, 1, 2, 3, 4], [1, 2, 3], [0, 4], [2, 3, 4, 5]], 1)[0], h1 = pick([9, 10, 2, 3], 1)[0], d = pick([1, 2, 3], 1)[0];
   const [h2] = addMin(h1, 0, d * 60), place = pick(['Biblioteca', 'Taller de arte', 'Piscina', 'Ludoteca'], 1)[0];
   if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
-    opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${days.map(i => DIA[i]).join(', ')}.`, 'Cuenta los días pintados.', 7) };
+    opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${listY(days.map(i => DIA[i]))}.`, 'Cuenta los días pintados.', 7) };
   return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
     opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} hay ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
 }
@@ -690,7 +690,7 @@ function lessonIntroMed() {
       render: (b, c) => stepTapUnits(b, c, k, n, 'clip', `¡${cap(art)} mide ${n} clips! Medir es contar cuántas veces cabe algo.`) },
     { say: 'El tiempo también se mide. Con el calendario contamos los días, las semanas y los meses. Con el reloj, las horas.',
       render: b => { const d = new Date(); b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.cal(d.getMonth(), d.getFullYear(), { mark: [d.getDate()] })}<p>Hoy</p></div><div class="panel">${MD.clock(8, 0, { ap: 'AM' })}<p>Las ocho en punto</p></div></div>`; } },
-    askStep('Ahora tú. ¿Cuál es más largo?', NQ.ob_comp),
+    askStepV('Ahora tú.', NQ.ob_comp),
     doneStep('intro6', '¡Muy bien!', 'Se abre la isla del calendario', `¡Genial, ${save.name}! Ya sabes qué es medir.`),
   ], () => go('map'), '#1b9f72');
 }
@@ -756,7 +756,6 @@ function stepTapRuler(b, ctx, k, from, len, done) {
   });
 }
 /* pregunta dentro de una lección: Poli dice la pregunta entera (con su contexto), no solo una frase fija */
-const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${q.voice || q.prompt}`.trim()); } });
 const tagOk = (ok, html, p) => `<div class="panel"><span class="tagx" style="background:${ok ? 'var(--good)' : '#ff8a3d'}">${ok ? '✓ Bien' : '✗ Mal'}</span>${html}<p>${p}</p></div>`;
 
 /* ---------- lecciones de las islas ---------- */
@@ -769,7 +768,7 @@ NUMLESSON.mcal = F => {
       render: b => b.innerHTML = `<div class="ttab mdays">${MES.map((nm, i) => `<span>${cap(nm)} <b>${MD.daysIn(i, y)}</b></span>`).join('')}</div>` },
     { gate: true, say: `En el calendario, cada columna es un día de la semana. Toca el ${t}.`,
       render: (b, c) => stepTapCal(b, c, m, y, t, { right: `¡Ahí está! Sube por su columna: el ${t} es ${DIA[w]}.`, wrong: d => `Ese es el ${d}. Busca el ${t}.` }) },
-    askStep('Ahora tú. ¿Qué día de la semana es?', NQ.ca_wd),
+    askStepV('Ahora tú.', NQ.ca_wd),
     doneStep(F.id, '¡Lección completa!', 'Días, semanas y meses', `¡Muy bien, ${save.name}! Ya sabes leer el calendario.`),
   ], () => go('island', { id: F.id }), F.d);
 };
@@ -786,8 +785,8 @@ NUMLESSON.mfecha = F => {
         { done: () => setTimeout(() => { if (!b.isConnected) return; $('.fpal', b).classList.add('on'); poli.cheer(`¡Eso es! Día, mes y año: ${d} de ${MES[m]} de ${y}.`); c.unlock(); }, 700) }); } },
     { gate: true, say: `Una semana son 7 días. En el calendario, una semana después queda justo abajo. Toca la fecha una semana después del ${n0}.`,
       render: (b, c) => stepTapCal(b, c, m, y, n0 + 7, { mark: [n0], right: `¡Sí! ${n0} más 7 es ${n0 + 7}: justo abajo.`, wrong: x => x === n0 ? `Ese es el ${n0}. Baja una fila.` : 'Busca justo abajo, en la misma columna.' }) },
-    askStep('Ahora tú. ¿Qué fecha es?', NQ.fe_simp),
-    askStep('¿Y una semana después?', NQ.fe_sem),
+    askStepV('Ahora tú.', NQ.fe_simp),
+    askStepV('', NQ.fe_sem),
     doneStep(F.id, '¡Lección completa!', 'Fechas largas, cortas y semanas', `¡Excelente, ${save.name}! Ya sabes escribir fechas.`),
   ], () => go('island', { id: F.id }), F.d);
 };
@@ -809,7 +808,7 @@ NUMLESSON.mreloj = F => runSteps([
     render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(8, 0, { ap: 'AM', col: 'amarillo', top: 'antena' })}<p>${MD.mom('sol')} 8:00 AM · desayuno</p></div><div class="panel">${MD.clock(8, 0, { ap: 'PM', col: 'lila', top: 'gato' })}<p>${MD.mom('luna')} 8:00 PM · pijama</p></div></div>` },
   { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
     render: b => b.innerHTML = `<div class="ttab t1"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
-  askStep('Ahora tú. ¿Qué hora marca?', NQ.re_leer),
+  askStepV('Ahora tú.', NQ.re_leer),
   askStepV('Ahora tú.', NQ.re_ampm),
   doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
 ], () => go('island', { id: F.id }), F.d);
@@ -830,8 +829,8 @@ NUMLESSON.mtiempo = F => runSteps([
       miraAqui(b, [{ el: ck[1], label: '1 hora', say: 'Para saber cuánto duró algo, cuenta las horas. Empieza a las nueve: toca las diez.', ok: 'De las nueve a las diez pasó una hora.' },
         { el: ck[2], label: '2 horas', say: 'Ahora toca las once.', ok: 'De las diez a las once, otra hora: ¡dos horas!' }],
       { done: () => { poli.cheer('De las nueve a las once duró dos horas.'); c.unlock(); } }); } },
-  askStep('Ahora tú. ¿Qué hora es?', NQ.ti_mas),
-  askStep('¿Cuánto tiempo duró?', NQ.ti_dura),
+  askStepV('Ahora tú.', NQ.ti_mas),
+  askStepV('', NQ.ti_dura),
   doneStep(F.id, '¡Lección completa!', 'Antes, después y cuánto dura', `¡Lo lograste, ${save.name}! Ya sabes cuánto tiempo pasa.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.mobjeto = F => {
@@ -846,8 +845,8 @@ NUMLESSON.mobjeto = F => {
       render: b => b.innerHTML = `<div class="nshape mcomp">${mlab(MD.measure(k4, 6, 'cubo', { u: 16, cc: 'azul' }), '6 cubos')}${mlab(MD.measure(k4, 2, 'clip', { u: 48, cc: 'azul' }), '2 clips')}${mconc('Más grande, menos veces')}</div>` },
     { say: 'Con los pasos pasa lo mismo: los de un adulto son largos y los tuyos, cortos. Por eso tú das más pasos.',
       render: b => b.innerHTML = `<div class="nshape mcomp">${mlab(MD.measure('cinta', 3, 'paso', { u: 46, cc: 'lila' }), '3 pasos largos')}${mlab(MD.measure('cinta', 6, 'paso', { u: 23, cc: 'lila' }), '6 pasos cortos')}${mconc('3 pasos largos son menos que 6 pasos cortos')}</div>` },
-    askStep('Ahora tú. ¿Cuánto mide?', NQ.ob_cuenta),
-    askStep('¿Quién midió bien?', NQ.ob_bien),
+    askStepV('Ahora tú.', NQ.ob_cuenta),
+    askStepV('', NQ.ob_bien),
     askStepV('Ahora tú.', () => unidadQ(pick(MD.LONG_K, 1)[0], true)),
     doneStep(F.id, '¡Lección completa!', 'Cuántas veces cabe', `¡Excelente, ${save.name}! Ya sabes medir con objetos.`),
   ], () => go('island', { id: F.id }), F.d);
@@ -869,8 +868,8 @@ NUMLESSON.mcm = F => {
       render: b => b.innerHTML = `<div class="duo mduo mmet"><div class="panel">${MO.medidor()}</div><div class="col"><div class="mbig mcm">1 metro <i>=</i> 100 centímetros</div><span class="sub">1 m = 100 cm</span></div></div>` },
     { say: 'Lo chico se mide en centímetros, con la regla: el cuaderno mide 28 centímetros. Lo grande se mide en metros, con la huincha: la puerta mide 2 metros.',
       render: b => b.innerHTML = `<div class="duo mduo mcmp"><div class="panel">${MO.escena('cuaderno', 'A', { medida: true })}<p>Centímetros, con la regla</p></div><div class="panel">${MO.huinchaPuerta()}<p>Metros, con la huincha</p></div></div>` },
-    askStep('Ahora tú. ¿Cuánto mide?', NQ.cm_trampa),
-    askStep('¿Con qué medirías?', NQ.cm_um),
+    askStepV('Ahora tú.', NQ.cm_trampa),
+    askStepV('', NQ.cm_um),
     doneStep(F.id, '¡Lección completa!', 'La regla y el metro', `¡Muy bien, ${save.name}! Ya sabes medir en centímetros y metros.`),
   ], () => go('island', { id: F.id }), F.d);
 };

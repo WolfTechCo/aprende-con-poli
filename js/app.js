@@ -1245,7 +1245,7 @@ function lessonSolid(B) {
     ...(s.caras || s.aristas || s.vertices ? [countStep(B, 'caras'), countStep(B, 'aristas'), countStep(B, 'vertices')] : []),
     { gate: true, say: B.print ? `Si apoyas ${nm} sobre ${B.base} en plastilina, ¿qué huella deja?` : `¿${cap(nm)} puede rodar?`, render: q },
     { say: `Mira dónde encontramos ${nm}. Toca cada uno para escuchar su nombre.`, render: b => { b.innerHTML = `<div class="col"><h2>¿Dónde lo encontramos?</h2><div class="objs">${objCards(objs)}</div></div>`; bindObjNames(b); } },
-    doneStep(B.id, '¡Lección completa!', `${cap(nm)} · ${chips.join(' · ')}`, `¡Lo lograste, ${save.name}! ${cap(nm)} tiene ${facesSentence(B)}.`),
+    doneStep(B.id, '¡Lección completa!', `${cap(nm)} · ${chips.join(' · ')}`, `¡Lo lograste, ${save.name}! ${cap(nm)} ${stats(B.id).caras ? 'tiene ' : ''}${facesSentence(B)}.`),
   ], () => go('island', { id: B.id }), B.d);
 }
 

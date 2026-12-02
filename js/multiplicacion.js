@@ -253,11 +253,11 @@ const unequal = (g, n) => { // g grupos casi iguales, uno distinto (siempre se n
 /* ---------- preguntas (juegos, Repaso y Gran Desafío) ---------- */
 function msQ(type) {
   const th = pick(MTH, 1)[0], g = rnd(2, 5), n = rnd(2, 5), pic = grpSvg(Array(g).fill(n), th);
-  const say = `¡Sí! Son ${vez(g, n)}: ${exV(g, n)} es ${g * n}.`, hint = `Cuenta ${th.conts}: son las veces. Después mira cuántas cosas hay en cada ${th.c1}.`;
+  const say = `¡Sí! Son ${vez(g, n)}. ${cap(exV(g, n))} es ${g * n}.`, hint = `Cuenta ${th.conts}: son las veces. Después mira cuántas cosas hay en cada ${th.c1}.`;
   if (type === 'sum') {
     const wrong = [[g + 1, n], [g - 1, n], [g, n + 1], [g, n - 1]].filter(([a, b]) => a >= 2 && b >= 1 && !(a === g && b === n));
     return { prompt: '¿Qué suma muestra el dibujo?', voice: '¿Qué suma muestra el dibujo?', cls: 'txt msum2', shape: `<div class="nshape">${pic}</div>`,
-      opts: shuffle([{ html: sumH(n, g), ok: true, say: `¡Sí! ${g} ${th.conts} con ${n}: ${sumH(n, g).replace(/\+/g, 'más')}.` },
+      opts: shuffle([{ html: sumH(n, g), ok: true, say: `¡Sí! ${g} ${th.conts} con ${n} son ${sumH(n, g).replace(/\+/g, 'más')}.` },
         ...pick(wrong, 2).map(([a, b]) => ({ html: sumH(b, a), ok: false, hint: `Mira: hay ${g} ${th.conts} y en cada ${th.c1} hay ${n}.` }))]) };
   }
   if (type === 'mul') {
@@ -288,7 +288,7 @@ function meQ(type) {
   if (type === 'arr') {
     const wrong = [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => a >= 1 && b >= 1 && !(a === r && b === c) && !(a === c && b === r));
     return { prompt: '¿Qué multiplicación muestran las filas?', cls: 'txt', shape: `<div class="nshape">${arrSvg(r, c, { band: true })}</div>`,
-      opts: shuffle([{ html: ex(r, c), ok: true, say: `¡Sí! ${r} filas de ${c}: ${exV(r, c)} es ${r * c}.` }, ...pick(wrong, 2).map(([a, b]) => ({ html: ex(a, b), ok: false, hint: 'Cuenta las filas primero. Después, cuántos dulces tiene cada fila.' }))]) };
+      opts: shuffle([{ html: ex(r, c), ok: true, say: `¡Sí! ${r} filas de ${c}. ${cap(exV(r, c))} es ${r * c}.` }, ...pick(wrong, 2).map(([a, b]) => ({ html: ex(a, b), ok: false, hint: 'Cuenta las filas primero. Después, cuántos dulces tiene cada fila.' }))]) };
   }
   // turn: el mismo arreglo girado
   const c2 = c === r ? c + 1 : c;
@@ -297,7 +297,7 @@ function meQ(type) {
 }
 function partQ(t, mode) {
   const k = rnd(3, 10), a = pick([...new Set([5, 2, 1, Math.floor(k / 2)])].filter(x => x > 0 && x < k), 1)[0], b = k - a;
-  const say = `¡Sí! ${exV(t, k)} es ${exV(t, a)} más ${exV(t, b)}: ${t * a} más ${t * b}, ${t * k}.`;
+  const say = `¡Sí! ${exV(t, k)} es ${exV(t, a)} más ${exV(t, b)}. Eso es ${t * a} más ${t * b}, ${t * k}.`;
   if (mode === 'miss') return { prompt: '¿Qué número falta?', voice: `Partimos ${exV(t, k)}. ¿Qué número falta?`, shape: `<div class="nshape">${partHtml(t, k, a, { miss: true })}</div>`,
     opts: mOpts(b, [b + 1, b - 1, k, a, b + 2], `¡Sí! ${k} es ${a} más ${b}.`, `Piensa: ${a} más cuánto da ${k}.`) };
   return { prompt: 'Parte y suma', voice: `Partimos ${exV(t, k)} en dos. ¿Cuánto es?`, shape: `<div class="nshape">${partHtml(t, k, a, { sums: true })}</div>`,
@@ -311,7 +311,7 @@ function resQ(t) {
 function seqQ(t) {
   const s0 = rnd(1, 5), vals = Array.from({ length: 5 }, (_, i) => t * (s0 + i)), i = rnd(1, 4);
   return { prompt: '¿Qué número falta?', voice: `Contamos de ${t} en ${t}. ¿Qué número falta?`, shape: `<div class="nshape">${seqHtml(vals, { miss: [i], hops: true })}</div>`,
-    opts: mOpts(vals[i], [vals[i] + 1, vals[i] - 1, vals[i] + t, vals[i] - t, vals[i] + 10], `¡Sí! De ${t} en ${t}: ${vals[i]}.`, `Mira: cada número tiene ${t} más que el anterior.`) };
+    opts: mOpts(vals[i], [vals[i] + 1, vals[i] - 1, vals[i] + t, vals[i] - t, vals[i] + 10], `¡Sí! De ${t} en ${t} llegas al ${vals[i]}.`, `Mira: cada número tiene ${t} más que el anterior.`) };
 }
 function bikeQ() {
   const k = rnd(2, 10);
@@ -327,14 +327,14 @@ function endQ() {
   const t = pick([5, 10], 1)[0], right = t * rnd(1, 10);
   const pool = Array.from({ length: 96 }, (_, i) => i + 3).filter(v => v % t && Math.abs(v - right) <= 12);
   const wrong = pick(pool, 2);
-  return { prompt: `¿Cuál es de la tabla del ${t}?`, voice: `¿Cuál número es de la tabla del ${t}?`,
+  return { prompt: `¿Cuál es de la tabla del ${t}?`, voice: `¿Qué número es de la tabla del ${t}?`,
     shape: bigQ(`${t}, ${2 * t}, ${3 * t}<i>…</i>`, t === 5 ? 'Terminan en 5 o en 0' : 'Siempre terminan en 0'),
     opts: shuffle([right, ...wrong]).map(v => ({ html: v, ok: v === right, say: `¡Sí! ${right} es de la tabla del ${t}.`, hint: t === 5 ? 'La tabla del 5 termina en 5 o en 0.' : 'La tabla del 10 siempre termina en 0.' })) };
 }
 /* cuentos de multiplicar: el dibujo muestra los grupos */
 const STORIES = [
   { t: 2, ico: MG.storyIco('pajaro'), a: 'Cada pájaro tiene 2 alas.', q: k => `¿Cuántas alas tienen ${k} pájaros?` },
-  { t: 2, ico: MG.storyIco('calcetin'), a: 'Un par de calcetines son 2.', q: k => `¿Cuántos calcetines hay en ${k} pares?` },
+  { t: 2, ico: MG.storyIco('calcetin'), a: 'En un par hay 2 calcetines.', q: k => `¿Cuántos calcetines hay en ${k} pares?` },
   { t: 5, ico: MG.storyIco('mano'), a: 'Una mano tiene 5 dedos.', q: k => `¿Cuántos dedos hay en ${k} manos?` },
   { t: 5, ico: MG.storyIco('estrella'), a: 'Cada estrella tiene 5 puntas.', q: k => `¿Cuántas puntas tienen ${k} estrellas?` },
   { t: 10, ico: MG.storyIco('caja'), a: 'Cada caja trae 10 lápices.', q: k => `¿Cuántos lápices hay en ${k} cajas?` },
@@ -414,11 +414,11 @@ function lessonIntroMul() {
   const th = pick(MTH, 1)[0];
   runSteps([
     { gate: true, say: `¡Hola, ${save.name}! Hay 3 ${th.conts}, con 2 ${th.pl} en cada ${th.c1}. Toca cada ${th.c1} para contar de 2 en 2.`,
-      render: (b, c) => stepTapGroups(b, c, 3, 2, th, `¡Contaste de 2 en 2: 2, 4, 6! Hay 6 ${th.pl}.`) },
+      render: (b, c) => stepTapGroups(b, c, 3, 2, th, `¡Contaste de 2 en 2! 2, 4, 6. Hay 6 ${th.pl}.`) },
     { say: 'Lo que contaste es una suma de números iguales: 2 más 2 más 2 es 6.', render: b => b.innerHTML = `<div class="col">${grpSvg([2, 2, 2], th)}<div class="mbig">2 + 2 + 2 <i>=</i> 6</div></div>` },
     { say: 'Cuando repites lo mismo, se dice veces. 3 veces 2 son 6.', render: b => b.innerHTML = mBig('<span class="mv">3</span> veces <span class="mn">2</span> son 6', `3 ${th.conts} · 2 en cada ${th.c1}`) },
     { say: 'Y se escribe con un punto: 3 por 2 es igual a 6. ¡El punto se lee por! Eso es multiplicar.', render: b => b.innerHTML = mBig(`<span class="mv">3</span><i class="por">·</i><span class="mn">2</span> <i>=</i> 6`, 'Se lee «3 por 2»') },
-    askStep('Ahora tú. Busca el dibujo que muestra 2 por 4.', () => { let q; do q = NQ.ms_pic(); while (!q.voice.endsWith(`${exV(2, 4)}?`)); return q; }),
+    askStepV('Ahora tú.', () => { let q; do q = NQ.ms_pic(); while (!q.voice.endsWith(`${exV(2, 4)}?`)); return q; }),
     doneStep('intro5', '¡Muy bien!', 'Se abre la isla de las sumas que se repiten', `¡Genial, ${save.name}! Ya sabes qué es multiplicar.`),
   ], () => go('map'), '#1b9f72');
 }
@@ -431,8 +431,8 @@ NUMLESSON.msuma = F => {
       render: b => b.innerHTML = `<div class="col">${grpSvg(Array(g).fill(n), th)}<div class="mbig">${sumH(n, g)} <i>=</i> ${g * n}</div></div>` },
     { say: `Son ${vez(g, n)}. Se escribe ${exV(g, n)} igual a ${g * n}. El primer número dice cuántas veces; el segundo, cuánto hay en cada ${th.c1}.`,
       render: b => b.innerHTML = mBig(`<span class="mv">${g}</span><i class="por">·</i><span class="mn">${n}</span> <i>=</i> ${g * n}`, `<span class="mv">${g} veces</span> <span class="mn">${n}</span>`) },
-    askStep('Ahora tú. ¿Qué suma muestra el dibujo?', NQ.ms_sum),
-    askStep('¿Y qué multiplicación es?', NQ.ms_mul),
+    askStepV('Ahora tú.', NQ.ms_sum),
+    askStepV('', NQ.ms_mul),
     doneStep(F.id, '¡Lección completa!', 'Sumar iguales es multiplicar', `¡Lo lograste, ${save.name}! Ya sabes pasar de la suma a la multiplicación.`),
   ], () => go('island', { id: F.id }), F.d);
 };
@@ -442,36 +442,36 @@ NUMLESSON.mesmul = F => {
     { say: 'Para multiplicar, todos los grupos deben tener lo mismo. Aquí sí: 3, 3 y 3. Aquí no: 3, 1 y 4.',
       render: b => b.innerHTML = `<div class="duo mduo"><div class="panel"><span class="tagx" style="background:var(--good)">✓ Sí</span>${grpSvg([3, 3, 3], th, { cols: 3 })}<p>3, 3 y 3</p></div>
         <div class="panel"><span class="tagx" style="background:#ff8a3d">✗ No</span>${grpSvg([3, 1, 4], th, { cols: 3 })}<p>3, 1 y 4</p></div></div>` },
-    askStep('Ahora tú. ¿Cuál NO es multiplicación?', NQ.me_not),
-    { say: 'Las cosas también se ordenan en filas. Aquí hay 3 filas de 5: 3 por 5 es 15.', render: b => b.innerHTML = `<div class="col">${arrSvg(3, 5, { band: true })}<div class="mbig">${ex(3, 5)} <i>=</i> 15</div></div>` },
+    askStepV('Ahora tú.', NQ.me_not),
+    { say: 'Las cosas también se ordenan en filas. Aquí hay 3 filas de 5. 3 por 5 es 15.', render: b => b.innerHTML = `<div class="col">${arrSvg(3, 5, { band: true })}<div class="mbig">${ex(3, 5)} <i>=</i> 15</div></div>` },
     { say: 'Si giras las filas, quedan 5 filas de 3. ¡Y siguen siendo 15! 3 por 5 y 5 por 3 dan lo mismo.',
       render: b => b.innerHTML = `<div class="col"><div class="nshape mturn">${arrSvg(3, 5)}<span class="mrot">↻</span>${arrSvg(5, 3, { col: '#4ea8ff', dk: '#2a7fd6' })}</div><div class="mbig">${ex(3, 5)} <i>=</i> ${ex(5, 3)} <i>=</i> 15</div></div>` },
-    askStep('¿Qué multiplicación muestran estas filas?', NQ.me_arr),
+    askStepV('', NQ.me_arr),
     doneStep(F.id, '¡Lección completa!', 'Grupos iguales y filas', `¡Excelente, ${save.name}! Ya sabes cuándo hay multiplicación.`),
   ], () => go('island', { id: F.id }), F.d);
 };
 NUMLESSON.mtabla2 = F => runSteps([
   { say: 'Cada bicicleta tiene 2 ruedas. 1 bicicleta, 2 ruedas. 2 bicicletas, 4 ruedas. 3 bicicletas, 6 ruedas. ¡Contamos de 2 en 2!',
     render: b => b.innerHTML = `<div class="trio">${[1, 2, 3].map(k => `<div class="panel">${bikeSvg(k)}<p><b>${2 * k}</b> ruedas</p></div>`).join('')}</div>` },
-  { say: 'Esta es la tabla del 2: 2, 4, 6, 8, 10… Se escribe 2 por 1, 2 por 2, 2 por 3. Como viste en las filas, el orden no cambia el resultado.',
+  { say: 'Esta es la tabla del 2. 2, 4, 6, 8, 10… Se escribe 2 por 1, 2 por 2, 2 por 3. Como viste en las filas, el orden no cambia el resultado.',
     render: b => b.innerHTML = `<div class="ttab">${Array.from({ length: 10 }, (_, i) => `<span>${ex(2, i + 1)} <i>=</i> <b>${2 * (i + 1)}</b></span>`).join('')}</div>` },
   { say: '¿No recuerdas 2 por 4? Parte el 4 en 3 y 1. 2 por 3 es 6 y 2 por 1 es 2. Suma 6 más 2: ¡8! Esto se llama parte y suma.',
     render: b => b.innerHTML = `<div class="col">${partHtml(2, 4, 3, { sums: true, show: true })}</div>` },
   { say: 'Los números que multiplicas se llaman factores. El resultado se llama producto.',
     render: b => b.innerHTML = `<div class="col"><div class="mbig fp"><span><span class="mv">2</span><small>factor</small></span><i class="por">·</i><span><span class="mn">4</span><small>factor</small></span><i>=</i><span><b>8</b><small>producto</small></span></div></div>` },
-  askStep('Ahora tú. ¿Cuántas ruedas hay?', NQ.m2_bike),
-  askStep('Ahora parte y suma.', () => partQ(2, 'sum')),
+  askStepV('Ahora tú.', NQ.m2_bike),
+  askStepV('Ahora parte y suma.', () => partQ(2, 'sum')),
   doneStep(F.id, '¡Lección completa!', 'La tabla del 2: 2, 4, 6, 8…', `¡Muy bien, ${save.name}! Ya sabes la tabla del 2.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.mtabla510 = F => runSteps([
   { say: 'Mira estos sobres de láminas. Uno trae 5 láminas y el otro trae 10.',
     render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${sobreSvg(1, 5)}<p><b>5</b> láminas</p></div><div class="panel">${sobreSvg(1, 10)}<p><b>10</b> láminas</p></div></div>` },
-  { say: 'Con sobres de 5 contamos de 5 en 5: 5, 10, 15. 3 por 5 es 15.', render: b => b.innerHTML = `<div class="col">${sobreSvg(3, 5)}${seqHtml([5, 10, 15], { hops: true })}</div>` },
-  { say: 'Con sobres de 10 contamos de 10 en 10: 10, 20, 30. ¡Como las decenas!', render: b => b.innerHTML = `<div class="col">${sobreSvg(3, 10)}${seqHtml([10, 20, 30], { hops: true })}</div>` },
+  { say: 'Con sobres de 5 contamos de 5 en 5. 5, 10, 15. 3 por 5 es 15.', render: b => b.innerHTML = `<div class="col">${sobreSvg(3, 5)}${seqHtml([5, 10, 15], { hops: true })}</div>` },
+  { say: 'Con sobres de 10 contamos de 10 en 10. 10, 20, 30. ¡Como las decenas!', render: b => b.innerHTML = `<div class="col">${sobreSvg(3, 10)}${seqHtml([10, 20, 30], { hops: true })}</div>` },
   { say: 'Mira cómo terminan: la tabla del 5 termina en 5 o en 0. La del 10 siempre termina en 0. ¡Y la del 10 es el doble de la del 5!',
     render: b => b.innerHTML = `<div class="ttab t2">${Array.from({ length: 5 }, (_, i) => `<span>${ex(5, i + 1)} <i>=</i> <b>${5 * (i + 1)}</b></span><span>${ex(10, i + 1)} <i>=</i> <b>${10 * (i + 1)}</b></span>`).join('')}</div>` },
-  askStep('Ahora tú. ¿Cuántas láminas hay?', NQ.m5_bar),
-  askStep('¿Cuál número es de la tabla?', NQ.m5_end),
+  askStepV('Ahora tú.', NQ.m5_bar),
+  askStepV('', NQ.m5_end),
   doneStep(F.id, '¡Lección completa!', 'Las tablas del 5 y del 10', `¡Excelente, ${save.name}! Ya sabes las tablas del 5 y del 10.`),
 ], () => go('island', { id: F.id }), F.d);
 
