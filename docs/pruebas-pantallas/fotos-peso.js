@@ -10,6 +10,7 @@ const SCREENS = [
   ['5-mas-menos-1kg', () => { for (;;) { const q = NQ.pe_kg(); if (/sandía/.test(q.prompt)) return q; } }],
   ['6-cual-pesa-mas-manos', () => pesoMiraQ('manos', true)],
   ['7-cual-pesa-mas-balanza', () => { for (;;) { const q = pesoMiraQ('balanza', true); if (/pelota|dulce/i.test(q.shape + q.opts.map(o => o.html).join(''))) return q; } }],
+  ['9-naranja', () => { for (;;) { const q = NQ.pe_fila(); if (q.opts.some(o => /Media naranja/.test(o.html))) return q; } }],
   ['8-cuenta-pesas', () => { for (;;) { const q = NQ.pe_balanza(); if (/piña/.test(q.prompt)) return q; } }],
 ];
 (async () => {
