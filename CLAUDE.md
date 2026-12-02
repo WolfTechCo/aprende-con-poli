@@ -37,6 +37,13 @@ Nunca dar por hecho que «lo último» está en `main`.
   **Una tarjeta por entrega, no por versión** (dueña, 30-11-2026): mientras dure una entrega se **actualiza la misma tarjeta**, sin subir su `v`. Los arreglos y mejoras chicas no llevan tarjeta propia: a lo más una línea «Además». `APPVER` sube (y la ventana se abre otra vez) **solo cuando llega algo nuevo de verdad**, a lo más una vez por entrega. La fecha es la del día en que llega a las familias.
 - **Textos de Poli:** el nombre se usa al saludar y al celebrar; no repetirlo dentro de una frase ni en pantallas seguidas.
 - **Modelos:** al empezar cada etapa, avisar a la dueña si conviene Sonnet u Opus y esperar su confirmación (reglas en `planes/PLAN.md` de `poli-referencias`, sección 2).
+- **Reglas de la sesión del 02-12-2026** (por revisar junto con todas las demás: pendiente «Revisión total de las reglas» en `planes/PLAN.md` de `poli-referencias`):
+  - **Mirar el efecto en las capturas antes de publicar:** todo efecto visual nuevo (animación, color, estado de un botón) se confirma en las capturas, en todos sus estados (activo, difuminado, esperando). Ejemplo: el relleno del «Siguiente» de la 3.6.6 quedaba gris bajo el difuminado y no se veía.
+  - **Cambios que tocan todos los capítulos** (motor de lecciones, botones, navegación): primero bocetos con capturas y la elección de la dueña; después construir.
+  - **Usar los diseños que ya existen** (tarjetas de respuesta, etiquetas, difuminado, banderines) antes de inventar uno nuevo.
+  - **Citar textual a la dueña:** al resumir lo que ella encontró, copiar sus palabras; lo que encuentran las herramientas va aparte y dicho como tal.
+  - **Comparaciones:** la pregunta nombra la cosa y compara con «que»: «¿La sandía pesa más o menos que 1 kg?», respuestas «Más que 1 kg» y «Menos que 1 kg».
+  - **Nunca «número: número» en lo que dice Poli:** la voz lo lee como hora («suma 5: 10» sonaba «5 y 10 de la mañana»); usar punto. `vozTxt` lo corrige, pero se escribe bien desde el origen.
 
 ## Reglas de la app
 - **Todo debe caber en pantalla sin deslizar** (notebook, tablet y celular, vertical y horizontal). Solo se desliza el mapa
