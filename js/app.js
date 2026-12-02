@@ -1016,29 +1016,8 @@ function isleSvg() {
   return `<svg viewBox="-14 -14 28 28" aria-hidden="true">${DEFS}${gel(C(0, 0, 13), 'agua', 1.2)}${arc('M-9 -6Q-6 -10.4 -1 -11', 1.4)}${gel(P('M-10 6.4Q-7 .4 0 0Q7 .4 10 6.4Q0 9.6 -10 6.4Z'), 'vainilla', 1)}${palm}`
     + '<path d="M-7 10q1.2 -.8 2.4 0t2.4 0M2 10q1.2 -.8 2.4 0t2.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>';
 }
-/* «Siguiente» de las lecciones espera a Poli (dueña, 01-12): en los pasos donde Poli solo explica, el botón se activa cuando
-   termina de hablar. SOLO con voz: sin voz (o si se apaga mientras habla) queda activo al tiro, porque el niño decide cuándo
-   terminó de leer (dueña, 01-12). Mientras espera se ve difuminado, igual que en los pasos con acción (opción A, dueña 02-12).
-   En una lección ya completada queda libre desde el comienzo (repasar no obliga a esperar). Los pasos con acción (gate) siguen
-   esperando la acción, como antes. token: si el niño se fue de la pantalla o volvió atrás, no hace nada */
-let stepToken = 0;
-const voiceOn = () => !!save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
-function waitPoliThen(fn, text) {
-  const tok = ++stepToken, t0 = Date.now();
-  const talking = () => speechSynthesis.speaking || speechSynthesis.pending;
-  let quietSince = 0;
-  const tick = () => {
-    if (tok !== stepToken) return;
-    const t = Date.now() - t0;
-    if (voiceOn() && talking()) quietSince = 0; else quietSince ||= Date.now();
-    const done = !voiceOn() || (t > 500 && quietSince && Date.now() - quietSince > 300 && t > 900); // sin voz: al tiro
-    if (done || t > 20000) fn(); else setTimeout(tick, 120);
-  };
-  setTimeout(tick, 300);
-}
 function runSteps(steps, onFinish, accent) {
   let i = 0;
-  const free = cur.name === 'lesson' && !!prog(cur.id).lesson; // lección ya completada: se repasa sin esperar
   const passed = new Set(); // pasos con pregunta ya respondida: al volver no hay que responderlos otra vez
   const show = () => {
     stepBack = i > 0 ? () => { i--; show(); } : null;
@@ -1048,16 +1027,13 @@ function runSteps(steps, onFinish, accent) {
     if (toIsle) $('.isleback', el).onclick = () => { sfx.pop(); go('island', { id: cur.id }); };
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
-    stepToken++;
-    const t = typeof s.say === 'function' ? s.say() : s.say, wait = !free && !s.gate && !passed.has(i) && !!t && voiceOn(); // sin voz no espera
-    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !wait && (!s.gate || passed.has(i)), last ? 'green' : '');
+    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i), last ? 'green' : '');
     const body = $('.stepbody', el), at = i;
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
     mount3D(body);
-    if (t) poli.say(t);
-    if (wait) waitPoliThen(() => { passed.add(at); enableAction(); }, t);
+    const t = typeof s.say === 'function' ? s.say() : s.say; if (t) poli.say(t);
   };
-  const next = () => { stepToken++; if (i < steps.length - 1) { i++; show(); } else onFinish(); };
+  const next = () => { if (i < steps.length - 1) { i++; show(); } else onFinish(); };
   show();
 }
 
