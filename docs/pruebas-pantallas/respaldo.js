@@ -37,10 +37,9 @@ const check = (c, t) => (c ? ok : bad).push(t);
     await p.evaluate(() => { addProfile('Ana', 'a'); prog('intro6').lesson = true; save.voice = false; persist(); addProfile('Luis', 'o'); persist(); });
     await p.reload(); await p.waitForTimeout(400);
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
-    await p.evaluate(() => { navigator.canShare = () => true; navigator.share = () => Promise.resolve(); go('adultos', { ok: true, sec: 'backup' }); });
+    await p.evaluate(() => { navigator.canShare = () => true; navigator.share = () => Promise.resolve(); go('adultos', { ok: true, sec: 'backup' }); }); // como un celular que puede compartir
     await p.waitForTimeout(400);
-    await p.click('#bSave'); await p.waitForTimeout(200);
-    check(await p.isVisible('#bShare'), `${dn}: al guardar aparecen Compartir y Descargar`);
+    check(await p.isVisible('#bShare') && await p.isVisible('#bSave'), `${dn}: están «Guardar respaldo» y «Compartir respaldo»`);
     await p.screenshot({ path: path.join(OUT, `${dn}-1-guardar.png`) });
     /* 3. cargar el respaldo de la tablet */
     await p.setInputFiles('#fLoad', { name: fileName, mimeType: 'application/json', buffer: Buffer.from(json) });

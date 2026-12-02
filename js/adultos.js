@@ -103,8 +103,7 @@ const SECBODY = {
   backup: () => { let undo = null; try { undo = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); } catch (e) { }
     const L = lastLoad, li = (t, a) => a.length ? `<li>${t}: <b>${aEsc(a.join(', '))}</b></li>` : '';
     return `<h3>Respaldo del progreso</h3><p>Guarda un archivo con el progreso de todos los jugadores de este dispositivo para pasarlo a otro (por correo, WhatsApp o Drive) o recuperarlo si se borran los datos del navegador. <b>Al cargar un respaldo no se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges.</p>
-    <div class="pbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
-    <div class="pbtns" id="bkOut" hidden></div>
+    <div class="pbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button>${root.order.length && canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })) ? '<button class="btn sm gold" id="bShare">📤 Compartir respaldo</button>' : ''}<button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
     ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
     ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -190,15 +189,11 @@ function wireKids(el) {
 /* lo que pasó en la última carga (se muestra en la sección hasta salir del Rincón) */
 let lastLoad = null;
 function wireBackup(el) {
-  /* guardar: compartir (correo, WhatsApp, Drive…) o descargar */
-  $('#bSave', el).onclick = () => {
-    sfx.pop(); const f = backupFile(), out = $('#bkOut', el);
-    if (!canShareFile(f)) { downloadBackup(f); aMsg('Listo. Guarda el archivo en un lugar seguro.'); return; }
-    out.hidden = false;
-    out.innerHTML = '<button class="btn sm gold" id="bShare">📤 Compartir</button><button class="btn sm ghost" id="bDown">⬇️ Descargar</button>';
-    $('#bShare', out).onclick = () => shareBackup(f).then(() => aMsg('Listo, respaldo compartido.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo compartir: se descargó el archivo.'); });
-    $('#bDown', out).onclick = () => { downloadBackup(f); aMsg('Listo. Guarda el archivo en un lugar seguro.'); };
-  };
+  /* guardar: en este aparato (Descargas). Compartir: correo, WhatsApp, Drive… con el menú del aparato (solo donde se puede).
+     Dueña, 02-12: un botón para cada cosa, directo (antes «Guardar» abría «Compartir» y «Descargar») */
+  $('#bSave', el).onclick = () => { sfx.pop(); downloadBackup(); aMsg('Listo. El archivo quedó en Descargas.'); };
+  if ($('#bShare', el)) $('#bShare', el).onclick = () => { sfx.pop(); const f = backupFile();
+    shareBackup(f).then(() => aMsg('Listo, respaldo compartido.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo compartir: el archivo quedó en Descargas.'); }); };
   $('#bLoad', el).onclick = () => $('#fLoad', el).click();
   $('#fLoad', el).onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
