@@ -554,8 +554,21 @@ const vozTxt = t => String(t)
   .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
   .replace(/(\d)\s*:\s+(?=\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
   .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
+/* el navegador no deja hablar a una página hasta que la tocan (al abrir la app o al recargarse por una actualización):
+   lo que Poli diga antes queda guardado y lo dice con el primer toque, si ese toque no lo hizo decir otra cosa
+   (por ejemplo, la tarjeta del niño lleva al mapa y ahí Poli dice lo suyo) */
+let hablaPend = '';
+const puedeHablar = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+{ const alTocar = () => setTimeout(() => {
+    if (!puedeHablar()) return;
+    removeEventListener('pointerup', alTocar, true); removeEventListener('keyup', alTocar, true); removeEventListener('click', alTocar, true);
+    const t = hablaPend; hablaPend = '';
+    if (t && t === lastSay) speak(t);
+  }, 60);
+  addEventListener('pointerup', alTocar, true); addEventListener('keyup', alTocar, true); addEventListener('click', alTocar, true); }
 function speak(text) {
   if (!save.voice || !('speechSynthesis' in window)) return;
+  if (!puedeHablar()) { hablaPend = text; return; }
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(vozTxt(text));
@@ -804,23 +817,7 @@ function viewWelcome() {
   });
   $('#bNews').onclick = () => go('news', { from: 'welcome' });
   maybeShowNews();
-  const hola = root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.';
-  /* el navegador no deja hablar a una página hasta que la tocan: si ya la tocaron (volver a la portada), Poli lo dice
-     al tiro; si recién se abre, lo dice con el primer toque que se queda en la portada (el fondo, el nombre o «¡Genial!»
-     de las novedades). Los botones que llevan a otra parte no lo disparan: ahí Poli dice lo suyo */
-  const activa = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
-  poli.say(hola, activa);
-  if (!activa) {
-    const el = $('.welcome');
-    const toque = e => {
-      if (!el.isConnected) return removeEventListener('pointerup', toque, true);
-      const b = e.target.closest('button');
-      if (b && b.id !== 'mOk') return;
-      removeEventListener('pointerup', toque, true);
-      if (lastSay === hola) speak(hola);
-    };
-    addEventListener('pointerup', toque, true);
-  }
+  poli.say(root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.');
 }
 
 /* ---------- Mapa ---------- */
