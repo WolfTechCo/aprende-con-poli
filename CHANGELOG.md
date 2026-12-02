@@ -6,6 +6,19 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.10 — 2026-12-02 (archivos v73)
+Patrones: «Se repite» de la lección «Crea patrones» acostado quedaba más chico que antes (la regla nueva de la 3.6.9 era menor que la anterior); ahora crece, igual que el «Se repite» de «Arma el patrón». Revisión completa del capítulo 4: pasa.
+
+## 3.6.9 — 2026-12-02 (archivos v72)
+Capítulo 4 (Patrones), lo que encontró la dueña estudiando:
+- **Subtítulos más grandes** en toda la unidad («Se repite…», «Número inicial y regla», «Creciente · suma 5», «Regla: suma 3»).
+- **«Arma el patrón» y «Arma la secuencia»:** título, «Se repite», casillas y fichas más grandes (sobre todo en tablet y acostado).
+- **«Se repite» de las lecciones y de «¿Qué fila sigue el patrón?»** más grande.
+- **Acostado, las fichas de las respuestas más grandes** («¿Qué figura falta?» y las demás).
+- **Voz:** «suma 5: 10, 15…» se leía «5 y 10 de la mañana»; `vozTxt` cambia «número: número» por «número. número».
+- Para ajustar un solo capítulo: `#app` lleva `data-ch` (el capítulo en pantalla); las reglas nuevas usan `#app.stage[data-ch="4"]`.
+- Revisión completa del capítulo 4 en 9 tamaños: pasa. `voz.js`: ok.
+
 ## 3.6.8 — 2026-12-02 (archivos v71)
 **Se deshace el «Siguiente» que espera a Poli (3.6.6 y 3.6.7)**, a pedido de la dueña tras probarlo: el botón de las lecciones vuelve a ser como en producción (3.6.3 = 3.6.5): activo desde el comienzo en los pasos donde Poli explica, y en los pasos con acción, difuminado hasta hacerla. Vuelven a su versión de la 3.6.5 `js/app.js` (`runSteps`; se quitan `waitPoliThen`, `voiceOn` y `stepToken`), `css/style.css` y `docs/pruebas-pantallas/partida.js`; se quita `docs/pruebas-pantallas/boceto-siguiente.js` (las capturas quedan en el repositorio privado). Se rehará desde cero con otra solución.
 

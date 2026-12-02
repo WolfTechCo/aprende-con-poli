@@ -552,6 +552,7 @@ const vozTxt = t => String(t)
   .replace(/\b(\d+)\s?m\b(?![a-záéíóúñ])/gi, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'}`)  // 3 m → 3 metros (no «mañana»)
   .replace(/\bcm\b/g, 'centímetros').replace(/(\d)\s?·\s?(\d)/g, '$1 por $2')                    // 2 · 3 → 2 por 3
   .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
+  .replace(/(\d)\s*:\s+(?=\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
   .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 function speak(text) {
   if (!save.voice || !('speechSynthesis' in window)) return;
@@ -727,6 +728,7 @@ function render() {
   $('#app').classList.toggle('is-home', cur.name === 'welcome');
   $('#app').classList.toggle('is-adult', cur.name === 'adultos' || cur.name === 'news');
   $('#app').classList.toggle('stage', ['lesson', 'game', 'challenge'].includes(cur.name) && STAGE_CH.includes(+curChapter()));
+  $('#app').dataset.ch = curChapter() || ''; // para ajustes de un solo capítulo en css (por ejemplo, Patrones: data-ch="4")
   $('#title').textContent = titleFor();
   setAction(null);
   refreshStars();
