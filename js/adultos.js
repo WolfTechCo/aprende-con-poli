@@ -102,7 +102,7 @@ const SECBODY = {
     <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
   backup: () => { let undo = null; try { undo = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); } catch (e) { }
     const L = lastLoad, li = (t, a) => a.length ? `<li>${t}: <b>${aEsc(a.join(', '))}</b></li>` : '';
-    const share = canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/i.test(navigator.userAgent);
+    const share = canShareFile(new File(['{}'], 'r.txt', { type: 'text/plain' })), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/i.test(navigator.userAgent);
     return `<h3>Respaldo del progreso</h3><p>Sirve para pasar el progreso de todos los jugadores a otro aparato, o para tener una copia por si se borran los datos del navegador.</p>
     <div class="bkgrid">
     <div class="bkbox"><h4>1 · Guardar respaldo</h4>
@@ -114,7 +114,7 @@ const SECBODY = {
       <p>En el aparato que recibe, toca el botón y elige el archivo. <b>No se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges con cuál quedarte si hay uno repetido.</p>
       <p>El progreso queda guardado <b>dentro de la app</b> (lo ves en «Jugadores» y en la portada). Después puedes borrar el archivo.</p>
       ${ios ? '<p class="bktip">En iPhone: el archivo debe estar en la app <b>Archivos</b> (si te llegó por WhatsApp o correo, ábrelo, toca compartir y «Guardar en Archivos»). Carga el respaldo en el mismo lugar donde juega el niño o la niña: el ícono de la pantalla de inicio y Safari guardan por separado.</p>' : android ? '<p class="bktip">En Android: elige el archivo desde Descargas o desde lo que bajaste de WhatsApp o del correo.</p>' : ''}
-      <button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
+      <button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,.txt,application/json,text/plain" hidden></div>
     </div>
     ${IS_PRUEBAS ? '<p class="anote">La app final y la de pruebas 🧪 guardan el progreso por separado; un respaldo de una se puede cargar en la otra.</p>' : ''}
     ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
@@ -204,9 +204,9 @@ let lastLoad = null;
 function wireBackup(el) {
   /* guardar (dueña, 02-12: un solo botón, bien explicado): en celular y tablet abre el menú para compartir (WhatsApp, correo, Drive,
      «Guardar en Archivos»); en el computador, o si el menú falla, se descarga a Descargas */
-  $('#bSave', el).onclick = () => { sfx.pop(); const f = backupFile();
-    if (!canShareFile(f)) { downloadBackup(f); aMsg('Listo. El archivo quedó en Descargas.'); return; }
-    shareBackup(f).then(() => aMsg('Listo, respaldo guardado.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo abrir el menú: el archivo quedó en Descargas.'); }); };
+  $('#bSave', el).onclick = () => { sfx.pop(); const f = backupFile(), sf = shareCopy(f);
+    if (!canShareFile(sf)) { downloadBackup(f); aMsg('Listo. El archivo quedó en Descargas.'); return; }
+    shareBackup(sf).then(() => aMsg('Listo, respaldo guardado.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo abrir el menú: el archivo quedó en Descargas.'); }); };
   $('#bLoad', el).onclick = () => $('#fLoad', el).click();
   $('#fLoad', el).onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;

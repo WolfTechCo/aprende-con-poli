@@ -161,7 +161,9 @@ function downloadBackup(file = backupFile()) {
   a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-/* compartir un archivo: celulares y tablets (Android e iPhone); en muchos computadores no se puede y queda solo «Descargar» */
+/* compartir un archivo: celulares y tablets (Android e iPhone); en muchos computadores no se puede y queda solo «Descargar».
+   Se comparte como texto (.txt): Chrome en Android no deja compartir archivos .json (dice que se puede, pero luego falla; dueña, 02-12) */
+const shareCopy = f => new File([f], f.name.replace(/\.json$/, '.txt'), { type: 'text/plain' });
 const canShareFile = f => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 const shareBackup = f => navigator.share({ files: [f], title: 'Respaldo de Aprende con Poli', text: 'Respaldo del progreso de Aprende con Poli' });
 /* versión a.b.c más nueva que otra */

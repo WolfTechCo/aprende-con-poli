@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.12 — 2026-12-02 (archivos v75)
+- **Guardar respaldo en tablet Android:** salía «No se pudo abrir el menú» y se descargaba (lo encontró la dueña). Chrome en Android dice que puede compartir el archivo `.json`, pero luego lo rechaza. Ahora se comparte como texto (`.txt`, mismo contenido) y «Cargar respaldo» acepta `.json` y `.txt`.
+
 ## 3.6.11 — 2026-12-02 (archivos v74)
 **Respaldo más seguro y fácil de pasar** (pedido de la dueña, 21-11 y 02-12; pendiente 27):
 - **Guardar respaldo:** en celular y tablet abre el menú del aparato para enviarlo o guardarlo (WhatsApp, correo, Drive, «Guardar en Archivos»); en el computador, o si el menú falla, se descarga. El archivo lleva la versión de la app (`appVer`) y de dónde viene (`origen`); el de pruebas se llama `poli-pruebas-progreso-…`.
