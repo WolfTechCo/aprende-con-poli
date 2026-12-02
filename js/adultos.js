@@ -102,10 +102,21 @@ const SECBODY = {
     <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
   backup: () => { let undo = null; try { undo = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); } catch (e) { }
     const L = lastLoad, li = (t, a) => a.length ? `<li>${t}: <b>${aEsc(a.join(', '))}</b></li>` : '';
+    const share = canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })), ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/i.test(navigator.userAgent);
     return `<h3>Respaldo del progreso</h3><p>Sirve para pasar el progreso de todos los jugadores a otro aparato, o para tener una copia por si se borran los datos del navegador.</p>
-    <div class="bkhow"><p><b>Guardar respaldo:</b> crea un archivo con el progreso. ${canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })) ? 'Se abre el menú del aparato para <b>enviarlo o guardarlo</b> donde quieras: WhatsApp, correo, Drive o «Guardar en Archivos».' : 'Se descarga a la carpeta <b>Descargas</b> de este aparato.'}</p>
-    <p><b>Cargar respaldo:</b> en el otro aparato, elige ese archivo. <b>No se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges.</p></div>
-    <div class="pbtns bkbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
+    <div class="bkgrid">
+    <div class="bkbox"><h4>1 · Guardar respaldo</h4>
+      <p>Crea un archivo con el progreso de todos los jugadores de este aparato.</p>
+      <p>${share ? 'Se abre el menú del aparato para <b>enviarlo o guardarlo</b> donde quieras: WhatsApp, correo, Drive o «Guardar en Archivos».' : 'Se descarga a la carpeta <b>Descargas</b> de este aparato. Desde ahí lo puedes enviar por correo o subir a Drive.'}</p>
+      ${ios ? '<p class="bktip">En iPhone, para cargarlo después en otro iPhone, elige <b>«Guardar en Archivos»</b> o envíalo y guárdalo en Archivos al recibirlo.</p>' : ''}
+      <button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button></div>
+    <div class="bkbox"><h4>2 · Cargar respaldo</h4>
+      <p>En el aparato que recibe, toca el botón y elige el archivo. <b>No se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges con cuál quedarte si hay uno repetido.</p>
+      <p>El progreso queda guardado <b>dentro de la app</b> (lo ves en «Jugadores» y en la portada). Después puedes borrar el archivo.</p>
+      ${ios ? '<p class="bktip">En iPhone: el archivo debe estar en la app <b>Archivos</b> (si te llegó por WhatsApp o correo, ábrelo, toca compartir y «Guardar en Archivos»). Carga el respaldo en el mismo lugar donde juega el niño o la niña: el ícono de la pantalla de inicio y Safari guardan por separado.</p>' : android ? '<p class="bktip">En Android: elige el archivo desde Descargas o desde lo que bajaste de WhatsApp o del correo.</p>' : ''}
+      <button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
+    </div>
+    <p class="anote">La app final y la de pruebas 🧪 guardan el progreso por separado; un respaldo de una se puede cargar en la otra.</p>
     ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
     ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

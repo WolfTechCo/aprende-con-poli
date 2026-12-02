@@ -1923,8 +1923,15 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .amerge .mwarn{background:#fff1e6;color:#9a3412;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
 .bksum{background:#f3f0ff;border-radius:14px;padding:8px 14px;margin:8px 0;font-size:15px}
 .bksum ul{margin:4px 0 0;padding-left:20px}
-/* cómo se usa el respaldo (dos líneas) */
-.bkhow{background:#f6f7ff;border-radius:14px;padding:6px 14px;margin:6px 0}
-.bkhow p{margin:6px 0}
+/* respaldo en dos secciones, cada una con su botón e instrucciones (dueña, 02-12); en tablet y PC, una al lado de la otra */
+.bkgrid{display:grid;gap:12px;margin:8px 0}
+@media (min-width:700px){.bkgrid{grid-template-columns:1fr 1fr}}
+.bkbox{background:#f6f7ff;border-radius:16px;padding:10px 16px 14px;display:flex;flex-direction:column}
+.bkbox h4{margin:2px 0 4px;font-size:18px;color:var(--ink)}
+.bkbox p{margin:4px 0}
+.bkbox .bktip{background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
+.bkbox .btn{margin-top:auto;align-self:stretch;justify-content:center;padding-top:11px;padding-bottom:11px}
+.bkbox>p:nth-last-of-type(1){margin-bottom:12px}
 /* botones del respaldo: en tablet y PC se reparten a lo ancho, del mismo tamaño (dueña, 02-12: no agrupados a un lado) */
 @media (min-width:600px){.bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.bkbtns .btn{width:100%;justify-content:center;padding:12px 8px;font-size:clamp(14px,1.6vw,17px);white-space:normal;line-height:1.15}}
+.bkbox>.btn{margin-top:auto!important}
