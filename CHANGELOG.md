@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.11 — 2026-12-02 (archivos v74)
+**Respaldo más seguro y fácil de pasar** (pedido de la dueña, 21-11 y 02-12; pendiente 27):
+- **Guardar respaldo:** en celular y tablet abre el menú del aparato para enviarlo o guardarlo (WhatsApp, correo, Drive, «Guardar en Archivos»); en el computador, o si el menú falla, se descarga. El archivo lleva la versión de la app (`appVer`) y de dónde viene (`origen`); el de pruebas se llama `poli-pruebas-progreso-…`.
+- **Cargar respaldo sin borrar a nadie** (`openMerge` en `js/adultos.js`): los jugadores del aparato se mantienen; los nuevos se agregan (se pueden desmarcar); si hay uno con el mismo nombre se comparan lado a lado (estrellas, temas, días de uso, última vez) y se elige: el del aparato, el del respaldo o los dos (el del respaldo con otro nombre). Viene marcado el de más avance. Máximo 6 jugadores. Aviso si el respaldo es de una versión más nueva o de la otra app.
+- **Deshacer:** antes de cargar se guarda una copia (`…-antes-de-cargar` en el guardado del navegador) y aparece «Deshacer la carga»; después, un resumen de lo que pasó.
+- La sección Respaldo, en dos partes (guardar y cargar), cada una con su botón e instrucciones; consejos de iPhone y Android solo en esos aparatos; la nota de pruebas y app final, solo en pruebas.
+- Prueba nueva `docs/pruebas-pantallas/respaldo.js` (tablet y celular simulados: guardar, cargar, comparar, nombre repetido, los dos, deshacer, máximo 6): pasa. Novedades: una línea en «Además».
+
 ## 3.6.10 — 2026-12-02 (archivos v73)
 Patrones: «Se repite» de la lección «Crea patrones» acostado quedaba más chico que antes (la regla nueva de la 3.6.9 era menor que la anterior); ahora crece, igual que el «Se repite» de «Arma el patrón». Revisión completa del capítulo 4: pasa.
 
