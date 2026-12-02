@@ -123,13 +123,22 @@ async function revisarTamano(browser, dn) {
     }
     // cada tipo de pregunta del capítulo (motor de números: capítulos 3, 4 y 5)
     const ks = await p.evaluate(f => typeof N_TOPIC === 'undefined' ? [] : Object.keys(N_TOPIC).filter(k => f.includes(N_TOPIC[k]) && NQ[k]), C.figs.map(F => F.id));
+    /* dentro del juego real (dueña, 02-12: las capturas armadas aparte no se parecían a lo que ve el niño): se abre un juego
+       de la isla del tema con todas sus preguntas de ese tipo (freshQ forzado), con su escenario, cabecera y barra de avance.
+       Si ningún juego de la isla es de preguntas (por ejemplo «Arma el patrón»), se prueba en los juegos de las otras islas
+       del capítulo y, si tampoco, se dibuja como antes (marco armado aparte) y se marca con «armada: sí» */
     for (const k of ks) {
-      await p.evaluate(([k, id]) => {
-        if (cur.name !== 'lesson' || cur.id !== id) go('lesson', { id }); setAction(null);
+      const real = await p.evaluate(([k, ids]) => {
+        const orig = freshQ, isla = N_TOPIC[k], orden = [isla, ...ids.filter(i => i !== isla)];
+        const prueba = (id, g) => { try { window.freshQ = () => NQ[k](); go('game', { id, k: g }); } catch (e) { return false; } finally { window.freshQ = orig; }
+          return cur.name === 'game' && !!document.querySelector('.stepbody .opt, .stepbody .qwrap') && !document.querySelector('.bld'); };
+        for (const id of orden) for (const g of ['g1', 'g2']) if (prueba(id, g)) return `${id} ${g}`;
+        go('lesson', { id: isla }); setAction(null);
         const q = NQ[k](); const el = frame('<div class="progress"><i class="now"></i><i></i><i></i><i></i><i></i></div><div class="stepbody"></div>');
         choice(el.querySelector('.stepbody'), { ...qArgs(q), onRight() { } });
-      }, [k, C.figs[0].id]);
-      await rec(`q-${k}`);
+        return '';
+      }, [k, C.figs.map(F => F.id)]);
+      await rec(`q-${k}`, { armada: !real });
     }
     await p.evaluate(n => go('challenge', { ch: n }), ch); await rec(`c${ch}-desafio`);
   }
@@ -148,6 +157,7 @@ function juzgar(dn, name, m, antes) {
     if (m.alto < 70) avisos.push(`usa solo ${m.alto} % del alto`);
     if (m.zona && m.resp && (m.resp > m.zona * 1.6 || m.zona > m.resp * 4)) avisos.push(`respuestas ${m.resp}px y contenido ${m.zona}px de alto: no se ven parejos`);
   }
+  if (m.armada) avisos.push('dibujada fuera del juego (ningún juego del capítulo la usa con opciones)');
   if (m.kind === 'leccion' && m.alto < 55) avisos.push(`lección usa solo ${m.alto} % del alto`);
   // (las preguntas salen al azar: solo se avisa una baja grande)
   if (antes && antes.alto - m.alto >= 15) avisos.push(`empeoró: usaba ${antes.alto} % del alto y ahora ${m.alto} %`);
@@ -167,6 +177,7 @@ async function lamina(browser, dn, names) {
 }
 
 (async () => {
+  await require('./servidor')(); // enciende solo el servidor local si no está andando
   const t0 = Date.now(); fs.mkdirSync(OUT, { recursive: true });
   const anterior = fs.existsSync(path.join(OUT, 'ultima.json')) ? JSON.parse(fs.readFileSync(path.join(OUT, 'ultima.json'))) : {};
   const browser = await chromium.launch(), todo = {}, cola = [...SIZES];

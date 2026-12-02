@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const MUESTRA = process.argv.includes('muestra');
 (async () => {
+  await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch(), p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8766/'); await p.waitForTimeout(500);

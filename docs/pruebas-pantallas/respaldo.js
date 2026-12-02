@@ -10,6 +10,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
 const ok = [], bad = [];
 const check = (c, t) => (c ? ok : bad).push(t);
 (async () => {
+  await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch();
   /* 1. la tablet arma el respaldo */
   const t = await b.newPage();

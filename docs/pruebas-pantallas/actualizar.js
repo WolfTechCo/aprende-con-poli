@@ -9,6 +9,7 @@
    Si se renombra o une una isla, agregar su nombre antiguo en ANTES con el paso de MIGRATIONS ya escrito. */
 const { chromium } = require('playwright');
 (async () => {
+  await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 820, height: 1180 } }), out = [], err = [];
   p.on('pageerror', e => err.push(e.message));
   await p.goto('http://127.0.0.1:8766/');

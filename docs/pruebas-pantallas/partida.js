@@ -1,9 +1,11 @@
 /* Juega un capítulo de punta a punta (lección de inicio, los juegos de cada isla y el Gran Desafío) y comprueba que
    lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 6 = Medición)
-   Responde también las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6). */
+   Responde también las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6) y arma las rondas de
+   «Arma el patrón» y «Arma la secuencia» (capítulo 4). */
 const { chromium } = require('playwright');
 const N = +(process.argv[2] || 5);
 (async () => {
+  await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch(), out = [];
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage();
   p.on('pageerror', e => out.push('ERROR ' + e.message));
@@ -24,6 +26,13 @@ const N = +(process.argv[2] || 5);
   /* preguntas que se responden tocando el dibujo (calendario, meses…): la app no muestra la respuesta, así que se escucha
      cada pregunta que se dibuja (choice) y se guarda qué hay que tocar; así se toca lo correcto, sin intentos al azar */
   await p.evaluate(() => { const orig = choice; window.choice = (b, args) => { window.__tap = args.tap || null; return orig(b, args); }; });
+  /* rondas de «arma» (capítulo 4: «Arma el patrón» y «Arma la secuencia»): se escucha cada ronda que se dibuja (buildRound)
+     y se tocan las fichas de la paleta en el orden de los espacios */
+  await p.evaluate(() => { const orig = buildRound; window.buildRound = (b, r, d) => { window.__build = r; return orig(b, r, d); }; });
+  const armar = () => p.evaluate(() => { const r = window.__build; if (!r || !document.querySelector('.bld')) return false;
+    const n = document.querySelectorAll('.bslot.ok').length;
+    r.slots.slice(n).forEach(s => document.querySelector(`.btile[data-p="${r.pal.findIndex(x => x.key === s.key)}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    return true; });
   const tapAns = () => p.evaluate(() => { const t = window.__tap; if (!t) return false;
     const el = [...document.querySelectorAll(t.sel)].find(e => t.val(e) === t.ans); if (!el) return false;
     el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; });
@@ -31,7 +40,7 @@ const N = +(process.argv[2] || 5);
     for (let q = 0; q < maxQ; q++) {
       await p.waitForTimeout(350);
       const opts = await p.$$('.opt');
-      if (!opts.length) { if (await p.$('.qwrap.tapq') && await tapAns()) { await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600); continue; } return q; }
+      if (!opts.length) { if ((await p.$('.qwrap.tapq') && await tapAns()) || (await p.$('.bld') && await armar())) { await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600); continue; } return q; }
       for (const o of opts) { const d = await o.evaluate(e => e.classList.contains('wrong') || e.classList.contains('right')); if (d) continue; await o.click({ timeout: 2000 }).catch(() => { }); await p.waitForTimeout(120); if (await p.evaluate(() => !!document.querySelector('.opt.right'))) break; }
       await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600);
     }
@@ -39,22 +48,36 @@ const N = +(process.argv[2] || 5);
   };
   const C = await p.evaluate(n => ({ intro: CH[n].intro, chal: CH[n].chal, ids: CH[n].figs.map(F => F.id) }), N);
   await p.evaluate(n => { save.ch = n; persist(); go('map'); }, N); await p.waitForTimeout(600);
-  await p.evaluate(i => go('lesson', { id: i }), C.intro); await p.waitForTimeout(500);
-  for (let st = 0; st < 8; st++) {
-    if (await p.evaluate(() => cur.name) !== 'lesson') break;
-    for (const e of await p.$$('.pl')) await e.click().catch(() => { });
-    const nmu = (await p.$$('.mu')).length; // capítulo 6: tocar los clips en orden
-    for (let i = 0; i < nmu; i++) { await p.evaluate(i => document.querySelector(`.mu[data-i="${i}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), i); await p.waitForTimeout(60); }
-    if (nmu) await p.waitForTimeout(600);
-    for (const o of await p.$$('.opt')) { await o.click({ timeout: 1500 }).catch(() => { }); if (await p.evaluate(() => !document.querySelector('#action').disabled)) break; }
-    await p.waitForTimeout(500); await p.click('#action').catch(() => { }); await p.waitForTimeout(300);
-  }
+  /* juega una lección paso a paso: toca las partes, cuenta, arma, responde y pulsa «Siguiente» */
+  const leccion = async id => {
+    await p.evaluate(i => go('lesson', { id: i }), id); await p.waitForTimeout(500);
+    const t0 = Date.now(); let antes = '', pegado = 0;
+    for (let st = 0; st < 16; st++) {
+      if (await p.evaluate(() => cur.name) !== 'lesson') break;
+      // si el paso no cambia en dos vueltas seguidas, la lección quedó pegada: se deja (y sale «false»)
+      const firma = await p.evaluate(() => (document.querySelector('.screen')?.innerText || '') + document.querySelectorAll('.progress i.done, .progress i.now').length);
+      if (firma === antes && ++pegado >= 2) { require('fs').mkdirSync(__dirname + '/capturas', { recursive: true }); await p.screenshot({ path: `${__dirname}/capturas/partida-pegada-${id}.jpg`, type: 'jpeg', quality: 60 }); break; } if (firma !== antes) pegado = 0; antes = firma;
+      for (const e of await p.$$('.pl')) await e.click({ timeout: 800 }).catch(() => { });
+      for (const e of await p.$$('.stepbody button.btn:not([disabled])')) { await e.click({ timeout: 800 }).catch(() => { }); await p.waitForTimeout(700); } // capítulo 3: «Agrupar de 10 en 10» y otros botones del paso
+      const nmu = (await p.$$('.mu')).length; // capítulo 6: tocar los clips en orden
+      for (let i = 0; i < nmu; i++) { await p.evaluate(i => document.querySelector(`.mu[data-i="${i}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), i); await p.waitForTimeout(60); }
+      if (nmu) await p.waitForTimeout(600);
+      if (await armar()) await p.waitForTimeout(600); // capítulo 4: pasos de armar
+      if (await p.$('.qwrap.tapq') && await tapAns()) await p.waitForTimeout(600); // capítulo 6: tocar en el dibujo
+      for (const o of await p.$$('.opt')) { await o.click({ timeout: 800 }).catch(() => { }); if (await p.evaluate(() => !document.querySelector('#action')?.disabled)) break; }
+      await p.waitForTimeout(500); await p.click('#action', { timeout: 1500 }).catch(() => { }); await p.waitForTimeout(300);
+    }
+    leccion.seg = Math.round((Date.now() - t0) / 1000);
+    return p.evaluate(i => !!prog(i).lesson, id);
+  };
+  await leccion(C.intro);
   out.push('lección de inicio completa: ' + await p.evaluate(i => !!prog(i).lesson, C.intro) + ' · estrellas ' + await p.evaluate(n => chStars(n), N));
   for (const id of C.ids) {
-    await p.evaluate(i => { prog(i).lesson = true; persist(); }, id);
+    const hecha = await leccion(id); out.push(`${id} lección: ${hecha}` + (hecha ? '' : ` (quedó en un paso que no supo resolver; ${leccion.seg} s)`));
+    if (!hecha) await p.evaluate(i => { prog(i).lesson = true; persist(); }, id); // sigue con los juegos igual
     for (const k of ['g1', 'g2']) {
       await p.evaluate(([i, k]) => go('game', { id: i, k }), [id, k]); await p.waitForTimeout(400);
-      await play(5); await p.waitForTimeout(800);
+      await play(12); await p.waitForTimeout(800); // juega hasta que el juego termina (hay juegos de 5 y de 6 preguntas)
       out.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k], [id, k])}`);
     }
   }
