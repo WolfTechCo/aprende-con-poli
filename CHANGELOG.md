@@ -6,6 +6,17 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.15 — 2026-12-02 (archivos v80; en pruebas pasó por v78 y la vuelta atrás a 3.6.12 en v79)
+- **Poli vuelve a hablar al abrir, sin esperar un toque** (la dueña: «Eso es un problema, antes poli hablaba sin problemas en la bienvenida»). La 3.6.14 esperaba siempre el primer toque, pero en el celular de la dueña la voz sí funciona sin tocar (lo que se oía antes era la frase de «me puse al día»; el saludo de la portada nunca había tenido voz). Ahora `speak` intenta hablar al tiro siempre; si la página aún no se ha tocado y la voz no alcanzó a partir (`onstart`), lo dice con el primer toque. El saludo de la portada ya tiene voz; recién actualizada, solo se escribe y Poli dice la frase de la actualización completa.
+- Probado con un navegador que deja hablar sin tocar y con uno que no (6 casos cada uno).
+
+## 3.6.14 — 2026-12-02 (archivos v77)
+- **Poli seguía mudo en la portada con la 3.6.13** (la dueña: «sigue siendo muda poli en la 3.6.13»). La 3.6.13 solo hablaba si lo último escrito era el saludo; al abrir la versión nueva, la app se recarga por la actualización y Poli escribe «¡Tarán! Me acabo de poner al día…», así que el toque no decía nada. Arreglo general en `speak` (`js/app.js`): todo lo que Poli diga antes del primer toque (en cualquier pantalla) queda guardado y lo dice con el primer toque, si ese toque no lo hizo decir otra cosa. La portada vuelve a llamar a `poli.say` normal.
+- Pruebas: la herramienta Playwright cuenta como «toque» cada `page.evaluate`; para probar la voz antes del primer toque hay que leer lo dicho por la consola, no con `evaluate`.
+
+## 3.6.13 — 2026-12-02 (archivos v76)
+- **Poli habla en la portada:** el saludo de la franja solo se escribía (la dueña: «en la pantalla de bienvenida poli no habla el texto que sale en su franja»). El navegador no deja hablar a una página hasta que la tocan; ahora Poli lo dice al primer toque que se queda en la portada (el fondo, el nombre o «¡Genial!» de las novedades) y, al volver a la portada ya tocada, al tiro. Los botones que llevan a otra pantalla no lo disparan (ahí Poli dice lo suyo).
+
 ## 3.6.12 — 2026-12-02 (archivos v75)
 - **Guardar respaldo en tablet Android:** salía «No se pudo abrir el menú» y se descargaba (lo encontró la dueña). Chrome en Android dice que puede compartir el archivo `.json`, pero luego lo rechaza. Ahora se comparte como texto (`.txt`, mismo contenido) y «Cargar respaldo» acepta `.json` y `.txt`.
 
