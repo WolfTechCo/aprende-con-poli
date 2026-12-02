@@ -116,7 +116,7 @@ const SECBODY = {
       ${ios ? '<p class="bktip">En iPhone: el archivo debe estar en la app <b>Archivos</b> (si te llegó por WhatsApp o correo, ábrelo, toca compartir y «Guardar en Archivos»). Carga el respaldo en el mismo lugar donde juega el niño o la niña: el ícono de la pantalla de inicio y Safari guardan por separado.</p>' : android ? '<p class="bktip">En Android: elige el archivo desde Descargas o desde lo que bajaste de WhatsApp o del correo.</p>' : ''}
       <button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
     </div>
-    <p class="anote">La app final y la de pruebas 🧪 guardan el progreso por separado; un respaldo de una se puede cargar en la otra.</p>
+    ${IS_PRUEBAS ? '<p class="anote">La app final y la de pruebas 🧪 guardan el progreso por separado; un respaldo de una se puede cargar en la otra.</p>' : ''}
     ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
     ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
