@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.6.15 — 2026-12-02 (archivos v78)
+## 3.6.15 — 2026-12-02 (archivos v80; en pruebas pasó por v78 y la vuelta atrás a 3.6.12 en v79)
 - **Poli vuelve a hablar al abrir, sin esperar un toque** (la dueña: «Eso es un problema, antes poli hablaba sin problemas en la bienvenida»). La 3.6.14 esperaba siempre el primer toque, pero en el celular de la dueña la voz sí funciona sin tocar (lo que se oía antes era la frase de «me puse al día»; el saludo de la portada nunca había tenido voz). Ahora `speak` intenta hablar al tiro siempre; si la página aún no se ha tocado y la voz no alcanzó a partir (`onstart`), lo dice con el primer toque. El saludo de la portada ya tiene voz; recién actualizada, solo se escribe y Poli dice la frase de la actualización completa.
 - Probado con un navegador que deja hablar sin tocar y con uno que no (6 casos cada uno).
 
