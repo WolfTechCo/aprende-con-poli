@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.7 — 2026-12-02 (archivos v70)
+«Siguiente» que espera a Poli: **opción A** elegida por la dueña (bocetos en `docs/pruebas-pantallas/boceto-siguiente.js`). Mientras Poli habla, el botón se ve **difuminado, igual que en los pasos con acción** (lo que la app ya usa en todos los capítulos); al activarse, el movimiento suave de siempre. Se quitan el relleno morado (el filtro del difuminado lo dejaba gris, no se veía) y el saltito extra de la 3.6.6.
+
 ## 3.6.6 — 2026-12-01 (archivos v69)
 **En las lecciones, «Siguiente» espera a que Poli termine de hablar** (dueña, 01-12; `waitPoliThen` en `runSteps`, `js/app.js`), en todos los capítulos:
 - Solo **con voz**: el botón parte gris, se va llenando de morado mientras Poli habla y se activa con un saltito al terminar.
