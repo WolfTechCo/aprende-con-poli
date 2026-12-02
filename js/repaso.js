@@ -57,9 +57,14 @@ function viewRepaso() {
   let qi = 0;
   const show = () => {
     const q = qs[qi];
-    const el = frame(`${progressBar(qs.length, qi, res)}<div class="reptag"><span>${chosen[qi].name}</span></div><div class="stepbody"></div>`);
+    // repcab: en pantallas bajas el tema va en la misma línea que la barra de avance (si no, la pregunta se pasaba unos píxeles)
+    const el = frame(`<div class="repcab">${progressBar(qs.length, qi, res)}<div class="reptag"><span>${chosen[qi].name}</span></div></div><div class="stepbody"></div>`);
+    /* cada pregunta con el diseño de su capítulo, como en sus juegos: los capítulos con escenario (STAGE_CH) acomodan la
+       pregunta al tamaño de la pantalla; sin esto, preguntas largas del capítulo 6 se pasaban en celular bajo acostado */
+    const chq = FIG[chosen[qi].id]?.ch;
+    $('#app').classList.toggle('stage', STAGE_CH.includes(+chq)); $('#app').dataset.ch = chq || '';
     choice($('.stepbody', el), {
-      prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '',
+      ...qArgs(q), // igual que en los juegos: tocar en el dibujo (calendario, fechas), lo que se muestra al acertar y las pistas que se ven
       onRight: first => { res[qi] = first; track(chosen[qi].id, first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); },
     });
     poli.say(q.voice || q.prompt);

@@ -1935,3 +1935,5 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 /* botones del respaldo: en tablet y PC se reparten a lo ancho, del mismo tamaño (dueña, 02-12: no agrupados a un lado) */
 @media (min-width:600px){.bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.bkbtns .btn{width:100%;justify-content:center;padding:12px 8px;font-size:clamp(14px,1.6vw,17px);white-space:normal;line-height:1.15}}
 .bkbox>.btn{margin-top:auto!important}
+/* Repaso en pantallas bajas (de pie o acostado): el tema va en la misma línea que la barra de avance (antes la pregunta se pasaba) */
+@media (max-height:700px){.repcab{display:flex;justify-content:center;align-items:center;gap:10px}.repcab .progress{padding:0}.repcab .reptag{margin:0}}

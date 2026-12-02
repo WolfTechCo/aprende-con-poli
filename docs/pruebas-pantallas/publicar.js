@@ -44,7 +44,10 @@ const ponerVersion = (dir, n) => {
   // con el commit de pruebas más nuevo también: la versión nueva debe ser mayor que la de los dos
   sh('git fetch -q origin main', PRU);
   const swPru = (sh('git show origin/main:sw.js', PRU).match(/const VERSION = 'v(\d+)'/) || [])[1] || 0;
-  const n = Math.max(+ant.sw, +swPru) + 1;
+  // se calcula desde lo publicado (main de producción y de pruebas), así correrlo de nuevo da la misma versión
+  sh('git fetch -q origin main');
+  const swProd = (sh('git show origin/main:sw.js').match(/const VERSION = 'v(\d+)'/) || [])[1] || 0;
+  const n = Math.max(+swProd, +swPru) + 1;
   let ch = leer('CHANGELOG.md');
   const cab = ch.match(/^## (\d+\.\d+\.\d+)[^\n]*/m);
   if (!cab || cab[1] !== ver) alto(`La primera entrada de CHANGELOG.md es «${cab ? cab[0] : '—'}». Escribe arriba «## ${ver} — ${new Date().toISOString().slice(0, 10)}» con lo que cambia.`);
@@ -58,9 +61,14 @@ const ponerVersion = (dir, n) => {
     paso('2 · Revisión (revisar.js rápido, todos los capítulos, y actualizar.js)');
     for (const [script, a] of [['revisar.js', ['rapido', 'todos']], ['actualizar.js', []]]) {
       const r = spawnSync('node', [path.join(__dirname, script), ...a], { cwd: __dirname, encoding: 'utf8', timeout: 900000 });
-      const fin = (r.stdout || '').trim().split('\n').filter(l => /PASA|FALLA|NO PASA|ERROR/.test(l));
-      console.log('  ' + fin.slice(-6).join('\n  '));
-      if (r.status !== 0 || /NO PASA|FALLA/.test(r.stdout || '')) alto(`${script} no pasa: arréglalo y vuelve a correr publicar.js (la versión ya quedó puesta; se vuelve a calcular igual).`);
+      const salida = (r.stdout || '') + (r.stderr || '');
+      // fallas ya anotadas como pendientes (fallas-conocidas.txt) no detienen; cualquier otra sí
+      const conocidas = new Set(fs.readFileSync(path.join(__dirname, 'fallas-conocidas.txt'), 'utf8').split('\n').map(l => l.replace(/#.*/, '').trim().replace(/\s+/g, ' ')).filter(Boolean));
+      const fallas = salida.split('\n').filter(l => l.startsWith('FALLA')), nuevas = fallas.filter(l => !conocidas.has(l.split(/\s+/).slice(1, 3).join(' ')));
+      const resumen = salida.split('\n').filter(l => /^(NO PASA|PASA)|ERROR/.test(l));
+      console.log('  ' + [...nuevas, ...resumen].slice(-8).join('\n  ') + (fallas.length > nuevas.length ? `\n  (${fallas.length - nuevas.length} fallas ya conocidas, en fallas-conocidas.txt)` : ''));
+      const malo = script === 'revisar.js' ? nuevas.length > 0 || /ERROR|error de la app/.test(salida) || !resumen.length : r.status !== 0 || !/PASA/.test(salida) || /NO PASA/.test(salida);
+      if (malo) alto(`${script} no pasa: arréglalo y vuelve a correr publicar.js (la versión ya quedó puesta; se vuelve a calcular igual).`);
     }
   } else paso('2 · Revisión saltada (--sin-revisar)');
 

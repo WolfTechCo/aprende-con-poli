@@ -63,6 +63,10 @@ const N = +(process.argv[2] || 5);
       for (let i = 0; i < nmu; i++) { await p.evaluate(i => document.querySelector(`.mu[data-i="${i}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })), i); await p.waitForTimeout(60); }
       if (nmu) await p.waitForTimeout(600);
       if (await armar()) await p.waitForTimeout(600); // capítulo 4: pasos de armar
+      // capítulo 6: «Mira aquí» (el marco acepta el toque recién cuando Poli termina): se toca cada marco hasta terminar
+      for (let k = 0; k < 60 && await p.$('.mira-on'); k++) {
+        await p.evaluate(() => { const b = [...document.querySelectorAll('.mbox:not(.got)')].pop(); b && b.click(); }); await p.waitForTimeout(400);
+      }
       if (await p.$('.qwrap.tapq') && await tapAns()) await p.waitForTimeout(600); // capítulo 6: tocar en el dibujo
       for (const o of await p.$$('.opt')) { await o.click({ timeout: 800 }).catch(() => { }); if (await p.evaluate(() => !document.querySelector('#action')?.disabled)) break; }
       await p.waitForTimeout(500); await p.click('#action', { timeout: 1500 }).catch(() => { }); await p.waitForTimeout(300);

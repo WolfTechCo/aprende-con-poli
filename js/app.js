@@ -613,6 +613,19 @@ const POLI_SVG = `
  </g>
 </svg>`;
 let lastSay = '';
+/* tregua(ms): durante ese tiempo no pasa ningún toque (ni el clic que sigue al dedo que saltó la espera de Poli), salvo en la
+   cabecera y la barra de Poli (volver, volumen). La usa afterSay */
+let treguaHasta = 0, tragaClic = 0;
+/* además, el clic de ESE mismo toque se ignora aunque el dedo quede apoyado más rato (hasta 2 s) */
+const tregua = ms => { treguaHasta = Date.now() + ms; tragaClic = Date.now() + 2000; };
+for (const ev of ['pointerdown', 'pointerup', 'click', 'touchend'])
+  addEventListener(ev, e => {
+    if (e.target.closest?.('#bar,#dock')) return;
+    const clicDelToque = ev === 'click' && Date.now() < tragaClic;
+    if (ev === 'click') tragaClic = 0;
+    if (ev === 'pointerup' && tragaClic) tragaClic = Math.min(tragaClic, Date.now() + 350); // el clic llega justo después de levantar el dedo
+    if (Date.now() < treguaHasta || clicDelToque) { e.stopPropagation(); if (ev === 'click') e.preventDefault(); }
+  }, true);
 /* pasa a lo siguiente recién cuando Poli terminó de hablar (o, con el sonido apagado, cuando hubo tiempo de leer),
    para no cortar explicaciones como "¡Sí! 12 + 2 = 14". Tocar la pantalla salta la espera.
    node: si deja de estar en pantalla (Volver), no hace nada */
@@ -622,7 +635,10 @@ function afterSay(fn, node) {
   const talking = () => speechSynthesis.speaking || speechSynthesis.pending;
   let quietSince = 0, gone = false;
   const go2 = () => { if (gone) return; gone = true; removeEventListener('pointerdown', skip, true); if (!node || node.isConnected) fn(); };
-  const skip = e => { if (Date.now() - t0 > 350 && !e.target.closest('#bar,#dock')) { e.stopPropagation(); go2(); } };
+  /* el toque que salta la espera no debe caer en la pantalla nueva (pendiente 8): la pantalla siguiente se dibuja al apoyar
+     el dedo y el clic que llega al levantarlo marcaba la respuesta que quedó debajo; con dos toques rápidos, el segundo
+     elegía. Por eso, después de saltar, se ignoran los toques durante 0,4 s (lo que se ve no cambia) */
+  const skip = e => { if (Date.now() - t0 > 350 && !e.target.closest('#bar,#dock')) { e.stopPropagation(); go2(); tregua(400); } };
   addEventListener('pointerdown', skip, true);
   const tick = () => {
     if (gone) return;
