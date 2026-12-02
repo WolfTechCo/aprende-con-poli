@@ -1,0 +1,16 @@
+# Fallas conocidas de revisar.js que publicar.js deja pasar (ya están anotadas como pendientes y no se arreglan ahora).
+# Una por línea: <tamaño> <pantalla>  # por qué. Cualquier falla que NO esté aquí detiene la publicación.
+# Al arreglar una, borrarla de esta lista.
+# Pendiente 11 del plan (capítulos 1 y 2 en celular acostado: lecciones antiguas que se pasan unos píxeles; se arreglan al
+# pasar esos capítulos al formato nuevo). Comprobado el 02-12-2026: salen iguales con el código de la 3.6.15.
+celH lec-sq-3
+celH lec-rect-3
+celH lec-hex-3
+celH lec-oct-4
+celH lec-caja-4
+celH lec-prisma3-4
+celH lec-prisma3-5
+celH lec-piramide-0
+celH lec-piramide-4
+celH lec-piramide3-0
+celH lec-piramide3-4

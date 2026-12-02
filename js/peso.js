@@ -269,14 +269,14 @@ NUMLESSON.mpeso = F => {
       render: b => b.innerHTML = `<div class="col">${PE.manos('sandia', 'pluma', 'i')}<span class="sub">La mano que baja tiene lo más pesado</span></div>` },
     { say: 'La balanza hace lo mismo: el lado más pesado baja y el más liviano sube.',
       render: b => b.innerHTML = `<div class="col">${PE.compara('pluma', 'mochila', 'd')}<span class="sub">Baja lo más pesado, sube lo más liviano</span></div>` },
-    { say: 'De estas tres cosas, el bus es lo más pesado y la cereza, lo más liviana.',
+    { say: 'De estas tres cosas, el bus es lo más pesado y la cereza, lo más liviano.',
       render: b => b.innerHTML = `<div class="qwrap pesoles"><div class="opts">${[['cereza', 'Más liviana'], ['mochila', ''], ['bus', 'Más pesado']].map(([k, t]) => `<div class="opt mpic solo">${PE.escala(k)}<span>${cap(PE.nom(k))}${t ? `<br><b class="pesot">${t}</b>` : ''}</span></div>`).join('')}</div></div>` },
     { say: 'Para saber cuánto pesa algo, usamos el kilogramo. Este paquete de harina pesa un kilogramo: se escribe 1 kg. La balanza está derecha: los dos lados pesan lo mismo.',
       render: b => b.innerHTML = `<div class="col">${PE.equilibrada('harina', 1, 'd')}<div class="mbig mcm">1 kilogramo <small>(1 kg)</small></div></div>` },
     { gate: true, say: 'Si la balanza está derecha, cuenta las pesas de 1 kg para saber cuánto pesa. Toca cada pesa.', render: (b, c) => stepTapPesas(b, c, 'saco', n) },
     { say: 'Para estimar, compara con algo que conoces. Esta mochila pesa lo mismo que 3 paquetes de harina: más o menos 3 kg. ¿30 kg? No: ¡serían 30 paquetes de harina!',
       render: b => b.innerHTML = `<div class="col">${PE.balanza(PE.enPlato('mochila'), PE.harinas(3))}<span class="sub">Mochila = 3 paquetes de harina = más o menos 3 kg</span></div>` },
-    askStep('Ahora tú. ¿Cuál pesa más?', () => pesoMiraQ('balanza', true)), // lo que dice Poli y la pregunta, iguales
+    askStepV('Ahora tú.', () => pesoMiraQ('balanza', true)), // Poli lee la pregunta que salió
     askStepV('Ahora tú.', NQ.pe_kg),
     doneStep(F.id, '¡Lección completa!', 'Pesado, liviano y el kilo', `¡Muy bien, ${save.name}! Ya sabes comparar y medir el peso.`),
   ], () => go('island', { id: F.id }), F.d);

@@ -1,7 +1,17 @@
 # Pruebas de pantallas y preguntas (Playwright)
 
-Scripts para revisar la app en muchos tamaños de pantalla. No se cargan en la app. Se usan con un servidor local en el
-puerto 8766 (desde la carpeta de la app: `python3 -m http.server 8766`) y `require('playwright')` (ya instalado en el ambiente de Claude Code).
+Scripts para revisar la app en muchos tamaños de pantalla. No se cargan en la app. Usan un servidor local en el puerto 8766
+y `require('playwright')` (ya instalado en el ambiente de Claude Code). **El servidor se enciende solo** (`servidor.js`); si en
+el puerto ya hay uno de otra carpeta (por ejemplo, de la app de pruebas), la herramienta se detiene y avisa.
+
+## `publicar.js`: publicar en pruebas con un solo comando
+```
+node docs/pruebas-pantallas/publicar.js 3.6.16 "qué cambia"      # antes: escribir «## 3.6.16 — fecha» arriba en CHANGELOG.md
+```
+Sube la versión en los 3 lugares (`?v=`, `VERSION`, `APP_VER`), corre `revisar.js rapido todos` y `actualizar.js` (si alguno no pasa,
+se detiene), hace commit y push en la rama de la app, pasa a `main` de pruebas los commits que faltan (resuelve solo los choques de
+`index.html` y `sw.js`, manteniendo lo de pruebas), sube y espera a que GitHub termine de publicar. Opciones: `--sin-revisar`,
+`--no-esperar`, `--pruebas=<carpeta>`. Firma de los commits: variable `POLI_FIRMA`. No toca producción (eso sigue siendo un Pull Request).
 
 ## `revisar.js`: la revisión principal (rápida, en paralelo, dice «pasa / no pasa»)
 ```
@@ -14,7 +24,8 @@ node revisar.js tabV,celH 3,4       # solo esos tamaños y capítulos
   bajoV, bajoH1, bajoH2, pc, celV2 (además tabV2, tabV3, pcL).
 - **Capítulos:** `5`, `3,4,5`, `todos`, `general` (portada, mapa, premios, medallas, ropa, álbum, Repaso, adultos).
 - **Recorre** por capítulo: mapa, Mis stickers, Mi avance, islas, cada paso de cada lección, la primera pantalla de cada juego,
-  cada tipo de pregunta (capítulos 3 a 5) y el Gran Desafío.
+  cada tipo de pregunta y el Gran Desafío. **Cada tipo de pregunta se captura dentro de un juego real** de su isla (con escenario,
+  cabecera y barra de avance), no en un marco armado aparte; si ningún juego la usa con opciones, se dibuja como antes y da un aviso.
 - **FALLA** (hay que arreglar): error de la app; algo se pasa de la pantalla (salvo donde se permite deslizar: mapa en celular,
   adultos, novedades); un dibujo o texto se sale de su tarjeta o botón; algo queda **cortado** por su caja o **tapado** por otra
   cosa (por ejemplo el «¡Nuevo!» bajo la cabecera).
@@ -30,10 +41,11 @@ node revisar.js tabV,celH 3,4       # solo esos tamaños y capítulos
 - `actualizar.js`: control de actualización. Simula a un niño que ya jugaba (todo lo de antes ganado) y a uno nuevo, y revisa que
   no se pierdan estrellas, stickers, medallas ni rango, que las islas nuevas digan «¡Nuevo!», que el Gran Desafío ganado siga abierto
   y que el respaldo conserve lo nuevo. Correrlo antes de publicar cualquier versión que agregue, renombre, una o elimine islas.
-- `partida.js [capítulo]`: juega un capítulo de punta a punta (por defecto el 5). También responde las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6): escucha cada pregunta que se dibuja y toca lo correcto. El capítulo 6 tarda unos 2 min 30 s.
+- `partida.js [capítulo]`: juega un capítulo de punta a punta (por defecto el 5): la lección de inicio, **la lección de cada isla**
+  y sus juegos, y el Gran Desafío. También responde las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6) y
+  **arma las rondas de «Arma el patrón» y «Arma la secuencia»** (capítulo 4). Avisa `false` en lo que no se pudo terminar.
 - `preguntas.js`: genera miles de preguntas al azar por tipo y comprueba que haya una sola respuesta correcta, opciones distintas,
   números de 1 a 100 y que no aparezca la multiplicación dada vuelta como respuesta incorrecta (capítulo 5).
-- `partida.js`: juega el capítulo 5 de punta a punta (lección de inicio, 8 juegos y Gran Desafío) y comprueba que lo ganado no se pierda.
 - `figuras.js` + `boceto-kawaii.js` (estilo `K`, el elegido) y `boceto-figuras.js` (estilos A, B y C de la primera propuesta): capturas de la app con figuras nuevas del capítulo 5, antes de construir. Ejemplo: `node figuras.js tabV,celV,celH hoy,K ms_tot:fruti,m2_bike`. Guarda en `./propuesta-figuras`.
 - `proponer.js` + `boceto-3-1.css`: capturas de la app contra un boceto de estilos (así se compararon las opciones A, B, B2 y B3 de la
   entrega 3.1). Sirve de molde para proponer cambios con capturas antes de construir. Guarda en `./propuesta`.

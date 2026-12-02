@@ -148,12 +148,15 @@ numIcon = (id, white) => PICON[id] ? `<svg viewBox="0 0 100 100">${PICON[id](whi
 /* ---------- lecciones ---------- */
 const EX = { c: [{ k: 'c', i: 0 }, { k: 'c', i: 1 }], f: [{ k: 'f', i: 0 }, { k: 'f', i: 2 }] };
 const exSeq = (u, n = 6) => Array.from({ length: n }, (_, i) => u[i % u.length]);
+/* askStepV: Poli dice una entrada corta («Ahora tú.») y LEE LA PREGUNTA QUE SALIÓ (q.voice o q.prompt), así lo que dice
+   y lo que está escrito siempre calzan (pendiente 25). askStep (texto fijo) queda para pasos que no repiten la pregunta */
+const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${q.voice || q.prompt}`.trim()); } });
 const askStep = (say, gen) => ({ gate: true, say, render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); } });
 function lessonIntroPat() {
   runSteps([
     { say: `¡Hola, ${save.name}! Mira esta fila: rojo, azul, rojo, azul… ¡Se repite una y otra vez! Eso se llama patrón.`,
       render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.c, 6))}<h2>Un patrón es algo que se repite</h2><span class="sub">Una y otra vez, siempre igual</span></div>` },
-    askStep('Ahora tú. ¿Qué viene después? Fíjate en lo que se repite.', NQ.pc_next),
+    askStepV('Ahora tú. Fíjate en lo que se repite.', NQ.pc_next),
     { say: 'Los patrones están en todas partes: en las rayas de una polera, en los azulejos, en la música y hasta en los días de la semana.',
       render: b => b.innerHTML = `<div class="col">${patWorld()}<h2>¡Hay patrones por todos lados!</h2><span class="sub">Tú también puedes inventar uno</span></div>` },
     doneStep('intro4', '¡Muy bien!', 'Se abre la isla de los patrones de colores', `¡Genial, ${save.name}! Ya sabes qué es un patrón.`),
@@ -161,20 +164,20 @@ function lessonIntroPat() {
 }
 NUMLESSON.pcolor = F => runSteps([
   { say: 'Los colores pueden hacer patrones. Mira: rojo, rojo, azul… y otra vez rojo, rojo, azul.', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq([EX.c[0], EX.c[0], EX.c[1]], 6))}<h2>Rojo, rojo, azul</h2><span class="sub">Esa parte se repite</span></div>` },
-  askStep('¿Qué color viene ahora?', NQ.pc_next),
-  askStep('Ahora busca la parte que se repite.', NQ.pc_core),
+  askStepV('', NQ.pc_next),
+  askStepV('Ahora busca lo que se repite.', NQ.pc_core),
   doneStep(F.id, '¡Lección completa!', 'Los colores también hacen patrones', `¡Lo lograste, ${save.name}! Ya sabes seguir patrones de colores.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pfigura = F => runSteps([
   { say: 'Las figuras también hacen patrones. Mira: círculo, triángulo, círculo, triángulo…', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.f, 6))}<h2>Círculo, triángulo</h2><span class="sub">Se repiten una y otra vez</span></div>` },
-  askStep('¿Qué figura viene ahora?', NQ.pf_next),
-  askStep('Ahora completa el patrón. ¿Qué figura falta?', NQ.pf_miss),
+  askStepV('', NQ.pf_next),
+  askStepV('Ahora completa el patrón.', NQ.pf_miss),
   doneStep(F.id, '¡Lección completa!', 'Las figuras también hacen patrones', `¡Muy bien, ${save.name}! Ya sabes seguir patrones de figuras.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pcrece = F => runSteps([
   { say: 'Hay patrones que crecen. Esta torre tiene 1 cubo, la siguiente 2 y la siguiente 3. ¡Cada una tiene un cubo más!', render: b => b.innerHTML = `<div class="col">${towerSvg([1, 2, 3])}<h2>1, 2, 3… ¡un cubo más cada vez!</h2><span class="sub">Así crece este patrón</span></div>` },
-  askStep('¿Cuántos cubos tendrá la torre que sigue?', NQ.pg_next),
-  askStep('Ahora encuentra la torre que falta.', NQ.pg_miss),
+  askStepV('', NQ.pg_next),
+  askStepV('Ahora la torre que falta.', NQ.pg_miss),
   doneStep(F.id, '¡Lección completa!', 'Los patrones también pueden crecer', `¡Excelente, ${save.name}! Ya sabes seguir patrones que crecen.`),
 ], () => go('island', { id: F.id }), F.d);
 

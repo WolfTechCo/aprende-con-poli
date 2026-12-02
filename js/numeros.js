@@ -642,9 +642,9 @@ function lessonSecu(F) {
   const ruleChip = s => `<span class="chip">Regla: ${ruleTxt(s).toLowerCase()}</span>`;
   const up = pick([2, 5, 10, 100], 1)[0], down = pick([-2, -5, -10, -100], 1)[0], vu = makeSeq(up), vd = makeSeq(down);
   runSteps([
-    { say: `Una secuencia numérica es una fila de números que sigue una regla. Aquí la regla es sumar ${up}: ${vu.join(', ')}.`,
+    { say: `Una secuencia numérica es una fila de números que sigue una regla. Aquí la regla es sumar ${up}, y queda así. ${vu.join(', ')}.`,
       render: b => b.innerHTML = `<div class="col">${seqHtml(vu, { hops: true })}${ruleChip(up)}</div>` },
-    { say: `Las secuencias también pueden ir hacia atrás. Aquí la regla es restar ${-down}: ${vd.join(', ')}.`,
+    { say: `Las secuencias también pueden ir hacia atrás. Aquí la regla es restar ${-down}, y queda así. ${vd.join(', ')}.`,
       render: b => b.innerHTML = `<div class="col">${seqHtml(vd, { hops: true })}${ruleChip(down)}</div>` },
     { gate: true, say: 'Para encontrar el número que falta, primero descubre la regla. ¿Qué número sigue?',
       render: (b, c) => choice(b, { ...freshQ(() => NQ.next()), onRight: () => c.unlock() }) },

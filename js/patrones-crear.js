@@ -53,6 +53,7 @@ function armaPat() {
 }
 /* armar secuencias de números: número inicial + regla */
 const reglaTxt = s => `${s > 0 ? 'suma' : 'resta'} ${Math.abs(s)}`;
+const reglaInf = s => `${s > 0 ? 'sumar' : 'restar'} ${Math.abs(s)}`; // «La regla es sumar 5»
 function armaSeq() {
   const step = pick([2, 3, 4, 5, 10, -2, -3, -5, -10], 1)[0], n = 4;
   const a0 = step > 0 ? rnd(1, 40) : rnd(Math.abs(step) * n + 5, 90), vals = Array.from({ length: n + 1 }, (_, i) => a0 + step * i);
@@ -109,7 +110,7 @@ function fosfQ() {
   const lados = pick([3, 4], 1)[0], nm = lados === 3 ? 'triángulos' : 'cuadrados', q = rnd(4, 6), ans = lados * q;
   return { prompt: `¿Cuántos fósforos para ${q} ${nm}?`, voice: `Con fósforos armamos ${nm}. ¿Cuántos fósforos se necesitan para ${q} ${nm}?`,
     shape: `<div class="nshape fosrow">${[1, 2, 3].map(k => `<div>${fosforos(k, lados)}<span class="mcap">${lados * k}</span></div>`).join('')}</div>`,
-    opts: smallChoices(ans, `¡Sí! Cada ${lados === 3 ? 'triángulo' : 'cuadrado'} suma ${lados}: ${Array.from({ length: q }, (_, i) => lados * (i + 1)).join(', ')}.`, `Mira: cada vez se suman ${lados} fósforos.`) };
+    opts: smallChoices(ans, `¡Sí! Cada ${lados === 3 ? 'triángulo' : 'cuadrado'} suma ${lados}, y se cuenta así. ${Array.from({ length: q }, (_, i) => lados * (i + 1)).join(', ')}.`, `Mira: cada vez se suman ${lados} fósforos.`) };
 }
 
 /* ---------- preguntas de la isla «Crea secuencias» ---------- */
@@ -118,19 +119,20 @@ const okSeq = v => v.every(x => x >= 0 && x <= 100);
 function creaSeqQ(type) {
   const step = pick([2, 3, 4, 5, 10, -2, -3, -5, -10], 1)[0], a0 = step > 0 ? rnd(1, 50) : rnd(Math.abs(step) * 5 + 2, 95), vals = seqOf(a0, step);
   if (type === 'elige') { // comienza en … y suma …: ¿qué secuencia es?
-    const w1 = seqOf(a0, step + (Math.abs(step) > 2 ? Math.sign(step) : Math.sign(step) * 2)), w2 = seqOf(a0, -step).every(x => x >= 0) ? seqOf(a0, -step) : seqOf(a0 + step, step);
+    let w1 = seqOf(a0, step + (Math.abs(step) > 2 ? Math.sign(step) : Math.sign(step) * 2)); if (w1.some(x => x < 0)) w1 = seqOf(a0, step + 1); // sin negativos
+    const w2 = seqOf(a0, -step).every(x => x >= 0) ? seqOf(a0, -step) : seqOf(a0 + step, step);
     return { prompt: `Comienza en ${a0} y ${reglaTxt(step)}`, voice: `¿Qué secuencia comienza en ${a0} y ${reglaTxt(step)}?`, cls: 'txt prow',
       opts: shuffle([[vals, true], [w1, false], [w2, false]]).map(([v, ok]) => ({ html: v.join(', '), ok, say: `¡Sí! ${vals.join(', ')}.`, hint: `Empieza en ${a0} y ${reglaTxt(step)} cada vez.` })) };
   }
   if (type === 'regla') { // Poli inventó esta secuencia: ¿cuál es su regla?
     const wr = [-step, step + Math.sign(step)].map(reglaTxt);
     return { prompt: '¿Cuál es la regla?', voice: 'Poli inventó esta secuencia. ¿Cuál es su regla?', cls: 'txt', shape: `<div class="nshape">${seqHtml(vals, { hops: '?' })}<span class="mcap">${step > 0 ? 'Creciente' : 'Decreciente'}</span></div>`,
-      opts: shuffle([reglaTxt(step), ...wr]).map(t => ({ html: cap(t), ok: t === reglaTxt(step), say: `¡Sí! La regla es ${reglaTxt(step)}.`, hint: 'Mira cuánto cambia de un número al siguiente.' })) };
+      opts: shuffle([reglaTxt(step), ...wr]).map(t => ({ html: cap(t), ok: t === reglaTxt(step), say: `¡Sí! La regla es ${reglaInf(step)}.`, hint: 'Mira cuánto cambia de un número al siguiente.' })) };
   }
   if (type === 'error') { // bingo: ¿qué número no cumple la regla?
     const i = rnd(1, 4), bad = vals.slice(); bad[i] = vals[i] + pick([1, -1, 2, -2].filter(o => !vals.includes(vals[i] + o) && vals[i] + o > 0), 1)[0];
     const others = pick([0, 1, 2, 3, 4].filter(x => x !== i), 2);
-    return { prompt: '¿Qué número está mal?', voice: `La regla es ${reglaTxt(step)}. ¿Qué número está mal?`, shape: `<div class="nshape">${seqHtml(bad, {})}<span class="mcap">Regla: ${reglaTxt(step)}</span></div>`,
+    return { prompt: '¿Qué número está mal?', voice: `La regla es ${reglaInf(step)}. ¿Qué número está mal?`, shape: `<div class="nshape">${seqHtml(bad, {})}<span class="mcap">Regla: ${reglaTxt(step)}</span></div>`,
       opts: shuffle([i, ...others]).map(x => ({ html: bad[x], ok: x === i, say: `¡Sí! Debía ser ${vals[i]}.`, hint: `Revisa de a uno: cada número ${reglaTxt(step)}.` })) };
   }
   if (type === 'combi') { // patrón combinado: suma 4 y resta 1
@@ -189,17 +191,17 @@ NUMLESSON.pcrea = F => runSteps([
     render: b => b.innerHTML = `<div class="col"><span class="mcap">Se repite</span>${patSmall([EX.c[0], EX.c[1], EX.c[1]])}<h2>➜</h2>${patHtml(exSeq([EX.c[0], EX.c[1], EX.c[1]], 9))}</div>` },
   buildStep('Ahora tú. Toca las fichas para seguir el patrón.', armaPat),
   { say: 'Un patrón está bien hecho cuando se repite siempre igual, sin saltarse nada.', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.f, 8))}<h2>Siempre igual</h2><span class="sub">Si una ficha cambia, ya no es patrón</span></div>` },
-  askStep('¿Qué fila tiene un error?', NQ.pk_malo),
+  askStepV('', NQ.pk_malo),
   doneStep(F.id, '¡Lección completa!', 'Ya sabes crear patrones', `¡Muy bien, ${save.name}! Ya sabes crear tus propios patrones.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pnum = F => runSteps([
-  { say: 'Para crear una secuencia necesitas dos cosas: el número con que comienza y la regla. Comienza en 10 y suma 5: 10, 15, 20, 25, 30.',
+  { say: 'Para crear una secuencia necesitas dos cosas: el número con que comienza y la regla. Comienza en 10 y suma 5, y queda así. 10, 15, 20, 25, 30.',
     render: b => b.innerHTML = `<div class="col">${seqHtml([10, 15, 20, 25, 30], { hops: true })}<h2>Comienza en 10 · suma 5</h2><span class="sub">Número inicial y regla</span></div>` },
   { say: 'Si la regla suma, la secuencia es creciente: los números suben. Si la regla resta, es decreciente: los números bajan.',
     render: b => b.innerHTML = `<div class="col">${seqHtml([2, 4, 6, 8], {})}<span class="mcap">Creciente · suma 2</span>${seqHtml([50, 40, 30, 20], {})}<span class="mcap">Decreciente · resta 10</span></div>` },
   buildStep('Ahora tú. Toca los números en orden para armar la secuencia.', armaSeq),
   { say: 'También hay patrones combinados: suma 4 y resta 1, una y otra vez. 2, 6, 5, 9, 8…', render: b => b.innerHTML = `<div class="col">${seqHtml([2, 6, 5, 9, 8], {})}<h2>Suma 4 · resta 1</h2><span class="sub">Dos reglas que se turnan</span></div>` },
-  askStep('Poli inventó una secuencia. ¿Cuál es la regla?', NQ.pn_regla),
+  askStepV('', NQ.pn_regla),
   doneStep(F.id, '¡Lección completa!', 'Ya sabes crear secuencias', `¡Excelente, ${save.name}! Ya sabes crear secuencias con una regla.`),
 ], () => go('island', { id: F.id }), F.d);
 
