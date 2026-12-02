@@ -39,7 +39,7 @@ const check = (c, t) => (c ? ok : bad).push(t);
     await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
     await p.evaluate(() => { navigator.canShare = () => true; navigator.share = () => Promise.resolve(); go('adultos', { ok: true, sec: 'backup' }); }); // como un celular que puede compartir
     await p.waitForTimeout(400);
-    check(await p.isVisible('#bShare') && await p.isVisible('#bSave'), `${dn}: están «Guardar respaldo» y «Compartir respaldo»`);
+    check(await p.isVisible('#bSave') && !(await p.$('#bShare')) && /WhatsApp/.test(await p.textContent('.bkhow')), `${dn}: un solo «Guardar respaldo», con la explicación de compartir`);
     await p.screenshot({ path: path.join(OUT, `${dn}-1-guardar.png`) });
     /* 3. cargar el respaldo de la tablet */
     await p.setInputFiles('#fLoad', { name: fileName, mimeType: 'application/json', buffer: Buffer.from(json) });

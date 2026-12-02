@@ -102,8 +102,10 @@ const SECBODY = {
     <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
   backup: () => { let undo = null; try { undo = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); } catch (e) { }
     const L = lastLoad, li = (t, a) => a.length ? `<li>${t}: <b>${aEsc(a.join(', '))}</b></li>` : '';
-    return `<h3>Respaldo del progreso</h3><p>Guarda un archivo con el progreso de todos los jugadores de este dispositivo para pasarlo a otro (por correo, WhatsApp o Drive) o recuperarlo si se borran los datos del navegador. <b>Al cargar un respaldo no se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges.</p>
-    <div class="pbtns bkbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button>${root.order.length && canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })) ? '<button class="btn sm gold" id="bShare">📤 Compartir respaldo</button>' : ''}<button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
+    return `<h3>Respaldo del progreso</h3><p>Sirve para pasar el progreso de todos los jugadores a otro aparato, o para tener una copia por si se borran los datos del navegador.</p>
+    <div class="bkhow"><p><b>Guardar respaldo:</b> crea un archivo con el progreso. ${canShareFile(new File(['{}'], 'r.json', { type: 'application/json' })) ? 'Se abre el menú del aparato para <b>enviarlo o guardarlo</b> donde quieras: WhatsApp, correo, Drive o «Guardar en Archivos».' : 'Se descarga a la carpeta <b>Descargas</b> de este aparato.'}</p>
+    <p><b>Cargar respaldo:</b> en el otro aparato, elige ese archivo. <b>No se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges.</p></div>
+    <div class="pbtns bkbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
     ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
     ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -189,11 +191,11 @@ function wireKids(el) {
 /* lo que pasó en la última carga (se muestra en la sección hasta salir del Rincón) */
 let lastLoad = null;
 function wireBackup(el) {
-  /* guardar: en este aparato (Descargas). Compartir: correo, WhatsApp, Drive… con el menú del aparato (solo donde se puede).
-     Dueña, 02-12: un botón para cada cosa, directo (antes «Guardar» abría «Compartir» y «Descargar») */
-  $('#bSave', el).onclick = () => { sfx.pop(); downloadBackup(); aMsg('Listo. El archivo quedó en Descargas.'); };
-  if ($('#bShare', el)) $('#bShare', el).onclick = () => { sfx.pop(); const f = backupFile();
-    shareBackup(f).then(() => aMsg('Listo, respaldo compartido.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo compartir: el archivo quedó en Descargas.'); }); };
+  /* guardar (dueña, 02-12: un solo botón, bien explicado): en celular y tablet abre el menú para compartir (WhatsApp, correo, Drive,
+     «Guardar en Archivos»); en el computador, o si el menú falla, se descarga a Descargas */
+  $('#bSave', el).onclick = () => { sfx.pop(); const f = backupFile();
+    if (!canShareFile(f)) { downloadBackup(f); aMsg('Listo. El archivo quedó en Descargas.'); return; }
+    shareBackup(f).then(() => aMsg('Listo, respaldo guardado.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo abrir el menú: el archivo quedó en Descargas.'); }); };
   $('#bLoad', el).onclick = () => $('#fLoad', el).click();
   $('#fLoad', el).onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
