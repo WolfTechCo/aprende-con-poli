@@ -1890,16 +1890,16 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(15cqw,10cqh);height:min(15cqw,10cqh)}
   #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(11cqw,7.4cqh)}
   #app.stage[data-ch="4"] .stepbody .btile{min-width:min(22cqw,13cqh)}
-  #app.stage[data-ch="4"] .stepbody .col>.pat.sm .pt,#app.stage[data-ch="4"] .stepbody .nshape>.pat.sm .pt{width:min(11cqw,6.5cqh)}
+  #app.stage[data-ch="4"] .stepbody .col>.pat.sm .pt,#app.stage[data-ch="4"] .stepbody .nshape>.pat.sm .pt{width:min(13cqw,8cqh)}
 }
 @container (orientation:landscape){
   #app.stage[data-ch="4"] .stepbody .mcap,#app.stage[data-ch="4"] .stepbody .sub{font-size:clamp(16px,min(5.4cqh,3.2cqw),40px)}
   #app.stage[data-ch="4"] .stepbody .bld>.q{font-size:clamp(20px,min(7.4cqh,4.2cqw),54px)}
-  #app.stage[data-ch="4"] .stepbody .bhead .pat.sm .pt{width:min(6cqw,11cqh)}
+  #app.stage[data-ch="4"] .stepbody .bhead .pat.sm .pt{width:min(7cqw,12.5cqh)}
   #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(8.6cqw,16cqh);height:min(8.6cqw,16cqh);font-size:min(3.6cqw,7cqh)}
   #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(6.2cqw,11.5cqh)}
   #app.stage[data-ch="4"] .stepbody .btile{min-width:min(10.5cqw,19cqh)}
   #app.stage[data-ch="4"] .stepbody .bnum{font-size:min(4cqw,8cqh)}
   #app.stage[data-ch="4"] .stepbody .opt .pt{width:min(10cqw,17cqh)}
-  #app.stage[data-ch="4"] .stepbody .col>.pat.sm .pt,#app.stage[data-ch="4"] .stepbody .nshape>.pat.sm .pt{width:min(5cqw,10cqh)}
+  #app.stage[data-ch="4"] .stepbody .col>.pat.sm .pt,#app.stage[data-ch="4"] .stepbody .nshape>.pat.sm .pt{width:min(7cqw,13cqh)}
 }

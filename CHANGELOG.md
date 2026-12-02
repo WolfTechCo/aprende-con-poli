@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.10 — 2026-12-02 (archivos v73)
+Patrones: «Se repite» de la lección «Crea patrones» acostado quedaba más chico que antes (la regla nueva de la 3.6.9 era menor que la anterior); ahora crece, igual que el «Se repite» de «Arma el patrón». Revisión completa del capítulo 4: pasa.
+
 ## 3.6.9 — 2026-12-02 (archivos v72)
 Capítulo 4 (Patrones), lo que encontró la dueña estudiando:
 - **Subtítulos más grandes** en toda la unidad («Se repite…», «Número inicial y regla», «Creciente · suma 5», «Regla: suma 3»).
