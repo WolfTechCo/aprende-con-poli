@@ -13,7 +13,7 @@ const NEWS = [
     ['👀', 'La medición se ve', 'Las cosas que se miden en cm y m aparecen junto a la regla o junto a ti y un metro. En las lecciones se toca cada parte: el día, la hora, cada centímetro.'],
     ['🗓️', 'El calendario se toca', 'Las fechas se responden tocando el día. Si hay error, Poli muestra dónde mirar.'],
     ['🚦', 'Aprende, juega y avanza', 'En cada isla primero va «Aprende». La isla siguiente se abre al ganar un juego. Lo que ya estaba abierto sigue abierto.'],
-    ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, una islita para volver a la isla, dibujos más tiernos y Poli lee mejor las horas.'],
+    ['✨', 'Además', 'Lo nuevo dice <b>¡Nuevo!</b> en el mapa, una islita para volver a la isla, dibujos más tiernos y Poli lee mejor las horas. El <b>respaldo</b> del Rincón de adultos se puede enviar por WhatsApp o correo, y al cargarlo ya no se borra a nadie.'],
   ] },
   { v: '3.2.0', date: '2026-11-22', items: [
     ['🍓', 'Multiplicación más linda', 'Los dibujos del capítulo 5 ahora son tiernos y brillantes, con carita: frutas, dulces, autitos, dinosaurios, patitos y más. Cambian cada vez para que no se repitan.'],

@@ -140,17 +140,42 @@ function viewAvance() {
         : '¡Mira cuánto has avanzado! Toca un tema y te cuento.');
 }
 
-/* ---------- respaldo del progreso ---------- */
-function downloadBackup() {
+/* ---------- respaldo del progreso ----------
+   Guardar: arma el archivo y se puede COMPARTIR (correo, WhatsApp, Drive…, con el menú del aparato) o descargar.
+   El archivo dice de qué app viene (pruebas o la app final) y con qué versión se hizo (appVer).
+   Cargar (Rincón de adultos, js/adultos.js): NUNCA borra jugadores: agrega o actualiza, y antes guarda una copia para deshacer
+   (pedido de la dueña, 21-11 y 02-12-2026) */
+const IS_PRUEBAS = KEY !== 'poligonos-magicos-v1';
+const UNDO_KEY = KEY + '-antes-de-cargar';
+function backupFile() {
   const day = new Date().toISOString().slice(0, 10);
   persist();
   const perfiles = root.order.map(id => root.profiles[id]);
-  const blob = new Blob([JSON.stringify({ app: 'aprende-con-poli', version: 2, fecha: day, perfiles }, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); // nombre del archivo sin tildes ni símbolos (algunos navegadores lo rechazan)
+  const data = { app: 'aprende-con-poli', version: 2, fecha: day, appVer: typeof APP_VER === 'string' ? APP_VER : '', origen: IS_PRUEBAS ? 'pruebas' : 'app', perfiles };
+  // nombre del archivo sin tildes ni símbolos (algunos navegadores lo rechazan); «pruebas» solo en el de pruebas
   const who = (root.order.length > 1 ? 'familia' : save.name || 'respaldo').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'respaldo';
-  a.download = `poli-progreso-${who}-${day}.json`;
+  return new File([JSON.stringify(data, null, 1)], `poli-${IS_PRUEBAS ? 'pruebas-' : ''}progreso-${who}-${day}.json`, { type: 'application/json' });
+}
+function downloadBackup(file = backupFile()) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* compartir un archivo: celulares y tablets (Android e iPhone); en muchos computadores no se puede y queda solo «Descargar» */
+const canShareFile = f => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
+const shareBackup = f => navigator.share({ files: [f], title: 'Respaldo de Aprende con Poli', text: 'Respaldo del progreso de Aprende con Poli' });
+/* versión a.b.c más nueva que otra */
+const verNewer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+/* resumen de un jugador para comparar (estrellas, temas aprendidos, días de uso, última vez que jugó), sin cambiar al que juega */
+function kidSummary(p) {
+  const keep = save;
+  try {
+    save = migrate(Object.assign(NEWSAVE(), JSON.parse(JSON.stringify(p))));
+    const days = Array.isArray(save.days) ? save.days : [];
+    let last = Math.max(0, ...Object.values(save.stats || {}).map(x => x.last || 0));
+    if (!last && days.length) last = Date.parse(days[days.length - 1]) || 0;
+    return { stars: totalStars(), learned: TOPICS.filter(T => T.learned()).length, days: days.length, last };
+  } finally { save = keep; }
 }
 /* el archivo viene de afuera: se copia solo lo conocido y con el tipo correcto.
    Acepta respaldos con varios perfiles (versión 2) y los de antes, con uno solo */
