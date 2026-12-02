@@ -804,7 +804,23 @@ function viewWelcome() {
   });
   $('#bNews').onclick = () => go('news', { from: 'welcome' });
   maybeShowNews();
-  poli.say(root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.', false);
+  const hola = root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.';
+  /* el navegador no deja hablar a una página hasta que la tocan: si ya la tocaron (volver a la portada), Poli lo dice
+     al tiro; si recién se abre, lo dice con el primer toque que se queda en la portada (el fondo, el nombre o «¡Genial!»
+     de las novedades). Los botones que llevan a otra parte no lo disparan: ahí Poli dice lo suyo */
+  const activa = navigator.userActivation ? navigator.userActivation.hasBeenActive : false;
+  poli.say(hola, activa);
+  if (!activa) {
+    const el = $('.welcome');
+    const toque = e => {
+      if (!el.isConnected) return removeEventListener('pointerup', toque, true);
+      const b = e.target.closest('button');
+      if (b && b.id !== 'mOk') return;
+      removeEventListener('pointerup', toque, true);
+      if (lastSay === hola) speak(hola);
+    };
+    addEventListener('pointerup', toque, true);
+  }
 }
 
 /* ---------- Mapa ---------- */

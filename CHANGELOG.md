@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.13 — 2026-12-02 (archivos v76)
+- **Poli habla en la portada:** el saludo de la franja solo se escribía (la dueña: «en la pantalla de bienvenida poli no habla el texto que sale en su franja»). El navegador no deja hablar a una página hasta que la tocan; ahora Poli lo dice al primer toque que se queda en la portada (el fondo, el nombre o «¡Genial!» de las novedades) y, al volver a la portada ya tocada, al tiro. Los botones que llevan a otra pantalla no lo disparan (ahí Poli dice lo suyo).
+
 ## 3.6.12 — 2026-12-02 (archivos v75)
 - **Guardar respaldo en tablet Android:** salía «No se pudo abrir el menú» y se descargaba (lo encontró la dueña). Chrome en Android dice que puede compartir el archivo `.json`, pero luego lo rechaza. Ahora se comparte como texto (`.txt`, mismo contenido) y «Cargar respaldo» acepta `.json` y `.txt`.
 
