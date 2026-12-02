@@ -554,27 +554,29 @@ const vozTxt = t => String(t)
   .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
   .replace(/(\d)\s*:\s+(?=\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
   .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
-/* el navegador no deja hablar a una página hasta que la tocan (al abrir la app o al recargarse por una actualización):
-   lo que Poli diga antes queda guardado y lo dice con el primer toque, si ese toque no lo hizo decir otra cosa
-   (por ejemplo, la tarjeta del niño lleva al mapa y ahí Poli dice lo suyo) */
+/* algunos navegadores no dejan hablar a una página hasta que la tocan (al abrir la app o al recargarse por una
+   actualización); otros sí (en el celular de la dueña Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
+   la página aún no se ha tocado, lo dicho queda guardado y, si la voz no alcanzó a partir, lo dice con el primer toque
+   (si ese toque no lo hizo decir otra cosa: la tarjeta del niño lleva al mapa y ahí Poli dice lo suyo) */
 let hablaPend = '';
 const puedeHablar = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 { const alTocar = () => setTimeout(() => {
     if (!puedeHablar()) return;
     removeEventListener('pointerup', alTocar, true); removeEventListener('keyup', alTocar, true); removeEventListener('click', alTocar, true);
     const t = hablaPend; hablaPend = '';
-    if (t && t === lastSay) speak(t);
+    if (t && t === lastSay && !speechSynthesis.speaking) speak(t);
   }, 60);
   addEventListener('pointerup', alTocar, true); addEventListener('keyup', alTocar, true); addEventListener('click', alTocar, true); }
 function speak(text) {
   if (!save.voice || !('speechSynthesis' in window)) return;
-  if (!puedeHablar()) { hablaPend = text; return; }
+  hablaPend = puedeHablar() ? '' : text;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(vozTxt(text));
     u.lang = voice ? voice.lang : 'es-ES'; if (voice) u.voice = voice;
     u.rate = 1.12; u.pitch = 1.15;
     const el = $('#poli'); el.classList.add('talk');
+    u.onstart = () => { if (hablaPend === text) hablaPend = ''; }; // la voz partió: el primer toque no lo repite
     u.onend = u.onerror = () => el.classList.remove('talk');
     speechSynthesis.speak(u);
     setTimeout(() => el.classList.remove('talk'), Math.min(9000, 600 + text.length * 60));
@@ -817,7 +819,9 @@ function viewWelcome() {
   });
   $('#bNews').onclick = () => go('news', { from: 'welcome' });
   maybeShowNews();
-  poli.say(root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.');
+  // recién actualizada (js/actualiza.js): el saludo se escribe y Poli dice su frase de «me puse al día», sin cortarse
+  let actualizada = false; try { actualizada = !!sessionStorage.getItem('poli-actualizado'); } catch (e) { }
+  poli.say(root.order.length ? '¡Hola! Soy Poli. ¿Quién va a jugar hoy? Toca tu nombre.' : '¡Hola! Soy Poli y vamos a aprender jugando. Escribe tu nombre y comencemos.', !actualizada);
 }
 
 /* ---------- Mapa ---------- */
