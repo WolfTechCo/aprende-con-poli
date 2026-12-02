@@ -100,8 +100,13 @@ const SECBODY = {
   news: () => { try { localStorage.setItem(NEWSKEY, APPVER); } catch (e) { }
     return `<h3>Novedades</h3>${NEWS.map((n, i) => `<div class="ncard ${i ? '' : 'top'}"><div class="nhead"><span class="ndate">${fmtDate(n.date)}</span>${i ? '' : '<span class="nnew">Lo más nuevo</span>'}</div>${newsItems(n.items)}</div>`).join('')}
     <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
-  backup: () => `<h3>Respaldo del progreso</h3><p>Guarda un archivo con el progreso de todos los jugadores de este dispositivo. Sirve para pasarlo a otro dispositivo o recuperarlo si se borran los datos del navegador.</p>
-    <div class="pbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>`,
+  backup: () => { let undo = null; try { undo = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); } catch (e) { }
+    const L = lastLoad, li = (t, a) => a.length ? `<li>${t}: <b>${aEsc(a.join(', '))}</b></li>` : '';
+    return `<h3>Respaldo del progreso</h3><p>Guarda un archivo con el progreso de todos los jugadores de este dispositivo para pasarlo a otro (por correo, WhatsApp o Drive) o recuperarlo si se borran los datos del navegador. <b>Al cargar un respaldo no se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges.</p>
+    <div class="pbtns"><button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button><button class="btn sm ghost" id="bLoad">Cargar respaldo</button><input type="file" id="fLoad" accept=".json,application/json" hidden></div>
+    <div class="pbtns" id="bkOut" hidden></div>
+    ${L ? `<div class="bksum"><b>Lo que pasó al cargar:</b><ul>${li('Se agregó', L.added)}${li('Se actualizó con el respaldo', L.updated)}${li('Se agregó con otro nombre', L.renamed)}${li('Se mantuvo sin cambios', L.kept)}</ul></div>` : ''}
+    ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     return `<h3>Instalar la app</h3>${installed ? '<p><b>✓ La app ya está instalada en este dispositivo.</b> Funciona sin internet.</p>'
       : `${installPrompt ? '<div class="pbtns"><button class="btn sm gold" id="bInst">Instalar app</button></div>' : ''}${INSTALL_STEPS}<p class="anote">También se puede seguir usando desde el link.</p>`}`; },
@@ -182,21 +187,101 @@ function wireKids(el) {
     setTimeout(() => $('#nName', el)?.focus(), 50);
   }
 }
+/* lo que pasó en la última carga (se muestra en la sección hasta salir del Rincón) */
+let lastLoad = null;
 function wireBackup(el) {
-  $('#bSave', el).onclick = () => { sfx.pop(); downloadBackup(); aMsg('Listo. Guarda el archivo en un lugar seguro.'); };
+  /* guardar: compartir (correo, WhatsApp, Drive…) o descargar */
+  $('#bSave', el).onclick = () => {
+    sfx.pop(); const f = backupFile(), out = $('#bkOut', el);
+    if (!canShareFile(f)) { downloadBackup(f); aMsg('Listo. Guarda el archivo en un lugar seguro.'); return; }
+    out.hidden = false;
+    out.innerHTML = '<button class="btn sm gold" id="bShare">📤 Compartir</button><button class="btn sm ghost" id="bDown">⬇️ Descargar</button>';
+    $('#bShare', out).onclick = () => shareBackup(f).then(() => aMsg('Listo, respaldo compartido.')).catch(e => { if (e && e.name === 'AbortError') return; downloadBackup(f); aMsg('No se pudo compartir: se descargó el archivo.'); });
+    $('#bDown', out).onclick = () => { downloadBackup(f); aMsg('Listo. Guarda el archivo en un lugar seguro.'); };
+  };
   $('#bLoad', el).onclick = () => $('#fLoad', el).click();
   $('#fLoad', el).onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    let data;
-    try { if (f.size > 200000) throw 0; data = restoreFrom(JSON.parse(await f.text())); }
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let obj, data;
+    try { if (f.size > 200000) throw 0; obj = JSON.parse(await f.text()); data = restoreFrom(obj); }
     catch (err) { sfx.bad(); aMsg('Ese archivo no es un respaldo de la app.', true); return; }
-    const names = list => aEsc(list.join(', ') || 'nadie');
-    aConfirm(`Esto reemplaza los jugadores de este dispositivo (${names(root.order.map(id => root.profiles[id].name))}) por los del respaldo (${names(data.map(d => d.name))}). ¿Continuar?`, 'Sí, cargar', () => {
-      const profiles = {}, order = [];
-      for (const d of data) { const id = newPid() + order.length; profiles[id] = d; order.push(id); }
-      root = { profiles, order, cur: order[0] }; save = loadProfile(order[0]); persist(); sfx.win();
-      aGo({ sec: 'backup', msg: '¡Progreso cargado!' });
-    });
+    openMerge(data, obj);
+  };
+  if ($('#bUndo', el)) $('#bUndo', el).onclick = () => aConfirm('¿Volver los jugadores de este dispositivo a como estaban antes de la última carga?', '↩️ Sí, deshacer', () => {
+    try {
+      const u = JSON.parse(localStorage.getItem(UNDO_KEY)); if (!u || !u.root || !u.root.profiles) throw 0;
+      root = { profiles: u.root.profiles, order: u.root.order.filter(id => u.root.profiles[id]), cur: u.root.cur };
+      if (!root.profiles[root.cur]) root.cur = root.order[0] || null;
+      save = root.cur ? loadProfile(root.cur) : NEWSAVE(); persist(); localStorage.removeItem(UNDO_KEY); lastLoad = null; sfx.pop();
+      aGo({ sec: 'backup', msg: 'Listo: todo quedó como antes de cargar.' });
+    } catch (err) { aMsg('No se pudo deshacer.', true); }
+  });
+}
+/* cargar un respaldo: compara cada jugador del archivo con los de este dispositivo y deja elegir. Nadie se borra.
+   - si no está: se agrega (se puede desmarcar);
+   - si hay uno con el mismo nombre: se muestran los dos lado a lado y se elige: el de este dispositivo, el del respaldo o los
+     dos (el del respaldo con otro nombre). Viene marcado el de más avance;
+   - máximo MAXPROFILES jugadores; antes de cargar se guarda una copia para deshacer */
+function openMerge(data, obj) {
+  persist();
+  const dev = root.order.map(id => ({ id, p: root.profiles[id] })), low = n => String(n).toLowerCase();
+  const rows = data.map((d, i) => { const m = dev.find(x => low(x.p.name) === low(d.name)), sb = kidSummary(d);
+    if (!m) return { i, d, sb };
+    const sd = kidSummary(m.p), pick = sb.stars > sd.stars || (sb.stars === sd.stars && sb.last > sd.last) ? 'bak' : 'dev';
+    return { i, d, sb, m, sd, pick }; });
+  const kept = dev.filter(x => !rows.some(r => r.m && r.m.id === x.id));
+  const col = (t, x) => `<div class="mcol"><small>${t}</small><b>★ ${x.stars}</b><span>${x.learned} ${x.learned === 1 ? 'tema' : 'temas'} · ${x.days} ${x.days === 1 ? 'día' : 'días'}</span><span>Jugó: ${ago(x.last)}</span></div>`;
+  const kid = (n, tag) => `<div class="mkh"><span class="kav" style="--k:${kidColor(n)}">${aEsc(n)[0]}</span><b>${aEsc(n)}</b>${tag}</div>`;
+  const newer = obj && obj.appVer && typeof APP_VER === 'string' && verNewer(obj.appVer, APP_VER);
+  const from = obj && obj.origen === 'pruebas' && !IS_PRUEBAS ? 'Este respaldo viene de la app de pruebas.' : obj && obj.origen === 'app' && IS_PRUEBAS ? 'Este respaldo viene de la app final (no de pruebas).' : '';
+  const m = document.createElement('div'); m.className = 'modal aconf amerge';
+  m.innerHTML = `<div class="acard" role="dialog" aria-label="Cargar respaldo"><h3>Cargar respaldo</h3>
+    ${newer ? `<p class="mwarn">⚠️ Este respaldo se hizo con una versión más nueva de la app (${aEsc(obj.appVer)}); esta es la ${aEsc(APP_VER)}. Conviene actualizar la app antes. Si cargas igual, se guarda solo lo que esta versión conoce.</p>` : ''}
+    ${from ? `<p class="anote">${from}</p>` : ''}
+    ${rows.map(r => r.m ? `<div class="mk dup">${kid(r.d.name, '<span class="mtag">Ya está en este dispositivo</span>')}
+        <div class="mcmp">${col('En este dispositivo', r.sd)}${col('En el respaldo', r.sb)}</div>
+        <div class="mopts"><label><input type="radio" name="c${r.i}" value="dev" ${r.pick === 'dev' ? 'checked' : ''}> Quedarme con el de este dispositivo</label>
+        <label><input type="radio" name="c${r.i}" value="bak" ${r.pick === 'bak' ? 'checked' : ''}> Usar el del respaldo</label>
+        <label><input type="radio" name="c${r.i}" value="both"> Quedarme con los dos (el del respaldo con otro nombre)</label>
+        <input class="mren" data-i="${r.i}" maxlength="14" value="${aEsc((r.d.name + ' 2').slice(0, 14))}" aria-label="Nombre para el del respaldo" hidden></div></div>`
+      : `<div class="mk">${kid(r.d.name, '<span class="mtag new">Nuevo</span>')}<div class="mcmp">${col('En el respaldo', r.sb)}</div>
+        <label class="mopts"><input type="checkbox" data-add="${r.i}" checked> Agregar a este dispositivo</label></div>`).join('')}
+    ${kept.length ? `<p class="anote">Se mantienen sin cambios: <b>${aEsc(kept.map(x => x.p.name).join(', '))}</b></p>` : ''}
+    <p class="mwarn" id="mErr" hidden></p>
+    <div class="agrow"><button class="btn sm green" id="mOk">Cargar</button><button class="btn sm ghost" id="mNo">Cancelar</button></div></div>`;
+  $('#app').append(m);
+  const choice = r => (m.querySelector(`input[name="c${r.i}"]:checked`) || {}).value;
+  const check = () => {
+    rows.filter(r => r.m).forEach(r => { m.querySelector(`.mren[data-i="${r.i}"]`).hidden = choice(r) !== 'both'; });
+    const names = dev.map(x => low(x.p.name)); let err = '', total = dev.length;
+    for (const r of rows) {
+      if (!r.m) { if (m.querySelector(`[data-add="${r.i}"]`).checked) { total++; names.push(low(r.d.name)); } continue; }
+      if (choice(r) !== 'both') continue;
+      total++; const nn = cleanName(m.querySelector(`.mren[data-i="${r.i}"]`).value);
+      if (!nn) err ||= `Escribe otro nombre para ${r.d.name} del respaldo.`;
+      else if (names.includes(low(nn))) err ||= `Ya hay alguien que se llama ${nn}: elige otro nombre.`;
+      names.push(low(nn));
+    }
+    if (total > MAXPROFILES) err ||= `Quedarían ${total} jugadores y el máximo es ${MAXPROFILES}. Desmarca alguno nuevo o no te quedes con los dos.`;
+    $('#mErr', m).hidden = !err; $('#mErr', m).textContent = err; $('#mOk', m).disabled = !!err; return !err;
+  };
+  m.addEventListener('input', check); m.addEventListener('change', check); check();
+  $('#mNo', m).onclick = () => { sfx.pop(); m.remove(); };
+  $('#mOk', m).onclick = () => {
+    if (!check()) return;
+    try { localStorage.setItem(UNDO_KEY, JSON.stringify({ t: Date.now(), root: { ver: 2, ...root } })); } catch (e) { } // copia para deshacer
+    const L = { added: [], updated: [], renamed: [], kept: kept.map(x => x.p.name) };
+    for (const r of rows) {
+      if (!r.m) { if (m.querySelector(`[data-add="${r.i}"]`).checked) { const id = newPid() + r.i; root.profiles[id] = r.d; root.order.push(id); L.added.push(r.d.name); } continue; }
+      const c = choice(r);
+      if (c === 'bak') { root.profiles[r.m.id] = r.d; L.updated.push(r.d.name); }
+      else if (c === 'both') { const nn = cleanName(m.querySelector(`.mren[data-i="${r.i}"]`).value), id = newPid() + r.i; root.profiles[id] = { ...r.d, name: nn }; root.order.push(id); L.renamed.push(`${nn} (${r.d.name} del respaldo)`); L.kept.push(r.m.p.name); }
+      else L.kept.push(r.m.p.name);
+    }
+    if (!root.profiles[root.cur]) root.cur = root.order[0] || null;
+    save = root.cur ? loadProfile(root.cur) : NEWSAVE(); persist(); // el que juega se vuelve a leer: si se actualizó, trae lo del respaldo
+    lastLoad = L; m.remove(); sfx.win();
+    aGo({ sec: 'backup', msg: '¡Progreso cargado!' });
   };
 }
 function wireOpinion(el) {
