@@ -54,7 +54,7 @@ const ponerVersion = (dir, n) => {
   ch = ch.replace(cab[0], cab[0].replace(/\s*\(archivos v\d+[^)]*\)/, '') + ` (archivos v${n})`); escribir('CHANGELOG.md', ch);
   ponerVersion(APP, n);
   escribir('js/actualiza.js', leer('js/actualiza.js').replace(/const APP_VER = '[^']*'/, `const APP_VER = '${ver}'`));
-  console.log(`  ${ver} · archivos v${ant.sw} → v${n} (pruebas tenía v${swPru})`);
+  console.log(`  ${ver} · archivos v${n} (producción tiene v${swProd}, pruebas v${swPru})`);
 
   /* 2. revisión */
   if (!opt('sin-revisar')) {
