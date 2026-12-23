@@ -91,7 +91,7 @@ const smallChoices = (right, say, hint) => {
   return shuffle([right, ...w]).map(v => ({ html: v, ok: v === right, say, hint }));
 };
 function growQ(type) {
-  const s0 = rnd(1, 2), d = rnd(1, 2), cnt = type === 'next' ? 4 : 5, vals = Array.from({ length: cnt }, (_, i) => s0 + d * i), more = `${d} ${d === 1 ? 'cubo' : 'cubos'} más`;
+  const s0 = rnd(1, 2), d = rnd(1, 2), cnt = type === 'next' ? 4 : 5, vals = Array.from({ length: cnt }, (_, i) => s0 + d * i), more = `${d === 1 ? 'un cubo' : d + ' cubos'} más`;
   const hint = 'Mira cuántos cubos más tiene cada torre que la anterior.';
   if (type === 'next') {
     const ans = s0 + d * cnt;
@@ -175,7 +175,7 @@ NUMLESSON.pfigura = F => runSteps([
   doneStep(F.id, '¡Lección completa!', 'Las figuras también hacen patrones', `¡Muy bien, ${save.name}! Ya sabes seguir patrones de figuras.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pcrece = F => runSteps([
-  { say: 'Hay patrones que crecen. Esta torre tiene 1 cubo, la siguiente 2 y la siguiente 3. ¡Cada una tiene un cubo más!', render: b => b.innerHTML = `<div class="col">${towerSvg([1, 2, 3])}<h2>1, 2, 3… ¡un cubo más cada vez!</h2><span class="sub">Así crece este patrón</span></div>` },
+  { say: 'Hay patrones que crecen. Esta torre tiene un cubo, la siguiente 2 y la siguiente 3. ¡Cada una tiene un cubo más!', render: b => b.innerHTML = `<div class="col">${towerSvg([1, 2, 3])}<h2>1, 2, 3… ¡un cubo más cada vez!</h2><span class="sub">Así crece este patrón</span></div>` },
   askStepV('', NQ.pg_next),
   askStepV('Ahora la torre que falta.', NQ.pg_miss),
   doneStep(F.id, '¡Lección completa!', 'Los patrones también pueden crecer', `¡Excelente, ${save.name}! Ya sabes seguir patrones que crecen.`),

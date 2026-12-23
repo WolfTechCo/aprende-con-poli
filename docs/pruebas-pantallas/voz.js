@@ -8,13 +8,17 @@
    «número: número» (la voz lo leía como hora: «suma 5: 10» sonaba «5 y 10 de la mañana»).
    Uso: node voz.js            → lista de frases con problemas (o «ok»)
         node voz.js muestra    → además, ejemplos de cómo quedó cada traducción
+        (las lecciones se recorren en 6 pestañas a la vez: ≈ 25 s)
         node voz.js preguntas  → solo las preguntas (más rápido)
         node voz.js textos     → además guarda TODO lo que se escribe y se dice (sin repetidos) en capturas/textos.txt, para leerlo */
 const { chromium } = require('playwright');
 const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.includes('preguntas'), TEXTOS = process.argv.includes('textos');
 (async () => {
   await require('./servidor')(); // enciende solo el servidor local si no está andando
-  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 820, height: 1180 } })).newPage(); const errs = [];
+  const b = await chromium.launch(), errs = [];
+  /* abre la app en una pestaña aparte (con su propio guardado) y deja listas las reglas; las lecciones se reparten entre varias */
+  const abrir = async () => {
+  const p = await (await b.newContext({ viewport: { width: 820, height: 1180 } })).newPage();
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8766/');
   await p.evaluate(() => { localStorage.clear(); for (const [k, v] of [['poli-recorrido-visto', '99'], ['poli-recorrido-ajustes-visto', '99'], ['poli-novedades-visto', '9.9.9']]) localStorage.setItem(k, v); });
@@ -22,15 +26,20 @@ const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.inclu
   // reglas (se definen una vez en la página)
   await p.evaluate(() => {
     window.RIESGO = [[/\bAM\b|\bPM\b/, 'AM o PM'], [/\d:\d/, 'hora con dos puntos'], [/\$/, 'signo $'], [/\bcm\b/, 'cm'], [/\d\s?m\b(?![a-záéíóúñ])/i, '«m» suelta'],
-      [/·/, 'punto de multiplicar'], [/\d\/\d/, 'barra'], [/\b[A-Z]{2,}\b/, 'sigla'], [/<[^>]+>/, 'etiqueta HTML']];
-    window.ESCRITO = [[/\d\s*:\s+\d/, '«número: número» escrito (usar punto)']]; // mal escrito aunque vozTxt lo arregle
-    const txt = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      [/·/, 'punto de multiplicar'], [/\d\/\d/, 'barra'], [/\b[A-Z]{2,}\b/, 'sigla'], [/<[^>]+>/, 'etiqueta HTML'], [/\bkg\b/, 'kg'],
+      [/(^|[^\d:.,/·=])(\d?[02-9])?1 (?!(más|menos|por|es|son|de|y|e|o|u|a|en|al|entre|hasta|desde|está|hay|va|vale|cae|da|cuánto|como|con|sin|tiene|suma|resta|grupos)(?![a-záéíóúñ]))[a-záéíóúñ]/, '«1 + palabra» sonaría «uno» (agregar la palabra a UNO_EL o UNO_LA de app.js)']];
+    window.ESCRITO = [[/\d\s*:\s+¡?\d/, '«número: número» escrito (usar punto)'],
+      [/\b(las|son la) (1\b|una (en punto|y))/i, 'la una va en singular («es la una», «desde la 1»)'], [/\bla ([2-9]|1[0-2]):\d\d/i, 'las horas van con «las»'],
+      [/(^|[^\p{L}])(?!cero)(\p{L}{2,}) \2(?!\p{L})/iu, 'palabra repetida (salvo «cero cero», los minutos)'], [/(^|[^\p{L}])(\p{L}+) (no|que|de) \2 (?!\p{L}+ (no|que|de))/iu, 'palabra repetida («tiene no tiene»)']]; // mal escrito aunque vozTxt lo arregle
+    const txt = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     window.__malas = {}; window.__cambios = {}; window.__todos = {}; // __todos: cada texto distinto (los números se cambian por # para no repetir)
     window.revisarVoz = (k, s) => { if (!s || typeof s !== 'string') return; const t = txt(s), v = vozTxt(t); if (v !== t && !__cambios[k]) __cambios[k] = [t, v];
       (__todos[k] ||= {})[t.replace(/\d+/g, '#')] ||= t;
       for (const [re, nm] of RIESGO) if (re.test(v)) { const key = k + ' · ' + nm; if (!__malas[key]) __malas[key] = v; }
       for (const [re, nm] of ESCRITO) if (re.test(t)) { const key = k + ' · ' + nm; if (!__malas[key]) __malas[key] = t; } };
   });
+  return p; };
+  const p = await abrir();
   // 1. preguntas
   await p.evaluate(() => {
     for (const k of Object.keys(NQ)) for (let i = 0; i < 400; i++) { let q; try { q = NQ[k](); } catch (e) { continue; }
@@ -40,12 +49,13 @@ const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.inclu
   // 2. lecciones: se anota todo lo que dice Poli mientras se recorren
   let nLec = 0, nDichos = 0;
   if (!SOLO_PREG) {
+    const lecciones = await p.evaluate(() => Object.keys(CH).flatMap(n => [CH[n].intro, ...CH[n].figs.map(F => F.id)].map(id => [n, id])));
+    nLec = lecciones.length;
+    const p0 = p; await Promise.all(Array.from({ length: 6 }, async () => { const p = await abrir();
     await p.evaluate(() => { addProfile('Ana', 'a'); save.voice = false; persist();
       const orig = poli.say.bind(poli); poli.say = (t, ...r) => { window.__dicho = t; (window.__dichos ||= []).push([window.__donde, t]); return orig(t, ...r); }; });
-    const lecciones = await p.evaluate(() => Object.keys(CH).flatMap(n => [CH[n].intro, ...CH[n].figs.map(F => F.id)].map(id => [n, id])));
-    for (const [n, id] of lecciones) {
+    for (let it; (it = lecciones.shift());) { const [n, id] = it;
       await p.evaluate(([n, id]) => { window.__donde = `lección ${id} (cap. ${n})`; save.ch = +n; go('lesson', { id }); }, [n, id]); await p.waitForTimeout(150);
-      nLec++;
       for (let st = 0; st < 16; st++) {
         if (await p.evaluate(() => cur.name) !== 'lesson') break;
         // toca lo que se puede tocar en el paso (para que Poli diga lo que dice al tocar), sin esperar
@@ -59,8 +69,9 @@ const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.inclu
         await p.evaluate(() => { const a = document.querySelector('#action'); if (a) { a.disabled = false; a.click(); } }); await p.waitForTimeout(100);
       }
     }
-    const dichos = await p.evaluate(() => { for (const [d, t] of window.__dichos || []) revisarVoz(d, t); return (window.__dichos || []).length; });
-    nDichos = dichos;
+    const dichos = await p.evaluate(() => window.__dichos || []); nDichos += dichos.length;
+    await p0.evaluate(d => { for (const [k, t] of d) revisarVoz(k, t); }, dichos); // se juntan todas en la primera pestaña
+    }));
   }
   const r = await p.evaluate(() => ({ malas: __malas, cambios: __cambios, todos: Object.fromEntries(Object.entries(__todos).map(([k, v]) => [k, Object.values(v)])) }));
   if (TEXTOS) { const f = require('path').join(__dirname, 'capturas', 'textos.txt'); require('fs').mkdirSync(require('path').dirname(f), { recursive: true });

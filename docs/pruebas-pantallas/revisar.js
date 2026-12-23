@@ -2,6 +2,7 @@
    «pasa / no pasa». Ver LEEME.md.
    Uso (servidor local en 8766):  node revisar.js [modo] [capítulos] [tamaños]
      modo:      rapido (tabV, celV, celH: por defecto) · completo (los 9 tamaños) · o una lista: tabV,celH
+     normas:    agregar esta palabra para revisar también contra normas (tamaño de lo que se toca, letras chicas, contraste)
      capítulos: 5 (por defecto) · 3,4,5 · todos · general (portada, mapa, premios, Mi avance, adultos)
    Reglas (FALLA): error de la app · algo se pasa de la pantalla · un dibujo o texto se sale de su tarjeta ·
      algo queda cortado por su caja o tapado por otra cosa (por ejemplo el «¡Nuevo!» bajo la cabecera).
@@ -15,10 +16,12 @@ const { metric } = require('./metrica');
 const OUT = path.join(__dirname, 'capturas');
 const DEV = { tabV: [820, 1180], tabH: [1180, 820], celV: [390, 844], celH: [844, 390], bajoV: [360, 640], bajoH1: [667, 375], bajoH2: [740, 360], pc: [1366, 768], celV2: [412, 915], tabV2: [768, 1024], tabV3: [1024, 1366], pcL: [1920, 1080] };
 const MODOS = { rapido: ['tabV', 'celV', 'celH'], completo: ['tabV', 'tabH', 'celV', 'celH', 'bajoV', 'bajoH1', 'bajoH2', 'pc', 'celV2'] };
-const [modo = 'rapido', capsArg = '5', tamArg] = process.argv.slice(2);
+const NORMAS = process.argv.includes('normas'), N = require('./normas'); // «normas»: además revisa contra normas (ver normas.js)
+const [modo = 'rapido', capsArg = '5', tamArg] = process.argv.slice(2).filter(a => a !== 'normas');
 const SIZES = tamArg ? tamArg.split(',') : MODOS[modo] || modo.split(',');
 const CAPS = capsArg === 'todos' ? ['general', 1, 2, 3, 4, 5, 6] : capsArg.split(',').map(x => x === 'general' ? x : +x);
-const PARALELO = Math.max(1, Math.min(SIZES.length, os.cpus().length));
+// cada tamaño y capítulo va en su propia pestaña; casi todo el tiempo es esperar a la app, por eso van 2 por procesador
+const PARALELO = Math.max(1, Math.min(SIZES.length * CAPS.length, os.cpus().length * 2, 8));
 // pantallas donde se permite deslizar (CLAUDE.md): el mapa en celular, el Rincón de adultos y las novedades
 const DESLIZA = n => /^mapa|^adultos|^novedades/.test(n);
 
@@ -75,7 +78,7 @@ const recortes = () => {
   return [...new Set(out)];
 };
 
-async function revisarTamano(browser, dn) {
+async function revisarTamano(browser, dn, caps) {
   const [w, h] = DEV[dn], res = {}, errores = [], dir = path.join(OUT, dn);
   fs.mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: !/^pc/.test(dn) });
@@ -83,11 +86,13 @@ async function revisarTamano(browser, dn) {
   await p.goto('http://127.0.0.1:8766/'); await p.evaluate(seed); await p.reload(); await p.waitForTimeout(250);
   await p.evaluate(fill); await p.reload(); await p.waitForTimeout(300);
   await p.addStyleTag({ content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}#confetti{display:none!important}' });
+  if (NORMAS) await p.evaluate(N.axeCodigo());
   const rec = async (name, extra = {}) => {
     await p.waitForTimeout(160);
     const m = await p.evaluate(metric), rc = await p.evaluate(recortes);
     const kind = name.startsWith('q-') ? 'pregunta' : name.startsWith('lec-') ? 'leccion' : name.startsWith('juego-') ? 'juego' : 'pantalla';
-    res[name] = { ...m, rc, kind, ...extra, err: errores.splice(0) };
+    const normas = NORMAS ? await p.evaluate(N.normasDentro, true) : [];
+    res[name] = { ...m, rc, kind, ...extra, normas, err: errores.splice(0) };
     await p.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 55 });
   };
   const steps = async (prefix) => {
@@ -103,7 +108,7 @@ async function revisarTamano(browser, dn) {
       await p.evaluate(() => { const a = document.querySelector('#action'); a.disabled = false; a.click(); }); await p.waitForTimeout(120);
     }
   };
-  for (const ch of CAPS) {
+  for (const ch of caps) {
     if (ch === 'general') {
       await p.evaluate(() => go('welcome')); await rec('g-portada');
       await p.evaluate(() => go('map')); await p.waitForTimeout(300); await rec('mapa');
@@ -180,9 +185,10 @@ async function lamina(browser, dn, names) {
   await require('./servidor')(); // enciende solo el servidor local si no está andando
   const t0 = Date.now(); fs.mkdirSync(OUT, { recursive: true });
   const anterior = fs.existsSync(path.join(OUT, 'ultima.json')) ? JSON.parse(fs.readFileSync(path.join(OUT, 'ultima.json'))) : {};
-  const browser = await chromium.launch(), todo = {}, cola = [...SIZES];
+  const browser = await chromium.launch(), partes = {}, todo = {}, cola = SIZES.flatMap(dn => CAPS.map(ch => [dn, ch]));
   console.log(`Revisando ${SIZES.join(', ')} · capítulos ${CAPS.join(', ')} · ${PARALELO} a la vez`);
-  await Promise.all(Array.from({ length: PARALELO }, async () => { while (cola.length) { const dn = cola.shift(); todo[dn] = await revisarTamano(browser, dn); console.log(`  ${dn} listo (${Object.keys(todo[dn]).length} pantallas)`); } }));
+  await Promise.all(Array.from({ length: PARALELO }, async () => { while (cola.length) { const [dn, ch] = cola.shift(); partes[dn + ch] = await revisarTamano(browser, dn, [ch]); } }));
+  for (const dn of SIZES) { todo[dn] = Object.assign({}, ...CAPS.map(ch => partes[dn + ch])); console.log(`  ${dn} listo (${Object.keys(todo[dn]).length} pantallas)`); }
   let nF = 0, nA = 0, nP = 0; const lineas = [], guardar = {};
   for (const dn of SIZES) {
     guardar[dn] = {};
@@ -201,6 +207,7 @@ async function lamina(browser, dn, names) {
   fs.writeFileSync(path.join(OUT, 'informe.txt'), lineas.join('\n'));
   console.log(lineas.sort().join('\n'));
   console.log(`\n${nF ? 'NO PASA' : 'PASA'}: ${nP} pantallas · ${nF} con falla · ${nA} con aviso · ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (NORMAS) { const L = N.resumen(todo); fs.writeFileSync(path.join(OUT, 'normas.txt'), L.join('\n')); console.log(`\nNormas (capturas/normas.txt):\n${L.join('\n')}`); }
   console.log(`Láminas: ${SIZES.map(dn => `capturas/lamina-${dn}.jpg`).join(', ')}`);
   process.exitCode = nF ? 1 : 0;
 })();

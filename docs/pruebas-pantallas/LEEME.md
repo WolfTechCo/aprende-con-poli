@@ -37,6 +37,19 @@ node revisar.js tabV,celH 3,4       # solo esos tamaños y capítulos
 - **Para mejorarla:** las reglas están en `juzgar()` y `recortes()` (revisar.js) y la medida de ocupación en `metrica.js`. Cuando
   aparezca un error que la revisión no vio (como las bicicletas fuera de su tarjeta), agregar la regla que lo detecta.
 
+## Normas y lenguaje (pendiente 34): revisar contra reglas que ya existen, no solo contra errores ya vistos
+```
+node revisar.js rapido todos normas     # además de lo de siempre: tamaño de lo que se toca, letras chicas y contraste (≈ 1 min y medio)
+node lenguaje.js                        # todo lo que se escribe y se dice, por el corrector LanguageTool (≈ 40 s)
+node voz.js                             # lo que la voz leería mal + reglas de lenguaje (≈ 25 s)
+```
+- `normas.js`: las reglas, cada una con la norma que la pide (WCAG 2.2, Apple, Google). Deja el resumen en `capturas/normas.txt`, una línea por
+  cosa con su peor caso y en cuántas pantallas sale. Es información para decidir: no hace fallar la revisión. Usa axe-core.
+- `lenguaje.js`: ortografía, género y número. Necesita Java y Maven. Al salir una palabra correcta que no conoce, agregarla a `BIEN`.
+- `voz.js` avisa además «1 + palabra» que sonaría «uno» (agregar la palabra a `UNO_EL` o `UNO_LA` de `js/app.js`), «son la una» y palabras repetidas.
+- De dónde sale cada regla, con fuentes: repositorio privado, `referencias/normas/normas.md`.
+- axe-core y LanguageTool se bajan solos la primera vez a `capturas/normas` (no se suben).
+
 ## Otros
 - `actualizar.js`: control de actualización. Simula a un niño que ya jugaba (todo lo de antes ganado) y a uno nuevo, y revisa que
   no se pierdan estrellas, stickers, medallas ni rango, que las islas nuevas digan «¡Nuevo!», que el Gran Desafío ganado siga abierto

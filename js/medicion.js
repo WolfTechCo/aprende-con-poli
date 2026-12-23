@@ -251,6 +251,7 @@ const horaW = (h, mi) => `${h === 1 ? 'la' : 'las'} ${NUMW[h]} ${mi ? 'y media' 
 /* sumar minutos en un reloj de 12 horas (h 1-12, mi 0 o 30) */
 const addMin = (h, mi, d) => { let t = ((h % 12) * 60 + mi + d) % 720; if (t < 0) t += 720; const hh = Math.floor(t / 60); return [hh === 0 ? 12 : hh, t % 60]; };
 const durW = min => min === 30 ? 'media hora' : min % 60 ? `${Math.floor(min / 60)} ${min < 120 ? 'hora' : 'horas'} y media` : `${min / 60} ${min === 60 ? 'hora' : 'horas'}`;
+const durF = min => durW(min).replace(/^1 hora/, 'una hora'); // dentro de una frase se escribe «una hora»; en los rótulos queda «1 hora»
 /* opciones de texto: la correcta y dos distintas (sin repetir) */
 const tOpts = (right, wrongs, say, hint) => shuffle([right, ...pick([...new Set(wrongs)].filter(w => w !== right), 2)]).map(v => ({ html: v, ok: v === right, say, hint }));
 /* opciones de número (de 1 a 100) */
@@ -358,7 +359,7 @@ function relojQ(type) {
   if (type === 'leer') {
     const [h2] = addMin(h, 0, 60);
     return { prompt: '¿Qué hora marca el reloj?', cls: 'txt', shape: shp(MD.clock(h, mi, { col })), hintFx: pulse('svg.clk .scrt'),
-      opts: tOpts(cap(horaW(h, mi)), [cap(horaW(h, mi ? 0 : 30)), cap(horaW(h2, mi)), cap(horaW(h2, mi ? 0 : 30))], `¡Sí! Son ${horaW(h, mi)}.`, mi ? 'Cuando dice 30, es y media.' : 'Cuando dice 00, es en punto.') };
+      opts: tOpts(cap(horaW(h, mi)), [cap(horaW(h, mi ? 0 : 30)), cap(horaW(h2, mi)), cap(horaW(h2, mi ? 0 : 30))], `¡Sí! ${h === 1 ? 'Es' : 'Son'} ${horaW(h, mi)}.`, mi ? 'Cuando dice 30, es y media.' : 'Cuando dice 00, es en punto.') };
   }
   if (type === 'pic') { // las ocho y media → ¿qué reloj?
     const [h2] = addMin(h, 0, 60), cs = shuffle([[h, mi], [h, mi ? 0 : 30], [h2, mi]]);
@@ -387,24 +388,24 @@ function tiempoQ(type) {
   const col = pick(CCOL, 1)[0];
   if (type === 'mas') { // media hora / una hora / dos horas después o antes
     const h = rnd(1, 11), mi = pick([0, 30], 1)[0], d = pick([30, 30, 60, 120, -30, -60], 1)[0], [rh, rm] = addMin(h, mi, d);
-    const txt = `${durW(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
+    const txt = `${durF(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
     const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
     return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
-      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} son ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durW(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
+      opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} ${rh === 1 ? 'es' : 'son'} ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durF(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
   }
   if (type === 'dura') { // de 9:00 a 11:00
     const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([30, 60, 90, 120, 180], 1)[0], [eh, em] = addMin(h, mi, d);
     return { prompt: '¿Cuánto tiempo duró?', voice: `Empezó a ${horaW(h, mi)} y terminó a ${horaW(eh, em)}. ¿Cuánto tiempo duró?`, cls: 'txt',
       shape: `<div class="nshape"><div class="clk2"><div>${MD.clock(h, mi, { col, small: true })}<span class="mcap">Empieza</span></div><span class="mrot">➜</span><div>${MD.clock(eh, em, { col: 'rosa', small: true })}<span class="mcap">Termina</span></div></div></div>`,
-      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durW(d)}.`, `Cuenta desde ${hora(h, mi)} hasta ${hora(eh, em)}, de media hora en media hora.`), hintFx: pulse('svg.clk .scrt') };
+      opts: tOpts(cap(durW(d)), [30, 60, 90, 120, 180, 150].filter(v => v !== d && Math.abs(v - d) <= 60).map(v => cap(durW(v))), `¡Sí! Duró ${durF(d)}.`, `Cuenta desde ${hora(h, mi)} hasta ${hora(eh, em)}, de media hora en media hora.`), hintFx: pulse('svg.clk .scrt') };
   }
   // cuento: empieza y dura → ¿a qué hora termina?
   const S = pick([['El taller de pintura', 'empieza'], ['La película', 'empieza'], ['El partido', 'empieza'], ['La clase de música', 'empieza']], 1)[0];
   const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([60, 90, 120], 1)[0], [eh, em] = addMin(h, mi, d);
   const wr = [addMin(h, mi, d - 30), addMin(h, mi, d + 30), addMin(h, mi, d + 60), addMin(h, mi, 60)].filter(([a, b]) => !(a === eh && b === em));
-  return { prompt: '¿A qué hora termina?', voice: `${S[0]} ${S[1]} a ${horaW(h, mi)} y dura ${durW(d)}. ¿A qué hora termina?`, cls: 'txt',
-    shape: shp(`<p class="mstory">${S[0]} ${S[1]} a ${h === 1 ? 'la' : 'las'} <b>${hora(h, mi)}</b> y dura <b>${durW(d)}</b>.</p>`),
-    opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durW(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
+  return { prompt: '¿A qué hora termina?', voice: `${S[0]} ${S[1]} a ${horaW(h, mi)} y dura ${durF(d)}. ¿A qué hora termina?`, cls: 'txt',
+    shape: shp(`<p class="mstory">${S[0]} ${S[1]} a ${h === 1 ? 'la' : 'las'} <b>${hora(h, mi)}</b> y dura <b>${durF(d)}</b>.</p>`),
+    opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durF(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
 }
 
 /* cada dibujo con su etiqueta debajo; la conclusión va aparte, en una línea propia (dueña, 02-12) */
@@ -424,12 +425,13 @@ function objetoQ(type) {
     const big = a > b ? k1 : k2;
     return { prompt: '¿Cuál es más largo?', voice: `Medimos con ${uN}. ¿Cuál es más largo?`, cls: 'txt',
       shape: `<div class="nshape mcomp">${MD.measure(k1, a, u, { u: 26 })}${MD.measure(k2, b, u, { u: 26, cc: 'rosa' })}</div>`,
-      opts: [k1, k2].map(x => ({ html: cap(MD.LONG_NAME[x][1]), ok: x === big, say: `¡Sí! ${cap(MD.LONG_NAME[big][0])} mide ${Math.max(a, b)} ${uN} y ${MD.LONG_NAME[big === k1 ? k2 : k1][0]}, ${Math.min(a, b)}.`, hint: `Cuenta los ${uN} de cada uno. Más ${uN}, más largo.` })) };
+      opts: [k1, k2].map(x => ({ html: cap(MD.LONG_NAME[x][1]), ok: x === big, say: `¡Sí! ${cap(MD.LONG_NAME[big][0])} mide ${Math.max(a, b)} ${uN} y ${MD.LONG_NAME[big === k1 ? k2 : k1][0]}, ${Math.min(a, b)}.`, hint: `Cuenta ${u === 'goma' ? 'las' : 'los'} ${uN} de cada uno. Más ${uN}, más largo.` })) };
   }
   /* unidad: medir con otra unidad, en los dos sentidos (dueña 30-11, B8): con algo más chico salen MÁS veces y con algo más
      grande salen MENOS. Abajo se ven las dos unidades juntas (1 grande = 2 o 3 chicas), para no depender de la memoria */
   return unidadQ(k);
 }
+const fem1 = u => u === 'goma' ? 'una' : 'un';
 const UPARES = [['cubo', 'goma', 2], ['cubo', 'clip', 2], ['cubo', 'clip', 3], ['cubo', 'goma', 3]];
 function unidadQ(k, haciaMenos = Math.random() < .5) {
   const [art] = MD.LONG_NAME[k], [a, b, r] = pick(UPARES, 1)[0], us = r === 3 ? 16 : 20, m = rnd(2, r === 3 ? 3 : 4), n = m * r;
@@ -440,7 +442,7 @@ function unidadQ(k, haciaMenos = Math.random() < .5) {
     shape: `<div class="nshape mcomp">${mlab(MD.measure(k, ya, yaU, { u: haciaMenos ? us : us * r }), `${cap(art)} mide ${ya} ${yaN}`)}${mlab(MD.unitPair(a, b, us, r), `1 ${MD.UNAME[b][0]} = ${r} ${aN}`)}</div>`,
     opts: [['Más de ' + ya, !haciaMenos], ['Menos de ' + ya, haciaMenos], ['Lo mismo', false]].map(([h, ok]) => ({ html: h, ok,
       say: haciaMenos ? `¡Sí! ${fem ? 'Las' : 'Los'} ${otroN} son más grandes: caben menos veces. Salen ${m}.` : `¡Sí! Los ${otroN} son más chicos: caben más veces. Salen ${n}.`,
-      hint: haciaMenos ? `Mira abajo: 1 ${MD.UNAME[b][0]} es tan larg${fem ? 'a' : 'o'} como ${r} ${aN}. ¿Caben más o menos veces?` : `Mira abajo: en 1 ${MD.UNAME[b][0]} caben ${r} ${aN}. ¿Caben más o menos veces?` })) };
+      hint: haciaMenos ? `Mira abajo: ${fem1(b)} ${MD.UNAME[b][0]} es tan larg${fem ? 'a' : 'o'} como ${r} ${aN}. ¿Caben más o menos veces?` : `Mira abajo: en ${fem1(b)} ${MD.UNAME[b][0]} caben ${r} ${aN}. ¿Caben más o menos veces?` })) };
 }
 
 /* ---------- isla 6: centímetros y metros ---------- */
@@ -461,7 +463,7 @@ function cmQ(type) {
   }
   // metro: 1 m = 100 cm, más o menos que 1 metro (se compara con «que», como el peso)
   if (Math.random() < .35) return { prompt: '¿Cuántos centímetros tiene 1 metro?', shape: shp(MD.ruler(10, {}), '1 m = ? cm'),
-    opts: shuffle([100, 10, 50]).map(v => ({ html: v, ok: v === 100, say: '¡Sí! 1 metro tiene 100 centímetros.', hint: 'Un metro es largo: tiene 100 centímetros.' })) };
+    opts: shuffle([100, 10, 50]).map(v => ({ html: v, ok: v === 100, say: '¡Sí! Un metro tiene 100 centímetros.', hint: 'Un metro es largo: tiene 100 centímetros.' })) };
   const a = pick([20, 30, 40, 50, 60, 70], 1)[0], b = pick([20, 30, 40, 50, 60], 1)[0], s = a + b;
   if (s === 100) return cmQ('metro');
   return { prompt: '¿Más o menos que 1 metro?', voice: `Juntamos ${a} centímetros y ${b} centímetros. ¿Es más o menos que 1 metro?`, cls: 'txt',
@@ -514,7 +516,7 @@ function fechaMasQ(type) {
   if (Math.random() < .5) return { prompt: `¿Cuántos días abre a la semana?`, voice: `Mira el horario. ¿Cuántos días a la semana abre?`, shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
     opts: nOpts(days.length, [days.length + 1, days.length - 1, 7], `¡Sí! Abre ${days.length} días: ${listY(days.map(i => DIA[i]))}.`, 'Cuenta los días pintados.', 7) };
   return { prompt: `¿Cuántas horas abre cada día?`, voice: `Abre de ${horaW(h1, 0)} a ${horaW(h2, 0)}. ¿Cuántas horas abre cada día?`, cls: 'txt', shape: shp(MD.horario(place, days, hora(h1, 0), hora(h2, 0))),
-    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} hay ${durW(d * 60)}.`, `Cuenta las horas desde las ${h1} hasta las ${h2}.`) };
+    opts: tOpts(cap(durW(d * 60)), [60, 120, 180, 240].filter(v => v !== d * 60).map(v => cap(durW(v))), `¡Sí! De ${hora(h1, 0)} a ${hora(h2, 0)} hay ${durF(d * 60)}.`, `Cuenta las horas desde ${h1 === 1 ? 'la' : 'las'} ${h1} hasta ${h2 === 1 ? 'la' : 'las'} ${h2}.`) };
 }
 const tkey = M => (M.ap === 'PM' ? 12 : 0) + (M.hh % 12) + M.m2 / 60;
 function relojMasQ() { // ¿qué pasa primero?
@@ -525,10 +527,10 @@ function relojMasQ() { // ¿qué pasa primero?
 }
 function sobraQ() { // ¿qué dato no necesitas?
   const h = rnd(2, 5), d = pick([60, 90, 120], 1)[0], k = rnd(2, 6), S = pick([
-    { a: `Sofía entra a natación a las ${h}:00.`, b: `Lleva ${k} toallas.`, c: `La clase dura ${durW(d)}.`, q: '¿A qué hora sale?' },
-    { a: `La película empieza a las ${h}:00.`, b: `Compraron ${k} bolsas de cabritas.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
-    { a: `El cumpleaños empieza a las ${h}:00.`, b: `Van ${k + 8} niños.`, c: `Dura ${durW(d)}.`, q: '¿A qué hora termina?' },
-    { a: `El tren sale a las ${h}:00.`, b: `Tiene ${k} vagones.`, c: `El viaje dura ${durW(d)}.`, q: '¿A qué hora llega?' },
+    { a: `Sofía entra a natación a las ${h}:00.`, b: `Lleva ${k} toallas.`, c: `La clase dura ${durF(d)}.`, q: '¿A qué hora sale?' },
+    { a: `La película empieza a las ${h}:00.`, b: `Compraron ${k} bolsas de cabritas.`, c: `Dura ${durF(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El cumpleaños empieza a las ${h}:00.`, b: `Van ${k + 8} niños.`, c: `Dura ${durF(d)}.`, q: '¿A qué hora termina?' },
+    { a: `El tren sale a las ${h}:00.`, b: `Tiene ${k} vagones.`, c: `El viaje dura ${durF(d)}.`, q: '¿A qué hora llega?' },
   ], 1)[0];
   return { prompt: '¿Qué dato NO necesitas?', voice: `${S.a} ${S.b} ${S.c} ${S.q} ¿Qué dato no necesitas para responder?`, cls: 'txt',
     shape: shp(`<p class="mstory">${S.a} ${S.b} ${S.c} <b>${S.q}</b></p>`),
@@ -556,8 +558,8 @@ function cmMasQ(type) {
   }
   if (type === 'salto') {
     const n = rnd(3, 7);
-    return { prompt: '¿Cuántos metros avanzó?', voice: `La ranita salta 1 metro en cada salto. Da ${n} saltos. ¿Cuántos metros avanzó?`, shape: shp(MD.saltos(n), `1 salto = 1 metro`),
-      opts: nOpts(n, [n + 1, n - 1, n * 2], `¡Sí! ${n} saltos de 1 metro son ${n} metros.`, 'Cuenta los saltos: cada uno es 1 metro.', 20).map(o => ({ ...o, html: `${o.html} m` })) };
+    return { prompt: '¿Cuántos metros avanzó?', voice: `La ranita salta un metro en cada salto. Da ${n} saltos. ¿Cuántos metros avanzó?`, shape: shp(MD.saltos(n), `1 salto = 1 metro`),
+      opts: nOpts(n, [n + 1, n - 1, n * 2], `¡Sí! ${n} saltos de un metro son ${n} metros.`, 'Cuenta los saltos: cada uno es un metro.', 20).map(o => ({ ...o, html: `${o.html} m` })) };
   }
   // estima: ¿qué mide más (o menos) de 1 metro? Arriba, el metro junto a ti; en cada respuesta, el dibujo de la cosa (pendiente 48)
   const more = Math.random() < .5, big = MO.GRANDES.filter(k => !MO.LUGAR.includes(k)), sm = MO.CHICAS;
@@ -864,7 +866,7 @@ NUMLESSON.mcm = F => {
     { gate: true, say: `${cap(art)} parte en el cero. Toca el número donde termina.`, render: (b, c) => stepTapRuler(b, c, k, 0, len, `¡Mide ${len} centímetros!`) },
     { say: '¡Cuidado! Si no parte en el cero, cuenta los centímetros desde donde empieza. De 2 a 7 hay 5 centímetros.',
       render: b => b.innerHTML = `<div class="col">${MD.ruler(10, { obj: { k: 'lapiz', from: 2, len: 5 } })}<span class="mcap">De 2 a 7: 5 centímetros</span></div>` },
-    { say: 'Para cosas grandes usamos el metro. Un metro tiene 100 centímetros: en el medidor es la raya roja. ¡Tú mides más de un metro, más o menos 1 metro y 20 centímetros!',
+    { say: 'Para cosas grandes usamos el metro. Un metro tiene 100 centímetros: en el medidor es la raya roja. ¡Tú mides más de un metro, más o menos un metro y 20 centímetros!',
       render: b => b.innerHTML = `<div class="duo mduo mmet"><div class="panel">${MO.medidor()}</div><div class="col"><div class="mbig mcm">1 metro <i>=</i> 100 centímetros</div><span class="sub">1 m = 100 cm</span></div></div>` },
     { say: 'Lo chico se mide en centímetros, con la regla: el cuaderno mide 28 centímetros. Lo grande se mide en metros, con la huincha: la puerta mide 2 metros.',
       render: b => b.innerHTML = `<div class="duo mduo mcmp"><div class="panel">${MO.escena('cuaderno', 'A', { medida: true })}<p>Centímetros, con la regla</p></div><div class="panel">${MO.huinchaPuerta()}<p>Metros, con la huincha</p></div></div>` },

@@ -136,8 +136,8 @@ const NQ = {
       voice: mode === 'canje' ? '¿Qué número forman? ¡Ojo: hay más de 9 unidades!' : mode === 'loose' ? '¿Qué número forman? ¡Ojo, están desordenados!' : '¿Qué número forman los bloques?',
       shape: `<div class="nshape">${mode === 'loose' ? looseHtml([c, d, u]) : matHtml([c, d, u], { nums: false })}</div>`,
       opts: numChoices(n, mode === 'canje' ? [c * 100 + d * 10 + u % 10, rev(n)] : [rev(n), swapDU(n), u * 100 + d * 10 + c],
-        mode === 'canje' ? `¡Sí! ${u} unidades son 1 decena y ${u - 10} unidades. Es ${n}.` : `¡Sí! ${pvSay(n)}: ${n}.`,
-        mode === 'canje' ? '10 unidades forman 1 decena. ¡Cuenta otra vez!' : 'Cuenta las placas, las barras y los cubitos.'),
+        mode === 'canje' ? `¡Sí! ${u} unidades son una decena y ${u - 10} unidades. Es ${n}.` : `¡Sí! ${pvSay(n)}: ${n}.`,
+        mode === 'canje' ? '10 unidades forman una decena. ¡Cuenta otra vez!' : 'Cuenta las placas, las barras y los cubitos.'),
     };
   },
   /* ¿cuánto vale el dígito? */
@@ -215,7 +215,7 @@ const NQ = {
       shape: `<div class="nshape">${notaHtml(terms)}${help ? `<button class="btn ghost sm helpbtn">💡 Ayuda</button><template>${termsHtml(terms, true, false)}</template>` : ''}</div>`,
       opts: numChoices(n, cands.filter(v => v !== n && v <= 1000),
         `¡Sí! ${terms.map(([k, c]) => c * PV_VAL[k]).join(' + ')} = ${n}.`,
-        (level === 3 ? '10 unidades forman 1 decena. ¡Cuenta otra vez!' : 'Fíjate en la letra: C vale 100, D vale 10 y U vale 1.') + (help ? ' Si quieres, toca Ayuda.' : '')),
+        (level === 3 ? '10 unidades forman una decena. ¡Cuenta otra vez!' : 'Fíjate en la letra: C vale 100, D vale 10 y U vale 1.') + (help ? ' Si quieres, toca Ayuda.' : '')),
     };
   },
   /* en el Gran Desafío no hay botón de ayuda */
@@ -227,7 +227,7 @@ const NQ = {
     const opts = [perms[0], ...pick(perms.slice(1), 2)].map(pm => PVK.map((k, i) => [k, D[pm[i]]]));
     return {
       prompt: `¿Cuál es el ${n}?`, shape: `<div class="nshape">${numHtml(n, { col: false })}</div>`, cls: 'txt',
-      opts: shuffle(opts.map((t, i) => ({ html: notaHtml(t, true), ok: i === 0, say: `¡Sí! ${n} = ${notaVoice(t)}.`, hint: `Mira el ${n}: ¿cuántas centenas tiene? ¿y decenas?` }))),
+      opts: shuffle(opts.map((t, i) => ({ html: notaHtml(t, true), ok: i === 0, say: `¡Sí! ${n} = ${notaVoice(t)}.`, hint: `Mira el ${n}: ¿cuántas centenas tiene? ¿Y decenas?` }))),
     };
   },
   /* trozo de la tabla del 1000 con un número perdido */
@@ -372,7 +372,7 @@ function lessonIntroNum() {
     { gate: true, say: 'Cuenta los grupos de 10 y después los sueltos. ¿Cuántos caramelos hay?',
       render: (b, c) => choice(b, { prompt: '¿Cuántos caramelos hay?', shape: `<div class="nshape">${candySvg(n, true)}</div>`,
         opts: numChoices(n, [rev(n), n + 10, n - 10], `¡Sí! ${full} grupos de 10 y ${n % 10} sueltos: ${n}.`, 'Cuenta los grupos: diez, veinte… y después suma los sueltos.'), onRight: () => c.unlock() }) },
-    { say: 'Un grupo de 10 se llama decena. Cada uno suelto es una unidad. ¡Con 10 unidades formamos 1 decena!',
+    { say: 'Un grupo de 10 se llama decena. Cada uno suelto es una unidad. ¡Con 10 unidades formamos una decena!',
       render: b => b.innerHTML = `<div class="duo">
         <div class="panel"><span class="tagx" style="background:${PV.u.c}">1</span><svg viewBox="0 0 100 100">${bUnit(34, 34, 30)}</svg><p>1 <b style="color:${PV.u.d}">unidad</b></p></div>
         <div class="panel"><span class="tagx" style="background:${PV.d.c}">10</span><svg viewBox="0 0 100 100">${bRod(45, 4, 9)}</svg><p>1 <b style="color:${PV.d.d}">decena</b> = 10 unidades</p></div></div>` },
@@ -389,7 +389,7 @@ function stepJoin(b, ctx, k) {
   const start = i => isU ? [38 + (i % 5) * 48, 70 + Math.floor(i / 5) * 62] : [4 + i * 29.6, 24];
   const end = i => isU ? [140, 10 + i * 20] : [50 + i * 20, 24];
   const word = isU ? 'unidades' : 'decenas';
-  const end1 = isU ? '¡10 unidades se juntan y forman 1 decena!' : '¡10 decenas se juntan y forman 1 centena: 100!';
+  const end1 = isU ? '¡10 unidades se juntan y forman una decena!' : '¡10 decenas se juntan y forman una centena, 100!';
   b.innerHTML = `<div class="count3d"><svg viewBox="0 0 300 236" class="join">
       ${Array.from({ length: 10 }, (_, i) => `<g class="jp" data-i="${i}" style="transform:translate(${start(i)[0]}px,${start(i)[1]}px)">${isU ? bUnit(0, 0, S) : bRod(0, 0, S)}
         <text class="jn" x="${S / 2}" y="${isU ? S / 2 + 5.5 : -6}" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="${isU ? 15 : 13}" fill="${isU ? '#fff' : PV.d.d}"></text>
@@ -456,7 +456,7 @@ function gameBuild(F) {
       if (i === 0 || cnt[i - 1] === 9) { sfx.bad(); poli.oops('¡Ya no caben más bloques ahí!'); return; }
       // canje: 10 de un lugar se cambian por 1 del lugar de la izquierda
       busy = true; cnt[i] = 10; sfx.tap(10); draw();
-      poli.say(`¡10 ${PV[PVK[i]].pl}! Las cambiamos por 1 ${PV[PVK[i - 1]].one}.`);
+      poli.say(`¡10 ${PV[PVK[i]].pl}! Las cambiamos por una ${PV[PVK[i - 1]].one}.`);
       setTimeout(() => { if (!el.isConnected) return; cnt[i] = 0; cnt[i - 1]++; busy = false; sfx.ok(); draw(); check(); }, 1700);
     };
     const check = () => {
@@ -498,7 +498,7 @@ function lessonValor(F) {
           }, 1500);
         });
       } },
-    { say: `Mira el ${same}: tiene tres ${NUM[sd]}s, ¡pero cada uno vale distinto! ${sd * 100}, ${sd * 10} y ${sd}. El lugar cambia el valor.`,
+    { say: `Mira el ${same}: tiene tres ${NUM[sd]}${[2, 3, 6].includes(sd) ? 'es' : 's'}, ¡pero cada uno vale distinto! ${sd * 100}, ${sd * 10} y ${sd}. El lugar cambia el valor.`,
       render: b => b.innerHTML = `<div class="vsplit">${numHtml(same)}${msumHtml([sd * 100, sd * 10, sd], { total: same })}</div>` },
     { say: `En el ${zn} hay un cero. El cero guarda el lugar de las decenas. ¡Sin él, sería ${z[0] * 10 + z[2]}!`,
       render: b => b.innerHTML = `<div class="vsplit"><div class="nshape">${numHtml(zn)}<p class="eq">El <b style="color:${PV.d.d}">0</b> guarda el lugar de las decenas.<br>Sin él, sería ${z[0] * 10 + z[2]}.</p></div>${msumHtml([z[0] * 100, z[2]], { total: zn })}</div>` },
