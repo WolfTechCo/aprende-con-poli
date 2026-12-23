@@ -1135,12 +1135,20 @@ function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null,
   const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };
   const miss = hint => { missed = true; sfx.bad(); if (hintFx) hintFx(body); poli.oops(hint || 'Casi. ¡Inténtalo otra vez!'); };
   if (tap) {
-    $$(tap.sel, body).forEach(el => el.onclick = () => {
+    /* tap.pasos: se toca en dos o más pasos (poner las agujas): cada paso tiene su respuesta y lo que cambia al acertar */
+    if (tap.pasos) tap.fase = 0;
+    const armar = () => $$(tap.sel, body).forEach(el => el.onclick = () => {
       if (solved) return;
-      const v = tap.val(el);
+      const v = tap.val(el), P = tap.pasos ? tap.pasos[tap.fase] : tap;
+      if (tap.pasos) {
+        if (v !== P.ans) return miss(P.hint(v));
+        if (tap.fase < tap.pasos.length - 1) { tap.fase++; sfx.ok(); P.hecho(body); poli.cheer(P.say); return armar(); }
+        return win(P.say);
+      }
       if (v === tap.ans) { el.classList.add('right'); win(tap.say); }
       else { el.classList.remove('bad'); void el.getBoundingClientRect(); el.classList.add('bad'); miss(tap.hint ? tap.hint(v) : ''); }
     });
+    armar();
     return;
   }
   $$('.opt', body).forEach(b => b.onclick = () => {

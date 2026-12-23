@@ -41,7 +41,7 @@ const N = +(process.argv[2] || 5);
     r.slots.slice(n).forEach(s => document.querySelector(`.btile[data-p="${r.pal.findIndex(x => x.key === s.key)}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     return true; });
   const tapAns = () => p.evaluate(() => { const t = window.__tap; if (!t) return false;
-    const el = [...document.querySelectorAll(t.sel)].find(e => t.val(e) === t.ans); if (!el) return false;
+    const el = [...document.querySelectorAll(t.sel)].find(e => t.val(e) === (t.pasos ? t.pasos[t.fase || 0].ans : t.ans)); if (!el) return false;
     el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return true; });
   const play = async maxQ => {
     for (let q = 0; q < maxQ; q++) {

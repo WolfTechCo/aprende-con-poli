@@ -24,7 +24,7 @@ distintos cada vez, repaso diario, premios y un rincón para adultos. Sin cuenta
 5. **Multiplicación:** contar de a grupos, sumas que se repiten y el signo «·» (se lee «por»); cuándo sí es multiplicación y las filas;
    la tabla del 2 con «parte y suma» y las tablas del 5 y del 10. Lección y 2 juegos por isla, y Gran Desafío.
 
-6. **Medición:** el calendario (días, semanas, meses y fechas), el reloj digital (en punto, y media, AM y PM), cuánto tiempo
+6. **Medición:** el calendario (días, semanas, meses y fechas), el reloj de agujas y el digital (en punto, y media, AM y PM), cuánto tiempo
    pasa, medir con clips y otros objetos, y la regla en centímetros y metros. Seis islas con lección y 2 juegos, y Gran Desafío.
 
 Cada capítulo empieza con una lección de inicio, sus islas tienen lección y juegos, y termina con un **Gran Desafío**.

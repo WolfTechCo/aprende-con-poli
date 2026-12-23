@@ -8,7 +8,8 @@ const APPVER = '3.7.0';
 const NEWS = [
   /* entrega «normas de diseño» (parte 2): se actualiza esta misma tarjeta mientras dure. La fecha se ajusta al día en que llega a las familias */
   { v: '3.7.0', date: '2026-12-23', items: [
-    ['🔍', 'Todo más grande', 'En Polígonos, Figuras 2D y 3D, y Números, los dibujos y las letras ahora llenan la pantalla, sobre todo en tablet.'],
+    ['⏰', 'Reloj de agujas', 'La isla del reloj ahora enseña los dos: <b>de agujas</b> y digital. Se aprende el horario y el minutero, y se ponen las agujas tocando los números. ¡Y el botón del despertador se aprieta!'],
+    ['🔍', 'Todo más grande', 'Los dibujos y las letras ahora llenan la pantalla en todos los capítulos, sobre todo en tablet.'],
     ['🚲', 'Parte y suma, paso a paso', 'El truco para las tablas ahora se explica en cuatro pasos, con bicicletas de colores.'],
     ['🎨', 'Colores que ayudan', 'El día, el mes y el año llevan cada uno su color, igual en la pantalla y en lo que dice Poli.'],
     ['📈', 'Mi avance se lee mejor', 'El porcentaje de cada tema se ve grande, y los <b>temas del Repaso</b> se eligen ahí mismo, encendiendo o apagando cada uno.'],

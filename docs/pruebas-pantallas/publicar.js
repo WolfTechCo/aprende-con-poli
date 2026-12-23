@@ -97,9 +97,10 @@ const ponerVersion = (dir, n) => {
     const r = spawnSync('git', ['cherry-pick', '-x', c], { cwd: PRU, encoding: 'utf8' });
     if (r.status !== 0) {
       const choques = sh('git diff --name-only --diff-filter=U', PRU).split('\n').filter(Boolean);
-      const raros = choques.filter(f => !['index.html', 'sw.js'].includes(f));
+      const raros = choques.filter(f => !['index.html', 'sw.js', 'CLAUDE.md'].includes(f));
       if (raros.length) { spawnSync('git', ['cherry-pick', '--abort'], { cwd: PRU }); alto(`Choque en ${raros.join(', ')} al pasar ${c.slice(0, 7)}: hay que resolverlo a mano.`); }
       sh('git checkout --ours index.html sw.js', PRU); // lo de pruebas (etiqueta 🧪, prefijo pruebas-poli-) se mantiene
+      if (choques.includes('CLAUDE.md')) { sh('git checkout --ours CLAUDE.md', PRU); sh('git add CLAUDE.md', PRU); } // pruebas tiene el suyo, corto
       ponerVersion(PRU, n); sh('git add index.html sw.js', PRU);
       sh('git -c core.editor=true cherry-pick --continue', PRU);
     }

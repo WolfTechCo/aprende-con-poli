@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.8.0 — 2026-12-23
+**Reloj de agujas** (pendiente 4; libro de Astoreca, p224-235; respuestas de la dueña del 23-12). La isla «El reloj digital» pasa a llamarse **«El reloj»** (mismo `id`, nada ganado se pierde).
+- **Dibujo** `MD.ana`: despertador con la cara en el botón de la alarma (idea de la dueña), que se aprieta y hace sonar las campanas. Horario morado y minutero naranja, como los nombra Poli.
+- **Lección:** aguja corta, aguja larga, en punto, y media (con la mitad pintada), los dos relojes con la misma hora y las partes del digital.
+- **Preguntas:** `an_leer` (de agujas a digital), `an_pic` (elegir el reloj; uno trae las agujas cambiadas) y `an_pon` (poner las agujas tocando los números). Entran en «¿Qué hora es?», el Repaso y, a veces, «¿Qué hora es después?».
+- `choice` acepta respuestas en varios pasos (`tap.pasos`).
+- **Reglas del proyecto** ordenadas en `CLAUDE.md`.
+
 ## 3.7.2 — 2026-12-23 (archivos v86)
 **Hacia una versión sólida:** se aplican en toda la app las normas ya aprobadas.
 - **Capítulos 4 a 6 también llenan la pantalla:** «¡Lección completa!», filas de números y de dulces, «Se repite», relojes de las respuestas (AM y PM se leen de lejos) y bloques sueltos.

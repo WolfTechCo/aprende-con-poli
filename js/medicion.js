@@ -81,6 +81,32 @@ const MD = (() => {
     return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
   }
 
+  /* ---------- reloj de agujas (despertador; dueña, 23-12) ----------
+     La cara va en el botón que apaga la alarma (idea suya: tiene un lugar natural y se aprieta: ver «.btnal» al final del archivo).
+     Aguja corta (horario) siempre morada y larga (minutero) naranja, iguales a cuando Poli las nombra (.nc2 y .nc1). En y media el
+     horario queda entre dos números, como en un reloj de verdad.
+     pinta: media esfera pintada (pasó media hora) · sin: agujas que no se dibujan ('h', 'm') · marca: número encendido ·
+     tap: se puede tocar cada número (.nt, data-n) */
+  const BOTCOL = { rosa: 'lila', naranja: 'azul', rojo: 'azul' };
+  function ana(h, mi, { col = 'menta', pinta = false, sin = '', marca = 0, tap = false, cls = '' } = {}) {
+    const rad = d => (d - 90) * Math.PI / 180, xy = (d, r) => [100 + r * Math.cos(rad(d)), 100 + r * Math.sin(rad(d))], pt = (d, r) => xy(d, r).map(v => v.toFixed(1)).join(' ');
+    const RZ = 80, pie = x => gel(R(x, 172, 18, 22, 8), col, 1.4);
+    let g = `<g transform="translate(100 196)">${piso(0, 62)}</g>` + pie(48) + pie(134)
+      + [-45, 45].map(r => `<g transform="rotate(${r} 100 100)"><g class="camp">${gel(P('M78 4A22 20 0 0 1 122 4Z'), 'amarillo', 1.6)}</g></g>`).join('')
+      + gel(R(88, -6, 24, 16, 3), 'blanco', 1.4)
+      + `<g class="btnal">${gel(P('M64 -3Q64 -37 100 -37Q136 -37 136 -3Q136 3 129 3H71Q64 3 64 -3Z'), BOTCOL[col] || 'rojo', 1.8)}${arc('M72 -14Q77 -28 92 -31', 3, .8)}<g transform="translate(100 -15)">${face(0, 2.15, { sep: 4 })}</g></g>`
+      + gel(C(100, 100, 96), col, 2.2) + arc('M30 52Q46 26 74 17', 5, .75) + `<circle cx="100" cy="100" r="${RZ}" fill="#fffdf7" stroke="${PAL[col][3]}" stroke-width="2"/>`
+      + (pinta ? `<path class="media" d="M100 100L${pt(0, RZ - 1)}A${RZ - 1} ${RZ - 1} 0 0 1 ${pt(180, RZ - 1)}Z" fill="#ffd98a" opacity=".85"/>` : '');
+    for (let i = 0; i < 60; i++) if (i % 5) g += `<path d="M${pt(i * 6, RZ - 3)}L${pt(i * 6, RZ - 6)}" stroke="#b9bcd8" stroke-width="1"/>`;
+    for (let i = 1; i <= 12; i++) { const [x, y] = xy(i * 30, RZ - 15);
+      g += (marca === i ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12.5" fill="#ffe28a" stroke="#e09a00" stroke-width="2"/>` : '') + `<path d="M${pt(i * 30, RZ - 2)}L${pt(i * 30, RZ - 6)}" stroke="#2b2d6e" stroke-width="2.2"/>` + T(x.toFixed(1), (y + 6.2).toFixed(1), 18, i, '#2b2d6e'); }
+    /* aguja con punta de flecha y borde blanco (se separa de los números) */
+    const aguja = (k, d, L, w, c) => sin.includes(k) ? '' : `<g class="ag${k}" transform="rotate(${d} 100 100)"><path d="M${100 - w / 2} 111V${100 - L + 13}H${100 - w - 2}L100 ${100 - L - 5}L${100 + w + 2} ${100 - L + 13}H${100 + w / 2}V111Q100 115 ${100 - w / 2} 111Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke"/></g>`;
+    g += aguja('h', (h % 12) * 30 + mi / 2, 38, 8.5, '#6a45f0') + aguja('m', mi * 6, 56, 5.6, '#c2500c') + '<circle cx="100" cy="100" r="7" fill="#ffc233" stroke="#e09a00" stroke-width="2"/>';
+    if (tap) for (let i = 1; i <= 12; i++) { const [x, y] = xy(i * 30, RZ - 14); g += `<circle class="nt" data-n="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="transparent"/>`; }
+    return svg(208, 244, g, 'ana ' + cls, -4, -42);
+  }
+
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
   const LONG = {
     /* lápiz (dueña, 02-12): de lado, con las caras del hexágono (3 franjas), la virola metálica y la goma vista de un solo lado */
@@ -235,7 +261,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, ana, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
@@ -384,6 +410,39 @@ function relojQ(type) {
   return { prompt: F[0], shape: shp(MD.clock(h, mi, { col })), opts: shuffle([F[1], ...pick(F[2], 2)]).map(v => ({ html: v, ok: v === F[1], say: `¡Sí! ${F[3]}`, hint: F[3] })) };
 }
 
+/* reloj de agujas (libro de Astoreca, p224-235): leer, elegir el reloj y poner las agujas */
+const MIRA_AG = 'Mira primero la aguja corta y después la larga.', laH = h => h === 1 ? 'la 1' : `las ${h}`;
+function agujasQ(type) {
+  const col = pick(CCOL.filter(c => c !== 'amarillo'), 1)[0], mi = pick([0, 30], 1)[0];
+  let h = rnd(1, 12); const [h2] = addMin(h, 0, 60), [h0] = addMin(h, 0, -60);
+  if (type === 'leer') {
+    /* en y media el error más común es leer la hora que viene, porque el horario ya va hacia ella */
+    const w = mi ? [[h2, 30], [h, 0]] : [[pick([h0, h2], 1)[0], 0], [h, 30]];
+    return { prompt: '¿Qué hora marca el reloj?', voice: `¿Qué hora marca el reloj? ${MIRA_AG}`, cls: 'txt', shape: shp(MD.ana(h, mi, { col })), hintFx: pulse('svg.ana .agh'),
+      opts: shuffle([[h, mi], ...w]).map(([a, b]) => ({ html: dt(a, b), ok: a === h && b === mi, say: `¡Sí! ${h === 1 ? 'Es' : 'Son'} ${horaW(h, mi)}.`,
+        hint: b !== mi ? (mi ? 'La aguja larga está en el 6: es y media.' : 'La aguja larga está en el 12: es en punto.') : mi ? `La aguja corta va entre el ${h} y el ${h2}: todavía no llega ${laH(h2) === 'la 1' ? 'a la 1' : `a las ${h2}`}.` : 'Mira a qué número apunta la aguja corta.' })) };
+  }
+  if (type === 'pic') { // tres relojes; uno trae las agujas cambiadas (el error más común)
+    if (h % 12 === (mi ? 6 : 0)) h = h % 12 === 6 ? 7 : 1; // ahí las agujas cambiadas darían la misma hora
+    const [hb] = addMin(h, 0, 60), cs = shuffle([[h, mi, 'ok'], [mi ? 6 : 12, h * 5 % 60, 'x'], [hb, mi, 'h']]), cc = pick(['azul', 'menta', 'rosa', 'lila', 'naranja'], 3);
+    return { prompt: `¿Qué reloj marca ${horaW(h, mi)}?`, voice: `¿Qué reloj marca ${horaW(h, mi)}? ${MIRA_AG}`, cls: 'rana',
+      opts: cs.map(([a, b, k], i) => ({ html: MD.ana(a, b, { col: cc[i], cls: 'mgo' }), ok: k === 'ok', say: `¡Sí! Ahí son ${horaW(h, mi)}.`.replace('son la una', 'es la una'),
+        hint: k === 'x' ? 'Ahí las agujas están cambiadas. La corta dice la hora.' : 'Mira de nuevo la aguja corta: es la que dice la hora.' })) };
+  }
+  /* poner: se toca el número donde va cada aguja, primero la larga */
+  const nm = mi ? 6 : 12, fin = MD.ana(h, mi, { col });
+  const paso2 = MD.ana(h, mi, { col, sin: 'h', tap: true });
+  return { prompt: 'Pon las agujas', voice: `El reloj debe marcar ${horaW(h, mi)}. Toca el número donde va la aguja larga, el {1|minutero}.`, cls: 'tapana',
+    shape: `<div class="nshape"><div class="mbig hpon">${hora(h, mi)}</div>${MD.ana(h, mi, { col, sin: 'hm', tap: true })}</div>`,
+    opts: tOpts(hora(h, mi), [hora(h2, mi), hora(h, mi ? 0 : 30)], '', ''),
+    tap: { sel: 'svg.ana .nt', val: e => +e.dataset.n, label: 'Toca dónde va la <b class="nc1">aguja larga</b>', fase: 0, pasos: [
+      { ans: nm, say: `¡Eso! La aguja larga va en el ${nm}. Ahora toca dónde va la aguja corta, el {2|horario}.`, hint: () => mi ? 'En y media, la aguja larga va en el 6.' : 'En punto, la aguja larga va en el 12.',
+        hecho: b => { swapSvg('svg.ana', paso2)(b); const t = $('.taphint', b); if (t) t.innerHTML = 'Ahora, la <b class="nc2">aguja corta</b>'; } },
+      { ans: h, say: mi ? `¡Sí! Como ya pasó media hora, la aguja corta queda entre el ${h} y el ${h2}.` : `¡Sí! La aguja corta va en el ${h}: ${h === 1 ? 'es' : 'son'} ${horaW(h, 0)}.`,
+        hint: v => mi && v === h2 ? `Todavía no llega al ${h2}. Toca el ${h}.` : `La aguja corta dice la hora. Busca el ${h}.` }] },
+    reveal: swapSvg('svg.ana', fin) };
+}
+
 /* ---------- isla 4: ¿cuánto tiempo pasa? ---------- */
 function tiempoQ(type) {
   const col = pick(CCOL, 1)[0];
@@ -391,7 +450,7 @@ function tiempoQ(type) {
     const h = rnd(1, 11), mi = pick([0, 30], 1)[0], d = pick([30, 30, 60, 120, -30, -60], 1)[0], [rh, rm] = addMin(h, mi, d);
     const txt = `${durF(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
     const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
-    return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(MD.clock(h, mi, { col })),
+    return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(Math.random() < .5 && col !== 'amarillo' ? MD.ana(h, mi, { col }) : MD.clock(h, mi, { col })),
       opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} ${rh === 1 ? 'es' : 'son'} ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durF(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
   }
   if (type === 'dura') { // de 9:00 a 11:00
@@ -581,12 +640,13 @@ Object.assign(NQ, {
   ca_wd: () => calQ('wd'), ca_nth: () => calQ('nth'), ca_mes: () => calQ('mes'), ca_dias: () => calQ('dias'),
   fe_simp: () => fechaQ('simp'), fe_des: () => fechaQ('des'), fe_sem: () => fechaQ('sem'), fe_mes: () => fechaQ('mes'),
   re_leer: () => relojQ('leer'), re_pic: () => relojQ('pic'), re_ampm: () => relojQ('ampm'), re_ampm2: () => relojQ('ampm2'), re_dato: () => relojQ('dato'),
+  an_leer: () => agujasQ('leer'), an_pic: () => agujasQ('pic'), an_pon: () => agujasQ('pon'),
   ti_mas: () => tiempoQ('mas'), ti_dura: () => tiempoQ('dura'), ti_cuento: () => tiempoQ('cuento'),
   ob_cuenta: () => objetoQ('cuenta'), ob_comp: () => objetoQ('comp'), ob_unidad: () => objetoQ('unidad'),
   cm_regla: () => cmQ('regla'), cm_trampa: () => cmQ('trampa'), cm_um: () => cmQ('um'), cm_metro: () => cmQ('metro'),
 });
 Object.assign(N_TOPIC, { ca_wd: 'mcal', ca_nth: 'mcal', ca_mes: 'mcal', ca_dias: 'mcal', fe_simp: 'mfecha', fe_des: 'mfecha', fe_sem: 'mfecha', fe_mes: 'mfecha',
-  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
+  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', an_leer: 'mreloj', an_pic: 'mreloj', an_pon: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
   ob_cuenta: 'mobjeto', ob_comp: 'mobjeto', ob_unidad: 'mobjeto', cm_regla: 'mcm', cm_trampa: 'mcm', cm_um: 'mcm', cm_metro: 'mcm' });
 
 /* respuestas largas: van en columna (clase vopt), para que quepan en el celular de pie */
@@ -602,8 +662,8 @@ const MEDS = [
     acts: [{ k: 'lesson', t: 'Aprende', sub: 'Días, semanas y meses' }, { k: 'g1', t: '¿Qué día es?', sub: 'Busca en el calendario' }, { k: 'g2', t: 'Los meses', sub: 'Antes, después y sus días' }] },
   { id: 'mfecha', title: 'Fechas y semanas', short: 'Fechas', isle: 'las fechas', c: '#ff9f1c', d: '#e07b00', l: '#ffe3bf', chips: ['14/05/26', '+7 días'],
     acts: [{ k: 'lesson', t: 'Aprende', sub: 'Escribir fechas' }, { k: 'g1', t: 'Fechas cortas', sub: 'Día, mes y año' }, { k: 'g2', t: 'Salta semanas', sub: 'Una semana después' }] },
-  { id: 'mreloj', title: 'El reloj digital', short: 'Reloj', isle: 'el reloj digital', c: '#2ec4b6', d: '#1f9e92', l: '#c3f1ec', chips: ['7:00', '7:30'],
-    acts: [{ k: 'lesson', t: 'Aprende', sub: 'En punto y y media' }, { k: 'g1', t: '¿Qué hora es?', sub: 'Lee el reloj' }, { k: 'g2', t: 'Mañana y noche', sub: 'AM y PM' }] },
+  { id: 'mreloj', title: 'El reloj', short: 'Reloj', isle: 'el reloj', c: '#2ec4b6', d: '#1f9e92', l: '#c3f1ec', chips: ['7:00', '7:30'],
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'Agujas y reloj digital' }, { k: 'g1', t: '¿Qué hora es?', sub: 'Lee y pon las agujas' }, { k: 'g2', t: 'Mañana y noche', sub: 'AM y PM' }] },
   { id: 'mtiempo', title: '¿Cuánto tiempo pasa?', short: '¿Cuánto pasa?', isle: 'el tiempo que pasa', c: '#4ea8ff', d: '#2a7fd6', l: '#cfe6ff', chips: ['Media hora', 'Duró 2 horas'],
     acts: [{ k: 'lesson', t: 'Aprende', sub: 'Antes, después y cuánto dura' }, { k: 'g1', t: 'Avanza el reloj', sub: 'Media hora y una hora' }, { k: 'g2', t: '¿Cuánto duró?', sub: 'Cuentos con horas' }] },
   { id: 'mobjeto', title: 'Medir con objetos', short: 'Con objetos', isle: 'medir con objetos', c: '#9b6bff', d: '#7447e0', l: '#e0d3ff', chips: ['5 clips', 'Más largo'],
@@ -644,7 +704,7 @@ NUMGAME.mfecha = {
   g2: F => quizGame(F, 'g2', bag([NQ.fe_sem, NQ.fe_mes, NQ.fe_hor]), '¡Saltaste semanas y meses!'),
 };
 NUMGAME.mreloj = {
-  g1: F => quizGame(F, 'g1', bag([NQ.re_leer, NQ.re_pic]), '¡Leíste todos los relojes!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.an_leer, NQ.an_pic, NQ.an_pon, NQ.re_leer, NQ.re_pic]), '¡Leíste todos los relojes!'),
   g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_ampm2, NQ.re_orden, NQ.re_dato]), '¡Ya sabes de la mañana a la noche!'),
 };
 NUMGAME.mtiempo = {
@@ -663,7 +723,7 @@ NUMGAME.mcm = {
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 const MEGEN = {
   mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias, NQ.ca_falta, NQ.ca_inicio, NQ.ca_verdad, NQ.ca_efem], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes, NQ.fe_ayer, NQ.fe_hor],
-  mreloj: [NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
+  mreloj: [NQ.an_leer, NQ.an_pic, NQ.an_pon, NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
   mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima],
 };
 for (const T of MEDS) {
@@ -793,27 +853,31 @@ NUMLESSON.mfecha = F => {
     doneStep(F.id, '¡Lección completa!', 'Fechas largas, cortas y semanas', `¡Excelente, ${save.name}! Ya sabes escribir fechas.`),
   ], () => go('island', { id: F.id }), F.d);
 };
+const relojL = (t, dib, abajo) => `<div class="col reloj"><h2>${t}</h2>${dib}${abajo}</div>`;
 NUMLESSON.mreloj = F => runSteps([
-  /* «Mira aquí» (pendiente 10): burbuja sobre la hora y sobre los minutos, y avanza al tocarlos */
+  /* una idea por pantalla (dueña, 23-12): aguja corta, aguja larga, en punto, y media, y los dos relojes con la misma hora */
+  { gate: true, say: '', render: (b, c) => { b.innerHTML = relojL('La aguja corta', MD.ana(3, 0, { sin: 'm' }), '<span class="etq nc2">Horario</span>');
+    miraAqui(b, [{ el: '.agh', label: 'horario', say: 'Este es un reloj de agujas. La aguja corta dice la hora: tócala.', ok: 'Se llama {2|horario}. Aquí apunta al 3: son las 3.' }], { done: () => { $('.etq', b)?.classList.add('on'); c.unlock(); } }); } },
+  { gate: true, say: '', render: (b, c) => { b.innerHTML = relojL('La aguja larga', MD.ana(3, 0, { sin: 'h' }), '<span class="etq nc1">Minutero</span>');
+    miraAqui(b, [{ el: '.agm', label: 'minutero', say: 'La aguja larga dice los minutos: tócala.', ok: 'Se llama {1|minutero}.' }], { done: () => { $('.etq', b)?.classList.add('on'); c.unlock(); } }); } },
+  { say: 'Si el {1|minutero} está en el 12, es en punto. Son las tres en punto.', render: b => b.innerHTML = relojL('En punto', MD.ana(3, 0, { marca: 12 }), '<div class="mbig">3:00</div>') },
+  { say: 'Si el {1|minutero} está en el 6, pasó media hora. Son las tres y media. El {2|horario} ya va camino al 4.', render: b => b.innerHTML = relojL('Y media', MD.ana(3, 30, { pinta: true, marca: 6 }), '<div class="mbig">3:30</div>') },
+  { say: 'Este otro es un reloj digital: dice la hora con números. Los dos marcan las nueve en punto.', render: b => b.innerHTML = relojL('Dos relojes, la misma hora', `<div class="dosr">${MD.ana(9, 0, { col: 'naranja' })}${MD.clock(9, 0, { col: 'azul', top: 'boton' })}</div>`, '<div class="mbig">Las nueve en punto</div>') },
+  /* «Mira aquí»: en el digital, la hora va antes de los dos puntos y los minutos, después */
   { gate: true, say: '',
-    render: (b, c) => { b.innerHTML = `<div class="col">${MD.clock(3, 0, { col: 'azul', top: 'gato' })}</div>`;
-      miraAqui(b, [{ el: '.chh', dentro: '.scr', label: 'la hora', say: 'Este es un reloj digital. Antes de los dos puntos va la hora: tócala.', ok: 'Son las tres.' },
-        { el: '.cmm', dentro: '.scr', label: 'los minutos', say: 'Después de los dos puntos van los minutos: tócalos.', ok: 'Cero cero minutos.' }],
+    render: (b, c) => { b.innerHTML = `<div class="col">${MD.clock(4, 30, { col: 'azul', top: 'gato' })}</div>`;
+      miraAqui(b, [{ el: '.chh', dentro: '.scr', label: 'la hora', say: 'En el reloj digital, antes de los dos puntos va la hora: tócala.', ok: 'Son las cuatro…' },
+        { el: '.cmm', dentro: '.scr', label: 'y media', say: 'Después van los minutos: tócalos.', ok: 'Treinta es y media: las cuatro y media.' }],
       { done: () => c.unlock() }); } },
-  { gate: true, say: '',
-    render: (b, c) => { b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(4, 0, { col: 'menta', top: 'oso' })}<p>Las cuatro en punto</p></div><div class="panel">${MD.clock(4, 30, { col: 'rosa', top: 'conejo' })}<p>Las cuatro y media</p></div></div>`;
-      const [m0, m3] = $$('.cmm', b);
-      miraAqui(b, [{ el: m0, dentro: '.scr', label: 'en punto', say: 'Mira los minutos. Toca el cero cero.', ok: 'Cero cero es en punto: las cuatro en punto.' },
-        { el: m3, dentro: '.scr', label: 'y media', say: 'Ahora toca el treinta.', ok: 'Treinta es y media: las cuatro y media.' }],
-        { done: () => c.unlock() }); } },
   { gate: true, say: 'Toca el botón para que el reloj avance media hora. Llega hasta las nueve.', render: (b, c) => stepClock(b, c, 7, 0, 4, { col: 'lila', done: () => '¡Las nueve en punto! Cada media hora son 30 minutos.' }) },
   { say: 'AM es de la mañana, antes del mediodía. PM es de la tarde y de la noche, después del mediodía.',
     render: b => b.innerHTML = `<div class="duo mduo"><div class="panel">${MD.clock(8, 0, { ap: 'AM', col: 'amarillo', top: 'antena' })}<p>${MD.mom('sol')} 8:00 AM · desayuno</p></div><div class="panel">${MD.clock(8, 0, { ap: 'PM', col: 'lila', top: 'gato' })}<p>${MD.mom('luna')} 8:00 PM · pijama</p></div></div>` },
   { say: 'Un día completo tiene 24 horas. Una hora tiene 60 minutos, y media hora, 30 minutos.',
     render: b => b.innerHTML = `<div class="ttab t1"><span>1 día <i>=</i> <b>24 horas</b></span><span>1 hora <i>=</i> <b>60 minutos</b></span><span>media hora <i>=</i> <b>30 minutos</b></span></div>` },
-  askStepV('Ahora tú.', NQ.re_leer),
-  askStepV('Ahora tú.', NQ.re_ampm),
-  doneStep(F.id, '¡Lección completa!', 'En punto, y media, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer el reloj digital.`),
+  askStepV('Ahora tú.', NQ.an_leer),
+  askStepV('', NQ.an_pon),
+  askStepV('Y ahora esta.', NQ.re_ampm),
+  doneStep(F.id, '¡Lección completa!', 'Con agujas y digital, AM y PM', `¡Muy bien, ${save.name}! Ya sabes leer los dos relojes.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.mtiempo = F => runSteps([
   /* «Mira aquí» (pendiente 11): relojes en fila; en cada salto aparece la burbuja «+ media hora» al tocar el reloj que sigue */
@@ -877,3 +941,8 @@ NUMLESSON.mcm = F => {
   ], () => go('island', { id: F.id }), F.d);
 };
 const mBig6 = (html, sub) => `<div class="col"><div class="mbig">${html}</div>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
+
+/* el botón del despertador se aprieta: baja, suenan las campanas y no cuenta como respuesta (dueña, 23-12: que tenga una forma que se
+   apriete). Dentro de una tarjeta de respuesta no hace nada: ahí el toque elige */
+document.addEventListener('click', e => { const b = e.target.closest?.('.btnal'); if (!b || b.closest('.opt')) return;
+  const s = b.closest('svg'); s.classList.remove('riing'); void s.getBoundingClientRect(); s.classList.add('riing'); [0, 90, 180, 270].forEach((t, i) => setTimeout(() => sfx.tap(5 + i % 2 * 2), t)); });
