@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.8.0 — 2026-12-23
+## 3.8.0 — 2026-12-23 (archivos v87)
 **Reloj de agujas** (pendiente 4; libro de Astoreca, p224-235; respuestas de la dueña del 23-12). La isla «El reloj digital» pasa a llamarse **«El reloj»** (mismo `id`, nada ganado se pierde).
 - **Dibujo** `MD.ana`: despertador con la cara en el botón de la alarma (idea de la dueña), que se aprieta y hace sonar las campanas. Horario morado y minutero naranja, como los nombra Poli.
 - **Lección:** aguja corta, aguja larga, en punto, y media (con la mitad pintada), los dos relojes con la misma hora y las partes del digital.
