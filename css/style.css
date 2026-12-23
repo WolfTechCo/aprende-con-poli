@@ -2199,7 +2199,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   #app.stage .stepbody .opt .pat.sm .pt{width:min(4.4cqw,10cqh)}
   #app.stage .stepbody>.qwrap>.nshape.mrow svg.mob{--H:62cqh;--mw:22cqw;--k:2}
   #app.stage .stepbody svg.mg.arr{height:min(calc(var(--r) * 17cqh),78cqh,calc(var(--r) / var(--c) * 40cqw))}
-  #app.stage .stepbody svg.manos{--H:78cqh;--mw:46cqw}
+  #app.stage .stepbody .col svg.manos{--H:78cqh;--mw:46cqw}#app.stage .stepbody .qwrap svg.manos{--H:66cqh;--mw:36cqw}
   #app.stage .stepbody .loose{--F:min(7cqw,20cqh)}
 }
 .btn.green{--b:#17936a;--bd:#0f6f4f}

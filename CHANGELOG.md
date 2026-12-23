@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.7.2 — 2026-12-23
+## 3.7.2 — 2026-12-23 (archivos v86)
 **Hacia una versión sólida:** se aplican en toda la app las normas ya aprobadas.
 - **Capítulos 4 a 6 también llenan la pantalla:** «¡Lección completa!», filas de números y de dulces, «Se repite», relojes de las respuestas (AM y PM se leen de lejos) y bloques sueltos.
 - **«¿Pesa más o menos que 1 kg?»** con los dibujos a escala (`PE.escala`): el bus ya no sale más chico que la harina.
