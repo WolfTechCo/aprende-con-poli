@@ -565,7 +565,7 @@ function cmMasQ(type) {
   const more = Math.random() < .5, big = MO.GRANDES.filter(k => !MO.LUGAR.includes(k)), sm = MO.CHICAS;
   const right = pick(more ? big : sm, 1)[0], wr = pick(more ? sm : big, 2), nm = k => cap(MO.NAME[k][0]);
   return { prompt: `¿Qué mide ${more ? 'más' : 'menos'} de 1 metro?`, cls: 'txt mpic solo',
-    opts: shuffle([right, ...wr]).map(k => ({ html: `${MO.one(k, 'mopt')}<span>${nm(k)}</span>`, ok: k === right, say: `¡Sí! ${nm(right)} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es casi tan alto como tú. ¿Qué es más grande que eso?' })) };
+    opts: shuffle([right, ...wr]).map(k => ({ html: `${MO.escala(k, 'mopt')}<span>${nm(k)}</span>`, ok: k === right, say: `¡Sí! ${nm(right)} mide ${more ? 'más' : 'menos'} de 1 metro.`, hint: 'Un metro es casi tan alto como tú. ¿Qué es más grande que eso?' })) };
 }
 
 Object.assign(NQ, {
