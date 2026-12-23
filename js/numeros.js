@@ -83,7 +83,7 @@ function msumHtml(rows, { total = null, hide = -1, ghost = false } = {}) {
 /* ---------- tabla del 1000 (de 10 en 10) ---------- */
 const TV = Array.from({ length: 100 }, (_, i) => (i + 1) * 10);
 const tRow = v => Math.floor((v - 10) / 100), tCol = v => (v - 10) % 100 / 10;
-const tableHtml = (cls = () => '', show = () => true) => `<div class="ntable">${TV.map(v => `<button class="ncell ${cls(v)}" data-v="${v}">${show(v) ? v : ''}</button>`).join('')}</div>`;
+const tableHtml = (cls = () => '', show = () => true) => `<div class="ntable">${TV.map(v => `<button class="ncell ${cls(v)}" data-v="${v}"${show(v) ? '' : ' aria-label="Casillero sin número"'}>${show(v) ? v : ''}</button>`).join('')}</div>`;
 
 /* ---------- secuencias ---------- */
 const stepTxt = s => s > 0 ? `+${s}` : `−${-s}`;

@@ -524,7 +524,7 @@ function relojMasQ() { // ¿qué pasa primero?
   let ms; do { ms = pick(MOMENTS, 3).map(M => ({ ...M, hh: pick(M.h, 1)[0], m2: pick([0, 30], 1)[0] })); } while (new Set(ms.map(tkey)).size < 3);
   const first = ms.reduce((a, b) => tkey(a) < tkey(b) ? a : b);
   return { prompt: '¿Qué pasa primero en el día?', cls: 'txt',
-    opts: ms.map(M => ({ html: `${M.n} ${dt(M.hh, M.m2, M.ap)}`, ok: M === first, say: `¡Sí! ${first.n}, a ${horaW(first.hh, first.m2)} ${first.ap === 'AM' ? 'de la mañana' : 'de la tarde'} es lo más temprano.`, hint: 'Primero va la mañana (AM) y después la tarde (PM). Después mira la hora.' })) };
+    opts: ms.map(M => ({ html: `<span class="orden">${M.n}</span> ${dt(M.hh, M.m2, M.ap)}`, ok: M === first, say: `¡Sí! ${first.n}, a ${horaW(first.hh, first.m2)} ${first.ap === 'AM' ? 'de la mañana' : 'de la tarde'} es lo más temprano.`, hint: 'Primero va la mañana (AM) y después la tarde (PM). Después mira la hora.' })) };
 }
 function sobraQ() { // ¿qué dato no necesitas?
   const h = rnd(2, 5), d = pick([60, 90, 120], 1)[0], k = rnd(2, 6), S = pick([

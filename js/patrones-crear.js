@@ -16,7 +16,7 @@
 function buildRound(body, r, onDone) {
   body.innerHTML = `<div class="bld"><h2 class="q">${r.prompt}</h2>${r.head}
     <div class="bslots">${r.given.map(h => `<span class="bslot given">${h}</span>`).join('')}${r.slots.map((_, i) => `<span class="bslot ${i ? '' : 'now'}" data-i="${i}">?</span>`).join('')}</div>
-    <div class="bpal">${r.pal.map((p, i) => `<button class="btile" data-p="${i}">${p.html}</button>`).join('')}</div></div>`;
+    <div class="bpal">${r.pal.map((p, i) => `<button class="btile" data-p="${i}" aria-label="Ficha ${i + 1}">${p.html}</button>`).join('')}</div></div>`;
   let i = 0, missed = false;
   $$('.btile', body).forEach(b => b.onclick = () => {
     if (i >= r.slots.length) return;

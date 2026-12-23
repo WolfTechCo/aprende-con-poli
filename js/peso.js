@@ -193,7 +193,7 @@ function pesoKgQ() {
   const mas = Math.random() < .5, k = pick(Object.keys(PE.COSA).filter(x => mas ? PE.COSA[x][3] >= 3 : PE.COSA[x][3] <= 2), 1)[0];
   const say = `¡Sí! ${cap(elDe(k))} pesa ${mas ? 'más' : 'menos'} que el paquete de harina: ${mas ? 'más' : 'menos'} que 1 kg.`;
   return { prompt: `¿${cap(elDe(k))} pesa más o menos que 1 kg?`, voice: `El paquete de harina pesa un kilo. ¿${cap(elDe(k))} pesa más o menos que un kilo?`, cls: 'txt',
-    shape: `<div class="nshape mcomp mrow">${mlab(PE.one(k, ''), cap(PE.nom(k)))}${mlab(PE.one('harina', ''), 'Harina: 1 kg')}</div>`,
+    shape: `<div class="nshape mcomp mrow">${mlab(PE.escala(k, ''), cap(PE.nom(k)))}${mlab(PE.escala('harina', ''), 'Harina: 1 kg')}</div>`,
     opts: [['Más que 1&nbsp;kg', mas], ['Menos que 1&nbsp;kg', !mas]].map(([html, ok]) => ({ html, ok, say, hint: 'El paquete de harina pesa 1 kg. ¿Esto pesa más o menos que la harina?' })) };
 }
 /* estima: dos opciones que difieren 10 veces; la otra «sería demasiado» o «muy poco» (libro p260-261) */

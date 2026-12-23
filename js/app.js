@@ -1129,7 +1129,7 @@ function stepCount(body, ctx, S, kind) {
    hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueña, 30-11) */
 function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null, reveal = null, hintFx = null }) {
   body.innerHTML = `<div class="qwrap${tap ? ' tapq' : ''}"><h2 class="q">${prompt}</h2>${shape}${tap ? `<p class="taphint">${tap.label || 'Toca la respuesta en el dibujo'}</p>`
-    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div>`}</div>`;
+    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}"${/[\p{L}\d]/u.test(String(o.html).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>|&\w+;/g, '')) ? '' : ` aria-label="Respuesta ${i + 1}"`}>${o.html}</button>`).join('')}</div>`}</div>`;
   mount3D(body);
   let missed = false, solved = false;
   const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };

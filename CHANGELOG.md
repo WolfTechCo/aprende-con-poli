@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.7.2 — 2026-12-23
+**Hacia una versión sólida:** se aplican en toda la app las normas ya aprobadas.
+- **Capítulos 4 a 6 también llenan la pantalla:** «¡Lección completa!», filas de números y de dulces, «Se repite», relojes de las respuestas (AM y PM se leen de lejos) y bloques sueltos.
+- **«¿Pesa más o menos que 1 kg?»** con los dibujos a escala (`PE.escala`): el bus ya no sale más chico que la harina.
+- **Contraste de las letras** (WCAG 1.4.3): morado y verde de los botones un poco más oscuros, encabezados de centenas, decenas y unidades, juegos con candado, premios y tabla del 1000.
+- **Nombres para lectores de pantalla** en las respuestas que son solo dibujo, las fichas y los casilleros vacíos.
+
 ## 3.7.1 — 2026-12-23 (archivos v85)
 Respuestas de la dueña a «Mi avance y Repaso» (23-12).
 - **Mi avance:** el % va grande junto al nombre (en tablet y PC, junto a la palabra). «Avanzando» y «¡Lo dominas!», más grandes y oscuros. La marca del Repaso pasa al dibujo de la tarjeta.
