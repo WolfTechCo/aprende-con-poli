@@ -81,7 +81,7 @@ const recortes = () => {
 async function revisarTamano(browser, dn, caps) {
   const [w, h] = DEV[dn], res = {}, errores = [], dir = path.join(OUT, dn);
   fs.mkdirSync(dir, { recursive: true });
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: !/^pc/.test(dn) });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: !/^pc/.test(dn), isMobile: NORMAS && !/^pc/.test(dn) }); // (isMobile: con «normas» se comporta como pantalla táctil de verdad)
   const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message));
   await p.goto('http://127.0.0.1:8766/'); await p.evaluate(seed); await p.reload(); await p.waitForTimeout(250);
   await p.evaluate(fill); await p.reload(); await p.waitForTimeout(300);

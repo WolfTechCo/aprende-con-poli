@@ -192,7 +192,8 @@ const MG = (() => {
       + [13, 51].map(x => gel(C(x, 29, 11), 'oscuro', 1.2) + `<circle cx="${x}" cy="29" r="6.4" fill="#f3f1fb" stroke="#8a809e" stroke-width="1"/>`).join('')
       + `<path d="M13 29L25 13H43L51 29M25 13L32 29H13M32 29L43 13" fill="none" stroke="${PAL[p][3]}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 29L25 13H43L51 29M25 13L32 29H13M32 29L43 13" fill="none" stroke="${PAL[p][1]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 12H41" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`
       + gel(R(19, 6, 12, 5, 2.5), 'lila', 1) + `<path d="M43 13l-2 -7h7" fill="none" stroke="#4a4060" stroke-width="3" stroke-linecap="round"/>` + gel(P('M47 3L59 3L57 12L49 12Z'), 'vainilla', 1) + `<circle cx="51" cy="2.6" r="2.4" fill="#ff8cbf"/><circle cx="55.4" cy="2.2" r="2" fill="#5fb0ff"/>`
-      + `<g transform="translate(13 29)">${face(0, .7, { sep: 2.8 })}</g><g transform="translate(51 29)">${face(0, .7, { sep: 2.8 })}</g></g></g>`;
+      // ruedas sin cara (dueña, 23-12: «no aporta nada la cara»): se cuentan; llevan su eje, sus rayos y un brillo
+      + [13, 51].map(x => `<path d="M${x} 23.4V34.6M${x - 4.9} 26.2L${x + 4.9} 31.8M${x - 4.9} 31.8L${x + 4.9} 26.2" stroke="#a59cb8" stroke-width=".9" stroke-linecap="round"/><circle cx="${x}" cy="29" r="2" fill="${PAL[p][1]}" stroke="${PAL[p][3]}" stroke-width=".9"/>`).join('') + '</g></g>';
     return `<svg viewBox="0 -2 ${cols * W} ${Math.ceil(k / cols) * H + 4}" class="grp mg bikes" style="--vw:${cols * W};--vh:${Math.ceil(k / cols) * H + 4}">${DEFS}${Array.from({ length: k }, (_, i) => `<g class="bf-g" style="--g:${i}" transform="translate(${(i % cols) * W} ${Math.floor(i / cols) * H})">${one(BC[i % 6])}</g>`).join('')}</svg>`;
   }
   function sobres(k, t, cols = Math.min(k, 3)) {

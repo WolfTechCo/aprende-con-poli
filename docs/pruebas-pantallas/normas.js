@@ -23,7 +23,12 @@ const normasDentro = async conAxe => {
   // 1. tamaño de lo que se toca
   const toca = [...document.querySelectorAll('button,a[href],input,select,[role=button],[onclick]')].filter(e => vis(e) && !e.disabled && enPantalla(e.getBoundingClientRect()));
   const cajas = toca.map(e => e.getBoundingClientRect());
-  toca.forEach((e, i) => { const r = cajas[i], m = Math.min(r.width, r.height); if (m >= 43.5) return;
+  toca.forEach((e, i) => { const r = cajas[i], cx0 = (r.left + r.right) / 2, cy0 = (r.top + r.bottom) / 2;
+    // cuenta también el borde invisible que agranda la zona de toque (::before): se prueba tocando desde el centro hacia cada lado
+    const da = (x, y) => { const t = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 1, x)), Math.max(1, Math.min(innerHeight - 1, y))); return t && (t === e || e.contains(t)); };
+    const largo = (dx, dy) => { let n = 0; while (n < 30 && da(cx0 + dx * (n + 1), cy0 + dy * (n + 1))) n++; return n; };
+    const ancho = Math.max(r.width, largo(1, 0) + largo(-1, 0)), alto = Math.max(r.height, largo(0, 1) + largo(0, -1));
+    const m = Math.min(ancho, alto); if (m >= 43.5) return;
     let falla = false;
     if (m < 23.5) { // excepción de la 2.5.8: un círculo de 24 px en su centro que no toque a otro
       const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;

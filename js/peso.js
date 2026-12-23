@@ -40,7 +40,7 @@ const PE = (() => {
       + gel(P(`M${cx - 40} ${H - 8}Q${cx - 40} ${H - 24} ${cx - 18} ${H - 24}H${cx + 18}Q${cx + 40} ${H - 24} ${cx + 40} ${H - 8}Z`), col, 1.4)
       + gel(R(cx - 7, py, 14, H - 24 - py, 6), col, 1.2);
     g += `<g transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${cx} ${py})">` + gel(R(cx - arm - 7, py - 6, 2 * arm + 14, 12, 6), col, 1.2) + arc(`M${cx - arm} ${py - 3}H${cx - 24}`, 1.6, .7) + '</g>'
-      + gel(C(cx, py, 12), 'amarillo', 1.2) + `<g transform="translate(${cx} ${py + 1})">${face(0, .75, { sep: 3 })}</g>`;
+      + gel(C(cx, py, 12), 'amarillo', 1.2) + gel(C(cx, py, 4.4), 'naranja', 1) + arc(`M${cx - 7.5} ${py - 3}Q${cx - 6} ${py - 7} ${cx - 2} ${py - 8}`, 1.8, .8); // sin cara (dueña, 23-12: ahí no aporta, las cosas que se pesan ya tienen)
     ends.forEach(([x, y], i) => {
       const by = y + 58;
       g += `<path d="M${x} ${y}L${x - 46} ${by - 2}M${x} ${y}L${x + 46} ${by - 2}" stroke="#8a8fb8" stroke-width="1.8"/>` + gel(C(x, y, 4), 'oscuro', .8)

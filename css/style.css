@@ -1971,3 +1971,15 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 }
 /* Mis stickers en notebook bajo (10 stickers en dos filas) */
 @media (min-width:1000px) and (min-height:600px) and (max-height:800px){.stkgrid .stk svg{width:clamp(48px,min(10vw,14vh),130px)}}
+/* zona de toque de 44 px o más sin cambiar el dibujo (norma: Apple 44, WCAG 2.5.5): un borde invisible alrededor de los botones
+   chicos. Solo en pantallas que se tocan (con mouse, .round usa ::before para la flecha de su etiqueta) */
+@media (hover:none){
+  #replay,#bRepSel{position:relative}
+  .round::before,#replay::before,.dots .isleback::before,#bRepSel::before{content:"";position:absolute;inset:-6px;border-radius:50%}
+  .round{position:relative}
+  #replay::before{inset:-6px}
+  .dots .isleback::before{inset:-12px -8px -22px;border-radius:12px}
+  #bRepSel::before{inset:-18px 0 0;border-radius:12px}
+  #starsPill{position:relative}#starsPill::before{content:"";position:absolute;inset:-6px 0;border-radius:99px}
+}
+.dots{position:relative;z-index:1} /* la zona de toque de la islita queda sobre el contenido */
