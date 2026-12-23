@@ -532,7 +532,7 @@ function lessonNota(F) {
       render: (b, c) => {
         b.innerHTML = `<div class="col">${termsHtml(t1)}<span class="hint3d">Toca cada parte</span></div>`;
         const got = new Set();
-        $$('.ntb', b).forEach(btn => btn.onclick = () => {
+        $$('button.ntb', b).forEach(btn => btn.onclick = () => {
           const i = +btn.dataset.i; if (got.has(i)) return;
           got.add(i); btn.classList.add('done'); sfx.tap(got.size);
           const [k, cc] = t1[i]; btn.parentNode.querySelector('.ntv').classList.add('on');
