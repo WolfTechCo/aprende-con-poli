@@ -32,6 +32,7 @@ node revisar.js tabV,celH 3,4       # solo esos tamaños y capítulos
 - **Aviso** (mirar): preguntas que usan menos del 70 % del alto; respuestas que no se ven parejas con el contenido (regla de la dueña:
   casi iguales, o el contenido un poco más grande); lecciones bajo 55 %; pantallas que **empeoraron** 15 puntos o más respecto
   de la pasada anterior (`capturas/ultima.json`; las preguntas salen al azar, por eso solo se avisan bajas grandes).
+  «se ve chico»: el dibujo podría crecer ×1,6 o más con el espacio que sobra (30 % del alto o más).
 - **Deja** capturas en `capturas/<tamaño>/`, una **lámina por tamaño** (`capturas/lamina-<tamaño>.jpg`) para mirar todo de una vez,
   y el informe en `capturas/informe.txt`. Revisa varios tamaños a la vez (uno por procesador, hasta 4 en el ambiente de Claude Code).
 - **Para mejorarla:** las reglas están en `juzgar()` y `recortes()` (revisar.js) y la medida de ocupación en `metrica.js`. Cuando
@@ -55,8 +56,11 @@ node voz.js                             # lo que la voz leería mal + reglas de 
   no se pierdan estrellas, stickers, medallas ni rango, que las islas nuevas digan «¡Nuevo!», que el Gran Desafío ganado siga abierto
   y que el respaldo conserve lo nuevo. Correrlo antes de publicar cualquier versión que agregue, renombre, una o elimine islas.
 - `partida.js [capítulo]`: juega un capítulo de punta a punta (por defecto el 5): la lección de inicio, **la lección de cada isla**
-  y sus juegos, y el Gran Desafío. También responde las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6) y
-  **arma las rondas de «Arma el patrón» y «Arma la secuencia»** (capítulo 4). Avisa `false` en lo que no se pudo terminar.
+  y sus juegos, y el Gran Desafío. Sabe hacer todos los pasos propios (tocar cubitos, dígitos, días, meses, regla y pesas; armar
+  patrones y números; buscar en la tabla). Cada isla va en su pestaña, todas a la vez (≈ 1 min). En los capítulos 1 y 2 juega solo
+  las lecciones. Dice `false` en lo que no se pudo terminar y deja la captura `capturas/partida-pegada-*.jpg`.
+- `colores.js`: avisa si la misma cosa sale de un color en el dibujo de la pregunta y de otro en la tarjeta de respuesta (≈ 10 s).
+- `repaso-alto.js`: recorre el Repaso en celulares bajos y acostados y avisa si algo se pasa.
 - `preguntas.js`: genera miles de preguntas al azar por tipo y comprueba que haya una sola respuesta correcta, opciones distintas,
   números de 1 a 100 y que no aparezca la multiplicación dada vuelta como respuesta incorrecta (capítulo 5).
 - `figuras.js` + `boceto-kawaii.js` (estilo `K`, el elegido) y `boceto-figuras.js` (estilos A, B y C de la primera propuesta): capturas de la app con figuras nuevas del capítulo 5, antes de construir. Ejemplo: `node figuras.js tabV,celV,celH hoy,K ms_tot:fruti,m2_bike`. Guarda en `./propuesta-figuras`.
