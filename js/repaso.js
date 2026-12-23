@@ -67,7 +67,7 @@ function viewRepaso() {
       ...qArgs(q), // igual que en los juegos: tocar en el dibujo (calendario, fechas), lo que se muestra al acertar y las pistas que se ven
       onRight: first => { res[qi] = first; track(chosen[qi].id, first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); },
     });
-    poli.say(q.voice || q.prompt);
+    poli.say(vozQ(q));
   };
   const finish = () => {
     const good = res.filter(Boolean).length;

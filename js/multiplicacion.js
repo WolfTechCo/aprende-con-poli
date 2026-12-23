@@ -186,7 +186,8 @@ const MG = (() => {
     return `<svg viewBox="-2 ${top - 2} ${W + 4} ${H + 4}" class="grp mg ${cls}" style="--vw:${Math.round((W + 4) * K104)};--vh:${Math.round((H + 4) * K104)}">${DEFS}${g}</svg>`;
   }
   /* ---------- bicicletas gel (2 ruedas), sobres, filas ---------- */
-  function bikes(k, cols = Math.min(k, 3)) {
+  /* color: todas del mismo color (para nombrar un grupo); centra: la última fila, si queda incompleta, va al medio */
+  function bikes(k, cols = Math.min(k, 3), { color = '', centra = false, cls = '' } = {}) {
     const W = 68, H = 50, BC = ['rosa', 'azul', 'menta', 'amarillo', 'lila', 'naranja'];
     const one = p => `<g class="bf-it" style="--d:0"><g class="bf-a"><g transform="translate(32 42)">${piso(0, 30)}</g>`
       + [13, 51].map(x => gel(C(x, 29, 11), 'oscuro', 1.2) + `<circle cx="${x}" cy="29" r="6.4" fill="#f3f1fb" stroke="#8a809e" stroke-width="1"/>`).join('')
@@ -194,7 +195,7 @@ const MG = (() => {
       + gel(R(19, 6, 12, 5, 2.5), 'lila', 1) + `<path d="M43 13l-2 -7h7" fill="none" stroke="#4a4060" stroke-width="3" stroke-linecap="round"/>` + gel(P('M47 3L59 3L57 12L49 12Z'), 'vainilla', 1) + `<circle cx="51" cy="2.6" r="2.4" fill="#ff8cbf"/><circle cx="55.4" cy="2.2" r="2" fill="#5fb0ff"/>`
       // ruedas sin cara (dueña, 23-12: «no aporta nada la cara»): se cuentan; llevan su eje, sus rayos y un brillo
       + [13, 51].map(x => `<path d="M${x} 23.4V34.6M${x - 4.9} 26.2L${x + 4.9} 31.8M${x - 4.9} 31.8L${x + 4.9} 26.2" stroke="#a59cb8" stroke-width=".9" stroke-linecap="round"/><circle cx="${x}" cy="29" r="2" fill="${PAL[p][1]}" stroke="${PAL[p][3]}" stroke-width=".9"/>`).join('') + '</g></g>';
-    return `<svg viewBox="0 -2 ${cols * W} ${Math.ceil(k / cols) * H + 4}" class="grp mg bikes" style="--vw:${cols * W};--vh:${Math.ceil(k / cols) * H + 4}">${DEFS}${Array.from({ length: k }, (_, i) => `<g class="bf-g" style="--g:${i}" transform="translate(${(i % cols) * W} ${Math.floor(i / cols) * H})">${one(BC[i % 6])}</g>`).join('')}</svg>`;
+    return `<svg viewBox="0 -2 ${cols * W} ${Math.ceil(k / cols) * H + 4}" class="grp mg bikes ${cls}" style="--vw:${cols * W};--vh:${Math.ceil(k / cols) * H + 4}">${DEFS}${Array.from({ length: k }, (_, i) => `<g class="bf-g" style="--g:${i}" transform="translate(${((i % cols) + (centra && Math.floor(i / cols) === Math.ceil(k / cols) - 1 && k % cols ? (cols - k % cols) / 2 : 0)) * W} ${Math.floor(i / cols) * H})">${one(color || BC[i % 6])}</g>`).join('')}</svg>`;
   }
   function sobres(k, t, cols = Math.min(k, 3)) {
     const W = 92, h = t === 10 ? 50 : 32, H = h + 14, SC = ['rosa', 'azul', 'lila', 'menta', 'amarillo', 'naranja'];
@@ -217,7 +218,7 @@ const MG = (() => {
       + `<path d="M15.2 16V18M21 15V17M26.4 15.5V17.5" stroke="#ec6a43" stroke-width=".8" stroke-linecap="round" opacity=".5"/><g transform="translate(21 27)">${face(0, .85)}</g>` + arc('M12.4 13Q12.6 10.6 14 10.4', 1.3),
     estrella: () => gel(P('M20 3.5Q21 3 22 4.2L25.6 12.6Q26 13.6 27.2 13.7L36 14.6Q37.4 15 36.6 16.4L30 22.4Q29.2 23.2 29.4 24.2L31.4 33Q31.4 34.6 30 34.2L22 29.8Q21 29.3 20 29.8L12 34.2Q10.6 34.6 10.6 33L12.6 24.2Q12.8 23.2 12 22.4L5.4 16.4Q4.6 15 6 14.6L14.8 13.7Q16 13.6 16.4 12.6Z'), 'amarillo', 1.2) + `<g transform="translate(21 21)">${face(0, .9)}</g>` + arc('M15 14Q17 9 19.5 7.4', 1.6),
     caja: () => Array.from({ length: 10 }, (_, i) => gel(R(7 + i * 2.7, 4 + (i % 2) * 2, 2.4, 16, 1), VAR[i % 8], .5)).join('') + gel(R(5, 16, 30, 20, 5), 'amarillo', 1.2) + `<text x="20" y="24.6" font-size="6.6" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">10</text><g transform="translate(20 30)">${face(0, .7)}</g>`,
-    canasto: () => [[11, 14], [17, 11], [23, 14], [29, 11], [14, 8], [26, 8]].map(([x, y]) => gel(C(x, y + 4, 5), 'rojo', .9)).join('') + gel(P('M4 18H36L32 36H8Z'), 'cafe', 1.2) + `<path d="M6 24H34M14 18L13 36M26 18L27 36" stroke="#a86b38" stroke-width=".9" opacity=".8"/><text x="20" y="34" font-size="6.6" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">10</text><g transform="translate(20 27)">${face(0, .62)}</g>`,
+    canasto: () => [[11, 14], [17, 11], [23, 14], [29, 11], [14, 8], [26, 8]].map(([x, y]) => gel(C(x, y + 4, 5), 'rojo', .9)).join('') + gel(P('M4 18H36L32 36H8Z'), 'cafe', 1.2) + `<path d="M6 24H34M14 18L13 36M26 18L27 36" stroke="#a86b38" stroke-width=".9" opacity=".8"/><text x="20" y="34" font-size="6.6" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">10</text><g transform="translate(20 20.8)">${face(0, .6)}</g>`,
   };
   const STORY_KEYS = ['pajaro', 'calcetin', 'mano', 'estrella', 'caja', 'canasto'];
   const storyIco = k => `<svg class="bf-st" viewBox="0 0 40 40" width="1.15em" height="1.15em">${DEFS}${STORY[k]()}</svg>`;
@@ -451,13 +452,24 @@ NUMLESSON.mesmul = F => {
     doneStep(F.id, '¡Lección completa!', 'Grupos iguales y filas', `¡Excelente, ${save.name}! Ya sabes cuándo hay multiplicación.`),
   ], () => go('island', { id: F.id }), F.d);
 };
+/* «parte y suma»: las bicicletas de cada parte, con su color (morado: 3 bicicletas; naranjo: una) */
+const pysBici = (n, color) => MG.bikes(n, Math.min(n, 2), { color, centra: true, cls: 'pysv' });
+const pysGrupos = (a, b, cls = '') => `<div class="pq ${cls}"><div class="pg pg2">${pysBici(3, 'lila')}${a ? `<b class="ec nc2">${a}</b>` : ''}</div>${cls === 'mas' ? '<b class="mas">+</b>' : ''}<div class="pg pg1">${pysBici(1, 'naranja')}${b ? `<b class="ec nc1">${b}</b>` : ''}</div></div>`;
 NUMLESSON.mtabla2 = F => runSteps([
   { say: 'Cada bicicleta tiene 2 ruedas. Una bicicleta, 2 ruedas. 2 bicicletas, 4 ruedas. 3 bicicletas, 6 ruedas. ¡Contamos de 2 en 2!',
     render: b => b.innerHTML = `<div class="trio">${[1, 2, 3].map(k => `<div class="panel">${bikeSvg(k)}<p><b>${2 * k}</b> ruedas</p></div>`).join('')}</div>` },
   { say: 'Esta es la tabla del 2. 2, 4, 6, 8, 10… Se escribe 2 por 1, 2 por 2, 2 por 3. Como viste en las filas, el orden no cambia el resultado.',
     render: b => b.innerHTML = `<div class="ttab">${Array.from({ length: 10 }, (_, i) => `<span>${ex(2, i + 1)} <i>=</i> <b>${2 * (i + 1)}</b></span>`).join('')}</div>` },
-  { say: '¿No recuerdas 2 por 4? Parte el 4 en 3 y 1. 2 por 3 es 6 y 2 por 1 es 2. 6 más 2 es 8. Esto se llama parte y suma.',
-    render: b => b.innerHTML = `<div class="col">${partHtml(2, 4, 3, { sums: true, show: true })}</div>` },
+  /* parte y suma, una idea por pantalla (norma de la dueña, 23-12): el problema, partir, cada parte y sumar. Cada parte tiene su color
+     en las bicicletas, en los números y en lo que dice Poli */
+  { say: '¿Cuántas ruedas tienen 4 bicicletas? Es 2 por 4. Si no te acuerdas, hay un truco.',
+    render: b => b.innerHTML = `<div class="col pys"><h2>¿Y si no me acuerdo?</h2><div class="pq"><div class="pg pg0">${pysBici(4, 'azul')}</div></div><div class="mbig">${ex(2, 4)} <i>=</i> <span class="mq">?</span></div></div>` },
+  { say: 'Parte el grupo: {2|3 bicicletas} por acá y {1|una} por allá.',
+    render: b => b.innerHTML = `<div class="col pys"><h2>Parte</h2>${pysGrupos('', '', 'junto')}<div class="mbig">${ex(2, 4)} <i>=</i> <span class="nc2">${ex(2, 3)}</span> <i>+</i> <span class="nc1">${ex(2, 1)}</span></div></div>` },
+  { say: '{2|3 bicicletas tienen 6 ruedas}. {1|Una bicicleta tiene 2}.',
+    render: b => b.innerHTML = `<div class="col pys"><h2>Cada parte</h2>${pysGrupos(`${ex(2, 3)} = 6`, `${ex(2, 1)} = 2`)}</div>` },
+  { say: '{2|6} más {1|2} es 8. Entonces, 2 por 4 es 8. ¡Partiste y sumaste!',
+    render: b => b.innerHTML = `<div class="col pys"><h2>Suma</h2>${pysGrupos('6', '2', 'mas')}<div class="mbig"><span class="nc2">6</span> <i>+</i> <span class="nc1">2</span> <i>=</i> <b>8</b></div><div class="mbig pfin">${ex(2, 4)} <i>=</i> <b>8</b></div></div>` },
   { say: 'Los números que multiplicas se llaman factores. El resultado se llama producto.',
     render: b => b.innerHTML = `<div class="col"><div class="mbig fp"><span><span class="mv">2</span><small>factor</small></span><i class="por">·</i><span><span class="mn">4</span><small>factor</small></span><i>=</i><span><b>8</b><small>producto</small></span></div></div>` },
   askStepV('Ahora tú.', NQ.m2_bike),

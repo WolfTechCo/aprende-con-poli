@@ -150,7 +150,7 @@ const EX = { c: [{ k: 'c', i: 0 }, { k: 'c', i: 1 }], f: [{ k: 'f', i: 0 }, { k:
 const exSeq = (u, n = 6) => Array.from({ length: n }, (_, i) => u[i % u.length]);
 /* askStepV: Poli dice una entrada corta («Ahora tú.») y LEE LA PREGUNTA QUE SALIÓ (q.voice o q.prompt), así lo que dice
    y lo que está escrito siempre calzan (pendiente 25). askStep (texto fijo) queda para pasos que no repiten la pregunta */
-const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${q.voice || q.prompt}`.trim()); } });
+const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${vozQ(q)}`.trim()); } });
 const askStep = (say, gen) => ({ gate: true, say, render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); } });
 function lessonIntroPat() {
   runSteps([

@@ -6,6 +6,16 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.7.0 — 2026-12-23 (archivos v84)
+**Normas de diseño, primera parte** (respuestas de la dueña a la página «Normas de diseño de Poli», 23-12).
+- **Capítulos 1 a 3 en el escenario** (`STAGE_CH`): los mismos dibujos, del tamaño del espacio que hay, en los 9 tamaños. `curChapter()` ahora reconoce las figuras de los capítulos 1 a 3. La tabla del 1000 en celular acostado tiene casillas anchas.
+- **«Siguiente» aparece cuando Poli termina** (`runSteps`, `hayVoz`): con voz y en pasos donde Poli explica. Sin voz, en pasos con acción, al volver a un paso visto o en una lección ya hecha, queda como siempre. Prueba: `siguiente.js`.
+- **Poli da una pista** cuando iba a repetir el título (`PISTAS` y `vozQ`): lee la pregunta y dice cómo mirar. En el Gran Desafío no hay pistas.
+- **Colores en las partes que Poli nombra:** `{1|día}` pinta esa parte en la burbuja con el color de la pantalla (`.nc1` a `.nc3`). En Fechas, con etiqueta de día, mes y año; en los cuentos de «¿A qué hora termina?», la hora y la duración.
+- **Parte y suma en cuatro pasos** (tabla del 2), con las bicicletas de la lección.
+- **Caras:** sin cara en las ruedas y en el eje de la balanza; el calendario la lleva sobre el nombre del mes; la cama, en la almohada; el canasto, en el cuadro de arriba; más grande en cuaderno, puerta, mochila, pluma y harina.
+- **Tamaños mínimos:** zona de toque de 44 px en botones chicos (sin cambiar el dibujo) y letras de 12 px o más. Quedan fuera las 100 casillas de la tabla del 1000, que no caben, y los rótulos dentro de dibujos.
+
 ## 3.6.18 — 2026-12-23 (archivos v83)
 - **El número 1** (pendiente 29): Poli dice «un cubo», «una hora», «un kilo», «a la una y media», «primero de mayo» y «veintiún cubos» (`vozTxt`, con las listas `UNO_EL` y `UNO_LA`); en las frases se escribe «un» o «una» y en los rótulos queda el número.
 - **Textos corregidos**, encontrados por las herramientas nuevas: «Son la una y media» → «Es la una y media»; «Cuenta los gomas» → «las gomas»; «tiene tres doss» → «doses» (también treses y seises); «desde las 1» → «desde la 1».

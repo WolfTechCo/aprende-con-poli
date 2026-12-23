@@ -31,12 +31,13 @@ const MD = (() => {
   /* got: días que el niño o la niña acaba de encontrar (verde, con su número: el «?» que se completó). Cada día y cada letra
      llevan su columna (data-w) para iluminarla como pista */
   function cal(m, y, { mark = [], hide = [], ring = [], got = [], tap = false, col = MCOL[m], title = true } = {}) {
-    const CW = 34, CH = 30, PX = 10, HEAD = title ? 44 : 14, start = wd(1, m, y), n = daysIn(m, y), rows = Math.ceil((start + n) / 7);
+    const CW = 34, CH = 30, PX = 10, HEAD = title ? 54 : 14, start = wd(1, m, y), n = daysIn(m, y), rows = Math.ceil((start + n) / 7);
     const W = 7 * CW + 2 * PX, H = HEAD + 26 + rows * CH + 12;
     let g = `<rect x="2" y="6" width="${W - 4}" height="${H - 4}" rx="18" fill="${PAL[col][3]}" opacity=".35"/>` + gel(R(2, 2, W - 4, H - 4, 18), 'blanco', 1.6);
     if (title) g += gel(R(2, 2, W - 4, HEAD, 18), col, 1.6) + `<rect x="3" y="${HEAD - 14}" width="${W - 6}" height="14" fill="url(#kg-${col})"/>`
-      + T(W / 2 - 8, 33, 23, cap(MESES[m]), '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
-      + `<g transform="translate(${W - 30} 24)">${face(0, 1.25)}</g>` + arc(`M16 14Q24 8 40 8`, 2.4, .7)
+      + T(W / 2, 44, 23, cap(MESES[m]), '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
+      + `<g transform="translate(${W / 2} 15)">${face(0, 1.5)}</g>` // la cara, sobre el nombre del mes (dueña, 23-12)
+      + arc(`M16 14Q24 8 40 8`, 2.4, .7)
       + [W * .3, W * .7].map(x => `<rect x="${x - 4}" y="-5" width="8" height="16" rx="4" fill="url(#kg-oscuro)" stroke="${PAL.oscuro[3]}" stroke-width="1"/>`).join('');
     g += ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => `<g class="cw" data-w="${i}"><rect x="${PX + i * CW + 3}" y="${HEAD + 4}" width="${CW - 6}" height="22" rx="8" fill="transparent"/>${T(PX + i * CW + CW / 2, HEAD + 20, 15, l, i === 6 ? PAL.rojo[2] : PAL[col][3])}</g>`).join('');
     for (let d = 1; d <= n; d++) {
@@ -403,8 +404,8 @@ function tiempoQ(type) {
   const S = pick([['El taller de pintura', 'empieza'], ['La película', 'empieza'], ['El partido', 'empieza'], ['La clase de música', 'empieza']], 1)[0];
   const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([60, 90, 120], 1)[0], [eh, em] = addMin(h, mi, d);
   const wr = [addMin(h, mi, d - 30), addMin(h, mi, d + 30), addMin(h, mi, d + 60), addMin(h, mi, 60)].filter(([a, b]) => !(a === eh && b === em));
-  return { prompt: '¿A qué hora termina?', voice: `${S[0]} ${S[1]} a ${horaW(h, mi)} y dura ${durF(d)}. ¿A qué hora termina?`, cls: 'txt',
-    shape: shp(`<p class="mstory">${S[0]} ${S[1]} a ${h === 1 ? 'la' : 'las'} <b>${hora(h, mi)}</b> y dura <b>${durF(d)}</b>.</p>`),
+  return { prompt: '¿A qué hora termina?', voice: `${S[0]} ${S[1]} {1|a ${horaW(h, mi)}} y dura {3|${durF(d)}}. ¿A qué hora termina?`, cls: 'txt',
+    shape: shp(`<p class="mstory">${S[0]} ${S[1]} a ${h === 1 ? 'la' : 'las'} <b class="nc1">${hora(h, mi)}</b> y dura <b class="nc3">${durF(d)}</b>.</p>`),
     opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durF(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
 }
 
@@ -777,7 +778,7 @@ NUMLESSON.mcal = F => {
 NUMLESSON.mfecha = F => {
   const now = new Date(), m = now.getMonth(), y = now.getFullYear(), yy = String(y).slice(2), d = rnd(3, 12), n0 = rnd(2, 6);
   runSteps([
-    { say: `Una fecha dice el día, el mes y el año. Por ejemplo: ${d} de ${MES[m]} de ${y}.`, render: b => b.innerHTML = mBig6(`${d} de ${MES[m]} de ${y}`, 'Forma larga') },
+    { say: `Una fecha dice el {1|día}, el {2|mes} y el {3|año}. Por ejemplo: ${d} de ${MES[m]} de ${y}.`, render: b => b.innerHTML = `<div class="col"><div class="mbig partes">${[[d, 'día', 1], [MES[m], 'mes', 2], [y, 'año', 3]].map(([t, n, c]) => `<span class="nc${c}">${t}<small>${n}</small></span>`).join('<i>de</i>')}</div><span class="sub">Forma larga</span></div>` },
     /* «Mira aquí» (pendiente 9): se toca el día, el mes y el año de la fecha corta, y Poli lee cada parte */
     { gate: true, say: '',
       render: (b, c) => { b.innerHTML = `<div class="col"><span class="fecha fgr"><span class="fp" data-p="d">${pad2(d)}</span>/<span class="fp" data-p="m">${pad2(m + 1)}</span>/<span class="fp" data-p="y">${yy}</span></span><span class="sub fpal">${d} de ${MES[m]} de ${y}</span></div>`;

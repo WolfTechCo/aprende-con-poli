@@ -56,7 +56,7 @@ const PE = (() => {
       + gl(P('M8 22L12 10H52L56 22V78Q56 83 51 83H13Q8 83 8 78Z'), 'blanco', 1.4)
       + gl(P('M12 10L16 2H48L52 10Z'), 'blanco', 1.2) + ln('M20 2L22 10M32 2V10M44 2L42 10', '#b9bfd6', 1)
       + `<path d="M9 38H55V68H9Z" fill="url(#kg-rojo)"/>` + ln('M9 38H55M9 68H55', PAL.rojo[3], 1)
-      + T(32, 47.5, 9, 'HARINA', '#fff') + T(32, 65, 17, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 72V77', 1.6, .6) + cara(32, 29, .85) },
+      + T(32, 47.5, 9, 'HARINA', '#fff') + T(32, 65, 17, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 72V77', 1.6, .6) + cara(32, 27.5, 1.45) },
     sandia: { w: 96, h: 70, d: () => { const d = 'M48 6C76 6 94 22 94 40C94 58 74 68 48 68C22 68 2 58 2 40C2 22 20 6 48 6Z';
       const st = [14, 30, 48, 66, 82].map(x => [PAL.verde[3], `M${x - 4} 0Q${x - 10} 38 ${x - 4} 70H${x + 4}Q${x - 2} 38 ${x + 4} 0Z`, 'opacity=".55"']);
       return sombra(48, 68, 44) + uni('sandia', d, 'verde', st, 1.5, PAL.verde[3]) + arc('M16 24Q24 12 40 10', 2.6, .8) + dot(12, 32, 1.2) + cara(48, 40, 1.5); } },
@@ -70,10 +70,10 @@ const PE = (() => {
       + `<path d="M24 16Q24 4 36 4Q48 4 48 16" fill="none" stroke="${PAL.azul[3]}" stroke-width="5"/><path d="M24 16Q24 4 36 4Q48 4 48 16" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.6"/>`
       + gl(P('M10 30Q10 14 26 14H46Q62 14 62 30V76Q62 82 56 82H16Q10 82 10 76Z'), 'azul', 1.5)
       + gl(P('M18 52Q18 48 22 48H50Q54 48 54 52V72Q54 76 50 76H22Q18 76 18 72Z'), 'menta', 1.2) + ln('M18 56H54', PAL.menta[3], 1.2)
-      + gl(R(33, 53, 6, 7, 2), 'amarillo', .8) + arc('M16 30Q18 20 28 18', 2.2, .8) + cara(36, 34, 1.1) },
+      + gl(R(33, 53, 6, 7, 2), 'amarillo', .8) + arc('M16 30Q18 20 28 18', 2.2, .8) + cara(36, 33, 1.95) },
     pluma: { w: 90, h: 50, d: () => { const d = 'M6 44Q30 40 54 24Q72 12 86 4Q82 18 68 30Q50 44 20 46Q10 47 6 44Z';
       return sombra(46, 48, 34) + uni('pluma', d, 'rosa', [[PAL.rosa[0], 'M10 44Q40 34 84 6L86 4Q72 20 56 32Q36 44 10 44Z', 'opacity=".55"']], 1.2, PAL.rosa[3])
-        + ln('M2 47Q36 38 84 6', PAL.rosa[3], 1.3) + ln('M30 40L26 32M42 34L38 25M54 26L51 17M64 19L62 11', PAL.rosa[3], .8, 'opacity=".6"') + cara(48, 34, .8); } },
+        + ln('M2 47Q36 38 84 6', PAL.rosa[3], 1.3) + ln('M30 40L26 32M42 34L38 25M54 26L51 17M64 19L62 11', PAL.rosa[3], .8, 'opacity=".6"') + cara(48, 33.5, 1.2); } },
     saco: { w: 70, h: 84, d: () => sombra(35, 82, 30)
       + gl(P('M14 28Q8 50 10 70Q11 81 22 81H48Q59 81 60 70Q62 50 56 28Q50 22 35 22Q20 22 14 28Z'), 'crema', 1.4)
       + gl(P('M20 26Q22 14 18 6Q30 10 35 8Q40 10 52 6Q48 14 50 26Q35 30 20 26Z'), 'crema', 1.2)

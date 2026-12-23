@@ -59,6 +59,7 @@ node voz.js                             # lo que la voz leería mal + reglas de 
   y sus juegos, y el Gran Desafío. Sabe hacer todos los pasos propios (tocar cubitos, dígitos, días, meses, regla y pesas; armar
   patrones y números; buscar en la tabla). Cada isla va en su pestaña, todas a la vez (≈ 1 min). En los capítulos 1 y 2 juega solo
   las lecciones. Dice `false` en lo que no se pudo terminar y deja la captura `capturas/partida-pegada-*.jpg`.
+- `siguiente.js`: comprueba cuándo aparece «Siguiente», con una voz de mentira.
 - `colores.js`: avisa si la misma cosa sale de un color en el dibujo de la pregunta y de otro en la tarjeta de respuesta (≈ 10 s).
 - `repaso-alto.js`: recorre el Repaso en celulares bajos y acostados y avisa si algo se pasa.
 - `preguntas.js`: genera miles de preguntas al azar por tipo y comprueba que haya una sola respuesta correcta, opciones distintas,

@@ -661,9 +661,12 @@ function afterSay(fn, node) {
   };
   setTimeout(tick, 300);
 }
+const esc2 = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), sinColor = t => String(t).replace(/\{\d\|([^}]+)\}/g, '$1');
 const poli = {
   say(t, talk = true) {
-    lastSay = t; $('#bubbleText').textContent = t;
+    /* {1|día}: esa parte va con el color 1 en la burbuja (el mismo que en la pantalla: .nc1, .nc2, .nc3); la voz dice solo «día» */
+    const bt = $('#bubbleText'), col = /\{\d\|/.test(t); if (col) bt.innerHTML = esc2(t).replace(/\{(\d)\|([^}]+)\}/g, '<b class="nc$1">$2</b>');
+    t = sinColor(t); lastSay = t; if (!col) bt.textContent = t;
     const b = $('#bubble'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     if (talk) speak(t);
   },
@@ -1061,7 +1064,10 @@ function isleSvg() {
   return `<svg viewBox="-14 -14 28 28" aria-hidden="true">${DEFS}${gel(C(0, 0, 13), 'agua', 1.2)}${arc('M-9 -6Q-6 -10.4 -1 -11', 1.4)}${gel(P('M-10 6.4Q-7 .4 0 0Q7 .4 10 6.4Q0 9.6 -10 6.4Z'), 'vainilla', 1)}${palm}`
     + '<path d="M-7 10q1.2 -.8 2.4 0t2.4 0M2 10q1.2 -.8 2.4 0t2.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>';
 }
+let stepTk = 0;
+const hayVoz = () => save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
 function runSteps(steps, onFinish, accent) {
+  const hecha = !!prog(cur.id).lesson; // al entrar
   let i = 0;
   const passed = new Set(); // pasos con pregunta ya respondida: al volver no hay que responderlos otra vez
   const show = () => {
@@ -1077,6 +1083,11 @@ function runSteps(steps, onFinish, accent) {
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
     mount3D(body);
     const t = typeof s.say === 'function' ? s.say() : s.say; if (t) poli.say(t);
+    /* con voz, «Siguiente» aparece recién cuando Poli termina (norma de la dueña, 23-12). Sin voz, en los pasos con acción, en el
+       último y en una lección ya hecha queda como siempre. Guarda su lugar (visibility), así nada se mueve al aparecer */
+    const act = $('#action'), tk = ++stepTk; act.classList.remove('espera', 'llega');
+    if (t && !s.gate && !last && !hecha && !passed.has(at) && hayVoz()) { act.classList.add('espera');
+      esperaPoli(() => { if (tk !== stepTk || !body.isConnected) return; passed.add(at); act.classList.remove('espera'); act.classList.add('llega'); }); }
   };
   const next = () => { if (i < steps.length - 1) { i++; show(); } else onFinish(); };
   show();
@@ -1146,6 +1157,44 @@ const polyOpt = (S, c) => optSvg(`<polygon points="${ps(S.pts)}" fill="${c || S.
 const flatOpt = (k, c) => k === 'circ' ? optSvg(NONPOLY.circle.svg(c)) : polyOpt(SH[k], c);
 const objCards = (objs, cls = 'obj') => objs.map((o, i) => `<button class="${cls}" style="animation-delay:${i * .1}s" data-id="${o.id}">${objSvg(o)}<span>${cap(o.n)}</span></button>`).join('');
 function bindObjNames(root) { $$('.obj', root).forEach(x => x.onclick = () => { sfx.tap(2); speak(cap(OBJS[x.dataset.id].n)); }); }
+
+/* ---------- lo que dice Poli en una pregunta ----------
+   Norma de la dueña (23-12): si Poli iba a repetir el título tal cual, lee la pregunta y agrega una pista corta de cómo mirar (nunca la
+   respuesta). Si la pregunta ya trae su propia voz (con contexto), se usa esa. En el Gran Desafío no hay pistas. */
+const PISTAS = [
+  [/^¿Qué número forman/, 'Cuenta las centenas, después las decenas y al final las unidades.'],
+  [/^¿Cuánto vale el/, 'Mira en qué lugar está.'],
+  [/^¿En qué lugar/, 'Las unidades van al final, a la derecha.'],
+  [/^¿Qué número tiene .*centena/, 'Mira el lugar de las centenas.'], [/^¿Qué número tiene .*decena/, 'Mira el lugar de las decenas.'], [/^¿Qué número tiene .*unidad/, 'Mira el lugar de las unidades.'],
+  [/^¿Cuánto da la suma/, 'Junta primero lo que vale más.'],
+  [/^¿Qué número falta en la tabla/, 'Hacia el lado se suma 10 y hacia abajo se suma 100.'],
+  [/^¿Qué número falta/, 'Mira el resultado de abajo.'],
+  [/^¿Qué número sigue|^¿Cuál es la regla/, 'Mira cuánto cambia de un número al otro.'],
+  [/^¿Cuál es el \d/, 'Mira cuántas centenas, decenas y unidades tiene.'],
+  [/^¿Qué (color|figura) sigue/, 'Mira lo que se repite.'],
+  [/^¿Qué (color|figura) falta/, 'Mira lo que hay antes y después.'],
+  [/^¿Qué parte se repite/, 'Busca dónde empieza de nuevo.'],
+  [/^¿Cuántos cubos tendrá/, 'Mira cuánto crece cada torre.'], [/^¿Cuántos cubos tiene la torre/, 'Mira la torre de antes y la de después.'],
+  [/^¿Cómo es la secuencia/, 'Mira si los números suben o bajan.'],
+  [/^¿Qué suma muestra|es multiplicación/, 'Cuenta cuántos hay en cada grupo.'],
+  [/^¿Qué multiplicación muestran las filas/, 'Cuenta las filas y después cuántos hay en cada una.'],
+  [/^¿Cuántos dulces hay en cada uno/, 'Son las mismas filas, pero giradas.'],
+  [/^¿Cuántas ruedas/, 'Cada bicicleta tiene 2.'], [/^¿Cuántas láminas/, 'Mira cuántas trae cada sobre.'],
+  [/^¿Cuánt[oa]s .* hay\?/, 'Todos los grupos tienen lo mismo.'],
+  [/^¿Qué pasa primero/, 'Piensa en tu día, desde que te levantas.'],
+  [/^¿Qué mide (más|menos) de 1 metro/, 'Un metro es casi tan alto como tú.'],
+  [/^¿Cuántos días tiene/, 'Pueden ser 28, 30 o 31.'],
+  [/^¿Qué hora marca/, 'Antes de los dos puntos va la hora.'],
+  [/^¿Qué reloj marca .*(mañana|tarde|noche)/, 'AM es de la mañana. PM es de la tarde o de la noche.'],
+  [/^¿Qué reloj marca/, 'Mira primero la hora y después los minutos.'],
+  [/^¿Cuántos minutos tiene una hora/, 'Es el doble de media hora.'], [/^¿Cuántos minutos son media hora/, 'Es la mitad de una hora.'], [/^¿Cuántas horas tiene un día/, 'Cuenta el día completo, con su noche.'],
+  [/^¿Cuánt[oa]s (clips|gomas|cubos) mide/, 'Cuenta de una punta a la otra.'],
+  [/^¿Cuánto mide/, 'Mira en qué número termina.'],
+  [/^¿Con qué medirías/, 'Piensa si es algo chico o algo grande.'],
+  [/^¿Cuántos centímetros tiene/, 'Un metro es mucho más largo que tu regla.'],
+  [/^¿Cuál es el más (pesado|liviano)/, 'Imagina que los tomas con la mano.'],
+];
+const vozQ = q => { const p = String(q.prompt), igual = !q.voice || q.voice === q.prompt; if (!igual) return q.voice; const h = PISTAS.find(([re]) => re.test(p.replace(/<[^>]+>/g, ''))); return h ? `${p} ${h[1]}` : p; };
 
 /* ---------- Lecciones ---------- */
 function viewLesson() {
@@ -1505,7 +1554,7 @@ function viewChallenge() {
     const q = qs[qi];
     const el = frame(`<div class="progress">${qs.map((_, i) => `<i class="${i < qi ? (res[i] ? 'ok' : 'meh') : i === qi ? 'now' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
     choice($('.stepbody', el), { ...qArgs(q), onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
-    poli.say(q.voice || q.prompt);
+    poli.say(q.voice || q.prompt); // (Gran Desafío: sin pistas)
   };
   const finish = () => {
     const good = res.filter(Boolean).length, n = qs.length, stars = good >= Math.ceil(n * 7 / 8) ? 3 : good >= Math.ceil(n * 5 / 8) ? 2 : 1; // con 8: 7 y 5

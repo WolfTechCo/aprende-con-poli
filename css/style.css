@@ -382,7 +382,7 @@ svg.board line.seg{stroke-linecap:round;stroke-width:9;stroke-dasharray:1000;ani
 .chap{background:#ffffffb0;border-radius:99px;padding:6px 16px;font-weight:800;font-size:clamp(14px,1.7vw,19px);box-shadow:0 4px 0 #c7c9f0;color:var(--ink2)}
 .chap.on{background:var(--violet);color:#fff;box-shadow:0 4px 0 var(--violet-d)}
 .map.dense .node .bub{width:clamp(60px,8.2vw,100px)}
-.map.dense .node .ribbon{white-space:normal;text-align:center;line-height:1.05;max-width:clamp(78px,9vw,124px);font-size:clamp(11px,1.35vw,16px);padding:3px 10px}
+.map.dense .node .ribbon{white-space:normal;text-align:center;line-height:1.05;max-width:clamp(78px,9vw,124px);font-size:clamp(12px,1.35vw,16px);padding:3px 10px}
 .map.dense .node .nst svg{width:18px;height:18px}
 canvas.c3d{display:block;touch-action:none}
 canvas.grab{cursor:grab}
@@ -2097,3 +2097,47 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   .stepbody>.duo:not(:has(>.panel:nth-child(4))){flex-direction:row;align-items:stretch}.stepbody>.duo>.panel{flex-direction:column;justify-content:center}.stepbody>.duo>.panel p{flex:none;text-align:center}
 }
 @container (orientation:portrait){#app.stage[data-ch="3"] .stepbody .qwrap .opt.txt{font-size:clamp(17px,min(4.4cqh,5.6cqw),48px)}}
+/* ---------- normas del 23-12-2026 (respuestas de la dueña) ---------- */
+/* colores de las partes que Poli nombra: los mismos en la pantalla y en la burbuja. Oscuros, para que se lean sobre blanco */
+.nc1{color:#c2500c!important}.nc2{color:#6a45f0!important}.nc3{color:#0f776b!important}
+.mbig.partes{display:flex;justify-content:center;align-items:flex-start;gap:.28em;white-space:nowrap}
+.mbig.partes span{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}
+.mbig.partes small{font-size:max(.4em,13px);line-height:1.35;color:#fff;background:currentColor;border-radius:99px;padding:.05em .75em;margin-top:.22em}
+.mbig.partes .nc1 small{background:#c2500c}.mbig.partes .nc2 small{background:#6a45f0}.mbig.partes .nc3 small{background:#0f776b}.mbig.partes small{color:#fff}
+.mbig.partes i{font-size:.66em;line-height:1.6}
+#app.stage .mbig.partes{font-size:min(7.6cqw,13cqh,92px);padding:.3em .5em}
+/* «Siguiente» espera a Poli y aparece con un salto */
+#action.espera{visibility:hidden}
+#action.llega{animation:llega .7s cubic-bezier(.3,1.6,.5,1),llegabri 1.8s ease-out .2s}
+@keyframes llega{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes llegabri{0%{outline:0 solid #ffc233cc;outline-offset:0}40%{outline:9px solid #ffc23399}100%{outline:20px solid #ffc23300}}
+/* parte y suma */
+#app.stage .stepbody>.pys{width:100%;gap:2.6cqh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pys h2{margin:0}.pq{display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,2.4cqw,26px)}
+.pg{background:#fff;border:4px solid var(--g,#4ea8ff);border-radius:26px;box-shadow:0 6px 0 #c7c9f0;padding:1.6cqh 2cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqh}
+.pg1{--g:#e0651a}.pg2{--g:#7a4ff0}
+#app.stage .stepbody .pys svg.pysv.mg{max-width:none;max-height:none;height:auto;width:min(52cqw,48cqh)}
+#app.stage .stepbody .pys .pg0 svg.pysv.mg{width:min(74cqw,66cqh)}#app.stage .stepbody .pys .pg1 svg.pysv.mg{width:min(26cqw,24cqh)}
+.pys .ec{font-size:clamp(20px,min(4.6cqh,6.6cqw),52px);font-weight:800;line-height:1.1;white-space:nowrap}
+.pys b.mas{align-self:center;font-size:clamp(34px,8cqw,70px);color:#fff;text-shadow:0 3px 0 var(--violet-d)}
+#app.stage .stepbody .pys .mbig{font-size:min(8.6cqw,7.4cqh,72px)}.pys .mbig b{color:var(--good-d)}
+.pys .pfin{animation:pop .5s .9s backwards}
+.pq.junto .pg2{animation:separai .8s .9s cubic-bezier(.3,1.4,.5,1) backwards}.pq.junto .pg1{animation:separad .8s .9s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes separai{from{transform:translateX(6%)}}@keyframes separad{from{transform:translateX(-16%)}}
+@container (orientation:landscape){
+  #app.stage .stepbody>.pys{gap:2cqh}.pys h2{font-size:clamp(20px,9cqh,54px)!important}
+  #app.stage .stepbody .pys svg.pysv.mg{width:min(30cqw,56cqh)}#app.stage .stepbody .pys .pg0 svg.pysv.mg{width:min(34cqw,62cqh)}#app.stage .stepbody .pys .pg1 svg.pysv.mg{width:min(15cqw,28cqh)}
+  #app.stage .stepbody .pys .mbig{font-size:min(5cqw,11cqh,64px)}.pys .ec{font-size:clamp(17px,min(9cqh,4cqw),48px)}
+  #app.stage .stepbody>.pys:has(.mas){display:grid;grid-template-columns:auto auto;column-gap:4cqw}.pys:has(.mas) h2{grid-column:1/-1;justify-self:center}.pys:has(.mas) .pq{grid-row:2/4}.pys:has(.mas) .mbig:not(.pfin){align-self:end}.pys:has(.mas) .pfin{align-self:start}
+}
+/* tamaños mínimos: letras de 12 px y botones de 44 px en lo que usan los niños */
+.cnew,.vertag{font-size:12px}.fact .fx,.fx{font-size:max(.55em,12px)}
+.hop em{font-size:max(12px,1em)}
+.apw{font-size:max(12px,.62em)!important}
+.opt.txt:not(.mpic,.vopt,:has(svg)),.btn.mbtn,.btile,.ctab,.chap{min-height:44px}
+.opt small{font-size:max(15px,.62em)!important}
+.pm{min-width:44px;min-height:44px}
+@media (hover:none){#bTour,#bAdult,#bInstall{position:relative}:is(#bTour,#bAdult,#bInstall)::before{content:"";position:absolute;inset:-8px 0}}
+#app.stage .stepbody .hop em{font-size:max(12px,min(3cqh,4cqw,24px))}
+#action{min-height:44px}
+.nc1 *,.nc2 *,.nc3 *{color:inherit!important}.mbig.partes small{color:#fff!important}

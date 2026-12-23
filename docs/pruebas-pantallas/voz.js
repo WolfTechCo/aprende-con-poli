@@ -31,7 +31,7 @@ const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.inclu
     window.ESCRITO = [[/\d\s*:\s+¡?\d/, '«número: número» escrito (usar punto)'],
       [/\b(las|son la) (1\b|una (en punto|y))/i, 'la una va en singular («es la una», «desde la 1»)'], [/\bla ([2-9]|1[0-2]):\d\d/i, 'las horas van con «las»'],
       [/(^|[^\p{L}])(?!cero)(\p{L}{2,}) \2(?!\p{L})/iu, 'palabra repetida (salvo «cero cero», los minutos)'], [/(^|[^\p{L}])(\p{L}+) (no|que|de) \2 (?!\p{L}+ (no|que|de))/iu, 'palabra repetida («tiene no tiene»)']]; // mal escrito aunque vozTxt lo arregle
-    const txt = h => String(h).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    const txt = h => String(h).replace(/\{\d\|([^}]+)\}/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
     window.__malas = {}; window.__cambios = {}; window.__todos = {}; // __todos: cada texto distinto (los números se cambian por # para no repetir)
     window.revisarVoz = (k, s) => { if (!s || typeof s !== 'string') return; const t = txt(s), v = vozTxt(t); if (v !== t && !__cambios[k]) __cambios[k] = [t, v];
       (__todos[k] ||= {})[t.replace(/\d+/g, '#')] ||= t;
@@ -43,7 +43,7 @@ const MUESTRA = process.argv.includes('muestra'), SOLO_PREG = process.argv.inclu
   // 1. preguntas
   await p.evaluate(() => {
     for (const k of Object.keys(NQ)) for (let i = 0; i < 400; i++) { let q; try { q = NQ[k](); } catch (e) { continue; }
-      revisarVoz('pregunta ' + k, q.voice || q.prompt); if (q.voice) revisarVoz('pregunta ' + k, q.prompt);
+      revisarVoz('pregunta ' + k, vozQ(q)); if (q.voice) revisarVoz('pregunta ' + k, q.prompt);
       for (const o of q.opts || []) { revisarVoz('pregunta ' + k, typeof o.html === 'string' && !/<svg/.test(o.html) ? o.html : ''); revisarVoz('pregunta ' + k, o.say); revisarVoz('pregunta ' + k, o.hint); } }
   });
   // 2. lecciones: se anota todo lo que dice Poli mientras se recorren

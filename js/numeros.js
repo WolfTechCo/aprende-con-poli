@@ -333,7 +333,7 @@ function quizGame(F, k, gens, msg) {
       ...qArgs(q),
       onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg); }, el); },
     });
-    poli.say(q.voice || q.prompt);
+    poli.say(vozQ(q));
   };
   show();
 }

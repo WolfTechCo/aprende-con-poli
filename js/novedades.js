@@ -4,8 +4,15 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.4.4';
+const APPVER = '3.7.0';
 const NEWS = [
+  /* entrega «normas de diseño» (parte 2): se actualiza esta misma tarjeta mientras dure. La fecha se ajusta al día en que llega a las familias */
+  { v: '3.7.0', date: '2026-12-23', items: [
+    ['🔍', 'Todo más grande', 'En Polígonos, Figuras 2D y 3D, y Números, los dibujos y las letras ahora llenan la pantalla, sobre todo en tablet.'],
+    ['🚲', 'Parte y suma, paso a paso', 'El truco para las tablas ahora se explica en cuatro pasos, con bicicletas de colores.'],
+    ['🎨', 'Colores que ayudan', 'El día, el mes y el año llevan cada uno su color, igual en la pantalla y en lo que dice Poli.'],
+    ['💜', 'Poli da pistas', 'Poli lee la pregunta y agrega cómo mirar. En las lecciones, «Siguiente» aparece cuando termina de hablar.'],
+  ] },
   /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.5.0. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */
   { v: '3.4.4', date: '2026-11-30', items: [
     ['📏', 'Capítulo 6: Medición', 'Calendario, fechas, reloj digital, cuánto tiempo pasa, medir con clips y regla, y <b>el peso</b>: más pesado, más liviano, el kilo y la balanza.'],

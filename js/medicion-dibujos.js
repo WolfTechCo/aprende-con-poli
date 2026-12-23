@@ -123,7 +123,7 @@ const MO = (() => {
       + gl(R(26, 20, 40, 22, 6), 'blanco', 1) + ln('M32 28H60M32 35H52', PX.azul[2], 2)
       + arc('M18 10Q30 7 46 8', 2.2, .7)
       + Array.from({ length: 9 }, (_, i) => `<path d="M6 ${12 + i * 9.5}q-4 3 0 6h9" fill="none" stroke="${PX.plata[3]}" stroke-width="3.6" stroke-linecap="round"/><path d="M6 ${12 + i * 9.5}q-4 3 0 6h9" fill="none" stroke="${PX.plata[1]}" stroke-width="1.8" stroke-linecap="round"/>`).join('')
-      + at(46, 58, 1.5, face(0, 1)) },
+      + at(46, 58, 2.6, face(0, 1)) },
     goma: { w: 82, h: 52, real: 6, dim: 'w', d: () => goma1b(true) },
     /* clip: el alambre con sus tres vueltas (adentro a la izquierda, al medio a la derecha y afuera a la izquierda) */
     clip: { w: 96, h: 36, real: 3.5, dim: 'w', d: () => { const d = 'M68 21H22A3.5 3.5 0 0 1 22 14H82A7 7 0 0 1 82 28H14A10 10 0 0 1 14 8H72';
@@ -156,7 +156,7 @@ const MO = (() => {
       + gl(R(15, 15, 42, 38, 5), 'naranja', 1) + gl(R(15, 62, 42, 48, 5), 'naranja', 1)
       + `<rect x="20" y="20" width="32" height="28" rx="4" fill="#cdeeff" stroke="${PX.naranja[3]}" stroke-width="1"/>` + arc('M23 24Q28 22 34 23', 1.4, .9)
       + gl(C(53, 60, 3.6), 'amarillo', 1) + gl(R(41, 58, 13, 4.4, 2.2), 'amarillo', 1) // manilla
-      + arc('M12 12V40', 2, .55) + at(36, 84, 1.7, face(0, 1)) },
+      + arc('M12 12V40', 2, .55) + at(36, 85, 2.4, face(0, 1)) },
     bus: { w: 170, h: 84, real: 1000, dim: 'w', d: () => sombra(86, 81, 80)
       + gl(P('M8 18Q8 8 18 8H140Q152 8 158 18L164 34Q166 38 166 44V64Q166 70 160 70H14Q8 70 8 64Z'), 'amarillo', 1.6)
       + `<rect x="8" y="50" width="158" height="5" fill="${PX.oscuro[1]}" opacity=".75"/>`
@@ -174,7 +174,7 @@ const MO = (() => {
         + uni('cama', ropa, 'azul', [['blanco', 'M0 0H57V55H0Z']], 1.4, PX.azul[3])
         + ln('M57 35Q61 46 57 58', PX.azul[3], 1.1, 'opacity=".7"') + ln('M30 36Q40 32 49 37', '#fff', 1.5, 'opacity=".85"') + ln('M70 41Q96 36 124 42', '#fff', 1.5, 'opacity=".55"')
         + [[78, 46], [98, 44], [118, 48], [86, 58], [108, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" opacity=".55"/>`).join('')
-        + at(96, 51, 1.3, face(0, 1)); } },
+        + at(39.5, 46, 1.35, face(0, 1)); } }, // la cara en la almohada (dueña, 23-12: sin ojos se veía rara; en la frazada quedaba perdida)
     arbol: { w: 110, h: 140, real: 500, dim: 'h', d: () => { // UNA silueta: copa y tronco con un solo contorno
       const d = 'M48 136C50 122 50 108 48 96C36 100 18 96 12 84C2 80 2 62 12 56C6 44 14 28 28 28C30 12 48 4 60 10C72 4 90 12 90 28C104 30 110 46 102 58C110 66 106 84 94 88C88 98 74 100 62 96C60 108 60 122 64 136Z';
       return sombra(56, 136, 30) + uni('arbol', d, 'hoja', [['cafe', 'M40 92H72V140H40Z'], ['cafe', 'M36 94Q56 104 76 94V100H36Z']], 1.6, '#2f6a1e')

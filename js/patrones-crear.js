@@ -35,7 +35,7 @@ function buildGame(F, k, mk, msg) {
   const show = () => {
     const el = frame(`${progressBar(rs.length, qi, res)}<div class="stepbody"></div>`);
     buildRound($('.stepbody', el), rs[qi], first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < rs.length ? show() : gameDone(F, k, msg); }, el); });
-    poli.say(rs[qi].voice || rs[qi].prompt);
+    poli.say(vozQ(rs[qi]));
   };
   show();
 }
