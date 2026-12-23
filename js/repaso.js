@@ -113,30 +113,48 @@ const chapStones = ch => {
   return { k: L.some(x => x.k === 'prac') ? 'prac' : 'ok', s: Math.round(L.reduce((a, x) => a + x.stones, 0) / all.length) };
 };
 const stonesHtml = (n, cls = '') => Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="--i:${i}"></i>`).join('');
+/* cuántos temas aprendidos de un capítulo entran al Repaso */
+const enRepaso = ch => { const L = TOPICS.filter(T => T.ch === ch && T.learned()); return [L.filter(T => !(save.repasoOff || []).includes(T.id)).length, L.length]; };
 function viewAvance() {
+  /* elegir los temas del Repaso sin salir de Mi avance (dueña, 23-12): después del candado, las mismas tarjetas se encienden y se
+     apagan. cur.elige solo llega con cur.ok (lo pone adultGate) */
+  const elige = !!(cur.elige && cur.ok);
   const ch = chapOf(), learned = TOPICS.filter(T => T.learned()), weakL = learned.filter(weak);
   const t = save.today && save.today.d === dayKey() ? save.today : null;
   const fam = (t && t.n ? `<b>Hoy:</b> ${t.n} ${t.n === 1 ? 'respuesta' : 'respuestas'} · ${Math.round(100 * t.ok / t.n)} % a la primera` : '<b>Hoy</b> aún no practica')
     + (weakL.length ? ` · <b>Para practicar:</b> ${weakL.map(T => T.name).join(', ')}` : '');
   const card = T => {
     const L = levelOf(T), inRep = T.learned() && !(save.repasoOff || []).includes(T.id);
-    return `<button class="tcard ${L.k}" data-t="${T.id}"><span class="temo">${L.emo}</span><span class="tbody"><b>${T.name}</b>
+    if (elige) return `<button class="tcard ${L.k} ${inRep ? '' : 'no'}" data-t="${T.id}" role="switch" aria-checked="${inRep}" ${T.learned() ? '' : 'disabled'}><span class="temo">${L.emo}</span><span class="tbody"><b>${T.name}</b>
+      <small><span class="sw"><i></i></span><span class="tw">${T.learned() ? inRep ? 'En el Repaso' : 'No entra' : 'Aún no se aprende'}</span></small></span></button>`;
+    return `<button class="tcard ${L.k}" data-t="${T.id}"><span class="temo">${L.emo}${inRep ? '<i class="trep" title="Entra al Repaso del día">🔁</i>' : ''}</span><span class="tbody"><b>${T.name}</b>
       <span class="road">${stonesHtml(L.stones)}<em style="--to:${L.stones}">${starSvg(true)}</em></span>
-      <small><span class="tw">${L.word}</span>${L.p != null ? `<span class="tp">${L.p} %</span>` : ''}${inRep ? '<span class="trep" title="Entra al Repaso del día">🔁</span>' : ''}</small></span></button>`;
+      ${L.p != null ? `<span class="tp">${L.p}&nbsp;%</span>` : ''}<small><span class="tw">${L.word}</span></small></span></button>`;
   };
-  const el = frame(`<div class="tabwrap avwrap">
-    <p class="famline">👪 ${fam}</p>
-    ${chapTabs(ch, k => { const c = chapStones(k); return { done: c.s === 5, html: c.k === 'off' ? '🔒' : `<span class="mroad">${stonesHtml(c.s)}</span>${c.k === 'prac' ? '<span>💪</span>' : ''}` }; })}
+  const el = frame(`<div class="tabwrap avwrap ${elige ? 'elige' : ''}">
+    <p class="famline">${elige ? `🔒 <b>Para adultos:</b> toca un tema para ponerlo o sacarlo del Repaso de ${esc2(save.name)}.` : `👪 ${fam}`}</p>
+    ${chapTabs(ch, k => { if (elige) { const [a, b] = enRepaso(k); return { done: false, html: b ? `${a} de ${b}` : '🔒' }; } const c = chapStones(k); return { done: c.s === 5, html: c.k === 'off' ? '🔒' : `<span class="mroad">${stonesHtml(c.s)}</span>${c.k === 'prac' ? '<span>💪</span>' : ''}` }; })}
     <div class="tgrid" style="--n:${TOPICS.filter(T => T.ch === ch).length}">${TOPICS.filter(T => T.ch === ch).map(card).join('')}</div>
-    <div class="avfoot"><span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`, 'fill');
+    <div class="avfoot">${elige ? `<button class="btn sm ghost" id="bTodos"></button><button class="btn sm green" id="bListo">Listo</button></div></div>` : `<span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`}`, 'fill');
   fitChapRow($('.ctabs', el));
-  $$('.ctab', el).forEach(b => b.onclick = () => { go('avance', { ch: +b.dataset.ch, again: true }); poli.say(chapName(+b.dataset.ch)); });
+  $$('.ctab', el).forEach(b => b.onclick = () => { go('avance', { ch: +b.dataset.ch, again: true, elige, ok: cur.ok }); poli.say(chapName(+b.dataset.ch)); });
+  if (elige) {
+    $('#title').textContent = 'Temas del Repaso';
+    const mios = TOPICS.filter(T => T.ch === ch && T.learned()), todos = mios.every(T => !(save.repasoOff || []).includes(T.id));
+    const pon = (ids, on) => { const off = new Set(save.repasoOff || []); ids.forEach(i => on ? off.delete(i) : off.add(i)); save.repasoOff = [...off]; persist(); go('avance', { ch, again: true, elige: true, ok: true }); };
+    $('#bTodos').textContent = todos ? 'Ninguno' : 'Todos'; $('#bTodos').hidden = mios.length < 2;
+    $('#bTodos').onclick = () => pon(mios.map(T => T.id), !todos);
+    $('#bListo').onclick = () => go('avance', { ch });
+    $$('.tcard', el).forEach(b => { b.style.animation = cur.again ? 'none' : ''; b.onclick = () => pon([b.dataset.t], (save.repasoOff || []).includes(b.dataset.t)); });
+    if (!cur.again) poli.say('Elige qué temas entran al Repaso del día.'); else $('#bubbleText').textContent = 'Elige qué temas entran al Repaso del día.';
+    return;
+  }
   $$('.tcard', el).forEach(b => b.onclick = () => {
     const T = TOP[b.dataset.t], L = levelOf(T); sfx.tap(2);
     $$('.tcard', el).forEach(x => x.classList.toggle('sel', x === b));
     L.k === 'top' ? poli.cheer(TOPIC_SAYS.top(T)) : poli.say(TOPIC_SAYS[L.k](T));
   });
-  $('#bRepSel', el).onclick = () => go('adultos', { from: 'avance', sec: 'kids', edit: root.cur });
+  $('#bRepSel', el).onclick = () => go('adultos', { from: 'avance', elige: ch });
   if (cur.again) return; // al cambiar de pestaña Poli no repite el saludo
   const last = Math.max(0, ...Object.values(save.stats || {}).map(x => x.last || 0));
   poli.say(!last ? '¡Aquí verás tu camino! Juega una isla y empieza a llenarlo.'

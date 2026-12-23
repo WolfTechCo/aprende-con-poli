@@ -2141,3 +2141,33 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 #app.stage .stepbody .hop em{font-size:max(12px,min(3cqh,4cqw,24px))}
 #action{min-height:44px}
 .nc1 *,.nc2 *,.nc3 *{color:inherit!important}.mbig.partes small{color:#fff!important}
+/* ---------- Mi avance (dueña, 23-12): el % grande junto al nombre, la palabra que lo explica más grande, y elegir temas del Repaso ---------- */
+.tcard .temo{position:relative}.tcard .trep{position:absolute;left:-7px;bottom:-6px;font-style:normal;font-size:max(12px,.42em);line-height:1.5;background:#fff;border-radius:50%;padding:0 .18em;box-shadow:0 1px 3px rgba(43,45,110,.3)}
+.avwrap .tcard{overflow:visible}
+.avwrap .tcard .tbody{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.avwrap .tcard .road{grid-column:1/-1}.avwrap .tcard small{grid-column:1/-1}
+.avwrap .tcard .tp{grid-area:1/2;font-size:clamp(20px,5.6vw,26px);line-height:1;font-weight:800;color:#5a3fe0}.avwrap .tcard.top .tp{color:#0f776b}.avwrap .tcard.prac .tp{color:#b55f00}
+.avwrap .tcard small,.avwrap .tcard small .tw{font-size:clamp(15px,4.1vw,18px);line-height:1.1;font-weight:700}.avwrap .tcard small .tw{color:var(--ink)}.avwrap .tcard.top small .tw{color:#0f776b}.avwrap .tcard.prac small .tw{color:#b55f00}
+@media (min-width:641px) and (min-height:501px){
+  .avwrap .tcard .tbody>b{grid-column:1/-1}.avwrap .tcard small{grid-column:1}.avwrap .tcard .tp{grid-area:3/2;font-size:clamp(26px,calc(var(--rowH) * .2),40px)}
+  .avwrap .tcard small,.avwrap .tcard small .tw{font-size:clamp(17px,calc(var(--rowH) * .135),26px)}
+}
+@media (orientation:landscape) and (max-height:500px){.avwrap .tcard .tbody>b{grid-column:1/-1}.avwrap .tcard small{grid-column:1}.avwrap .tcard .tp{grid-area:3/2;font-size:17px}.avwrap .tcard small,.avwrap .tcard small .tw{font-size:12.5px}.avwrap .tcard .tbody{row-gap:0;column-gap:4px}}
+/* modo elegir */
+.sw{flex:none;width:52px;height:30px;border-radius:99px;background:#a9adcf;position:relative;transition:background .2s}.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(43,45,110,.4);transition:left .2s}
+[aria-checked=true] .sw{background:#1f9d6d}[aria-checked=true] .sw i{left:25px}
+.elige .tcard.no{background:#f1f2fa}.elige .tcard.no .temo{filter:grayscale(1);opacity:.6}.elige .tcard[disabled]{opacity:.5}
+.elige .tcard small{gap:10px!important;grid-column:1/-1!important}.elige .tcard small .tw{color:var(--ink)!important}.elige .famline{white-space:normal}
+.elige .avfoot .btn.sm{font-size:clamp(16px,2.2vw,20px);padding:7px 26px;min-height:44px}
+@media (orientation:landscape) and (max-height:500px){.elige .sw{width:36px;height:20px}.elige .sw i{width:16px;height:16px;left:2px;top:2px}.elige [aria-checked=true] .sw i{left:18px}.elige .tcard small{gap:6px!important}.elige .avfoot{justify-content:space-between}.elige .avfoot .btn.sm{min-height:34px;padding:2px 20px}}
+@media (max-width:640px) and (max-height:760px) and (orientation:portrait){.elige .tgrid .tcard small{display:flex!important}.elige .sw{width:40px;height:22px}.elige .sw i{width:18px;height:18px;left:2px;top:2px}.elige [aria-checked=true] .sw i{left:20px}.elige .tcard small .tw{font-size:14px!important}.elige .tcard .tbody{gap:1px}}
+/* Rincón de adultos: temas ordenados por capítulo */
+.kreps{display:block}.kgr{padding:8px 0;border-top:1px solid #e1e4f2}.kgr>b{display:block;font-size:15px;margin-bottom:6px}.kgr>div{display:flex;flex-wrap:wrap;gap:7px}
+.kreps label{position:relative;cursor:pointer;gap:0}.kreps label input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kreps label span{border:2px solid #c7c9f0;border-radius:99px;padding:5px 14px;font-weight:700;font-size:15px;color:#5a5d9a;background:#fff}
+.kreps input:checked+span{background:#e7e0ff;border-color:#7c5cff;color:#3d27a8}.kreps input:checked+span::before{content:"✓ "}.kreps input:focus-visible+span{outline:3px solid var(--gold)}
+/* Mis stickers en celular bajo acostado: 1 px de más (3.7.0) */
+@media (orientation:landscape) and (max-height:380px){.stkgrid .stk{padding:3px;gap:0}.stkgrid .stk svg{width:clamp(28px,12vh,56px)}}
+@media (max-width:640px){.avwrap:not(.elige) .tcard{padding:4px 12px}.avwrap:not(.elige) .tcard .tbody{row-gap:1px}.avwrap .tcard .tbody>b{font-size:16px;line-height:1.15}.avwrap .tcard .road{height:15px}.avwrap .tcard .road i{height:10px}.avwrap .tcard .road em{width:21px;height:21px}.avwrap .tcard .tp{font-size:21px}.avwrap .tcard small,.avwrap .tcard small .tw{font-size:15px}}
+@media (min-width:641px) and (min-height:501px){.avwrap .tcard .tp{font-size:clamp(24px,calc(var(--rowH) * .18),36px)}.avwrap .tcard small,.avwrap .tcard small .tw{font-size:clamp(16px,calc(var(--rowH) * .115),22px)}.avwrap .tcard .tw{overflow:visible}}
+@media (orientation:landscape) and (max-height:500px){.avwrap:not(.elige) .tcard .road{height:13px;margin-right:9px}.avwrap .tcard .road em{width:16px;height:16px;left:calc(var(--to) * 20% - 8px)}.avwrap .tcard .road i{height:7px}.avwrap .tcard .temo{width:32px;height:32px;font-size:18px}.avwrap .tcard .trep{font-size:12px;padding:0 1px}.avwrap .tcard small .tw{letter-spacing:-.01em}}

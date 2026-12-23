@@ -11,6 +11,7 @@ const NEWS = [
     ['🔍', 'Todo más grande', 'En Polígonos, Figuras 2D y 3D, y Números, los dibujos y las letras ahora llenan la pantalla, sobre todo en tablet.'],
     ['🚲', 'Parte y suma, paso a paso', 'El truco para las tablas ahora se explica en cuatro pasos, con bicicletas de colores.'],
     ['🎨', 'Colores que ayudan', 'El día, el mes y el año llevan cada uno su color, igual en la pantalla y en lo que dice Poli.'],
+    ['📈', 'Mi avance se lee mejor', 'El porcentaje de cada tema se ve grande, y los <b>temas del Repaso</b> se eligen ahí mismo, encendiendo o apagando cada uno.'],
     ['💜', 'Poli da pistas', 'Poli lee la pregunta y agrega cómo mirar. En las lecciones, «Siguiente» aparece cuando termina de hablar.'],
   ] },
   /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.5.0. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */

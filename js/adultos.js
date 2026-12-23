@@ -58,7 +58,7 @@ function adultGate() {
     <p class="anote" id="amsg" aria-live="polite"></p></div></div>`, 'fill');
   let tries = 0;
   const tryIt = () => {
-    if (+$('#ag').value.trim() === a * b) { sfx.ok(); return go('adultos', { ...cur, ok: true }); }
+    if (+$('#ag').value.trim() === a * b) { sfx.ok(); return cur.elige ? go('avance', { ch: cur.elige, elige: true, ok: true }) : go('adultos', { ...cur, ok: true }); } // (elige: temas del Repaso, dentro de Mi avance)
     sfx.bad(); tries++; $('#ag').value = '';
     $('#amsg').textContent = tries >= 3 ? 'Esta parte es para adultos.' : 'No es correcto. Intenta otra vez.';
     if (tries >= 3) { $('#ago').disabled = true; setTimeout(() => { if (cur.name === 'adultos' && !cur.ok) { const t = adultBack(); go(t[0], t[1] || {}); } }, 1300); }
@@ -78,7 +78,7 @@ function kidRow(id) {
       <div class="krowf"><label>Nombre <input class="kname" value="${nm}" maxlength="14" autocomplete="off"></label><button class="btn sm ghost" data-ren>Cambiar</button></div>
       <div class="kseg" role="group" aria-label="Niña o niño"><button data-g="a" class="${p.g === 'a' ? 'on' : ''}">👧 Niña</button><button data-g="o" class="${p.g === 'o' ? 'on' : ''}">👦 Niño</button></div>
       <p class="klbl">Temas del Repaso del día <small>(solo los ya aprendidos)</small></p>
-      <div class="kreps">${TOPICS.map(T => { const L = learned.includes(T); return `<label class="${L ? '' : 'dis'}"><input type="checkbox" data-t="${T.id}" ${L && !off.has(T.id) ? 'checked' : ''} ${L ? '' : 'disabled'}>${T.name}</label>`; }).join('')}</div>
+      <div class="kreps">${Object.keys(CH).map(k => `<div class="kgr"><b>${k} · ${CH[k].nm}</b><div>${TOPICS.filter(T => T.ch === +k).map(T => { const L = learned.includes(T); return `<label class="${L ? '' : 'dis'}"><input type="checkbox" data-t="${T.id}" ${L && !off.has(T.id) ? 'checked' : ''} ${L ? '' : 'disabled'}><span>${T.name}</span></label>`; }).join('')}</div></div>`).join('')}</div>
       <div class="kfoot"><button class="btn sm danger" data-del>🗑️ Borrar a ${nm}</button></div></div>` : ''}</div>`;
 }
 const SECBODY = {

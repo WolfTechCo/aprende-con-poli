@@ -710,7 +710,7 @@ function go(name, params = {}) { sfx.pop(); cur = { name, ...params }; refreshPo
 /* a dónde lleva la flecha ‹ de cada pantalla. El mapa no tiene flecha: tiene la casita (askHome).
    Lo del niño vuelve al mapa; los detalles de premios (stickers, medallas, ropa) vuelven a Mis premios */
 const backTarget = () => ({ island: ['map'], lesson: isIntro(cur.id) ? ['map'] : ['island', { id: cur.id }], build: ['island', { id: cur.id }], paint: ['island', { id: cur.id }], hunt: ['island', { id: cur.id }], game: ['island', { id: cur.id }], challenge: ['map'], workshop: ['map'], repaso: ['map'],
-  premios: ['map'], album: ['premios'], medallas: ['premios'], ropa: ['premios'], avance: ['map'],
+  premios: ['map'], album: ['premios'], medallas: ['premios'], ropa: ['premios'], avance: cur.elige ? ['avance', { ch: cur.ch }] : ['map'],
   adultos: adultBack(), news: cur.from === 'adultos' ? ['adultos', { ok: true, sec: 'news', from: cur.afrom }] : [cur.from || 'welcome'] }[cur.name]);
 function setAction(label, fn, enabled = true, cls = '') {
   const b = $('#action');

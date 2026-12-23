@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.7.1 — 2026-12-23 (archivos v85)
+Respuestas de la dueña a «Mi avance y Repaso» (23-12).
+- **Mi avance:** el % va grande junto al nombre (en tablet y PC, junto a la palabra). «Avanzando» y «¡Lo dominas!», más grandes y oscuros. La marca del Repaso pasa al dibujo de la tarjeta.
+- **Elegir temas del Repaso sin salir de Mi avance:** después del candado, las mismas tarjetas se encienden y se apagan; cada pestaña dice cuántos entran; botones «Todos» o «Ninguno» y «Listo» (`cur.elige`, solo con `cur.ok`).
+- **Rincón de adultos:** los temas del Repaso van ordenados por capítulo, en botones que se marcan.
+- Mis stickers en celular bajo acostado ya no se pasa 1 px.
+
 ## 3.7.0 — 2026-12-23 (archivos v84)
 **Normas de diseño, primera parte** (respuestas de la dueña a la página «Normas de diseño de Poli», 23-12).
 - **Capítulos 1 a 3 en el escenario** (`STAGE_CH`): los mismos dibujos, del tamaño del espacio que hay, en los 9 tamaños. `curChapter()` ahora reconoce las figuras de los capítulos 1 a 3. La tabla del 1000 en celular acostado tiene casillas anchas.

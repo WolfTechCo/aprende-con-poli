@@ -120,6 +120,7 @@ async function revisarTamano(browser, dn, caps) {
     await p.evaluate(n => { save.ch = n; persist(); go('map'); }, ch); await p.waitForTimeout(400); await rec(`mapa-c${ch}`);
     await p.evaluate(n => go('album', { ch: n }), ch); await rec(`c${ch}-stickers`);
     await p.evaluate(n => go('avance', { ch: n }), ch); await p.waitForTimeout(250); await rec(`c${ch}-avance`);
+    await p.evaluate(n => go('avance', { ch: n, elige: true, ok: true }), ch); await p.waitForTimeout(150); await rec(`c${ch}-temas`);
     for (const F of C.figs) { await p.evaluate(i => go('island', { id: i }), F.id); await rec(`c${ch}-isla-${F.id}`); }
     for (const id of [C.intro, ...C.figs.map(F => F.id)]) { await p.evaluate(i => go('lesson', { id: i }), id); await p.waitForTimeout(120); await steps(`lec-${id}`); }
     for (const F of C.figs) for (const k of F.acts.filter(k => k !== 'lesson')) {
