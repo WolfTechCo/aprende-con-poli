@@ -306,7 +306,7 @@ function partQ(t, mode) {
 function resQ(t) {
   const k = rnd(1, 10);
   return { prompt: '¿Cuánto es?', voice: `¿Cuánto es ${exV(t, k)}?`, shape: bigQ(`${ex(t, k)} <i>=</i> <span class="mq">?</span>`),
-    opts: mOpts(t * k, [t * k + t, t * k - t, t + k, t * (k + 1), t * k + 1], `¡Sí! ${exV(t, k)} es ${t * k}.`, `Cuenta de ${t} en ${t}, ${k} ${k === 1 ? 'vez' : 'veces'}.`) };
+    opts: mOpts(t * k, [t * k + t, t * k - t, t + k, t * (k + 1), t * k + 1], `¡Sí! ${exV(t, k)} es ${t * k}.`, `Cuenta de ${t} en ${t}, ${k === 1 ? 'una vez' : k + ' veces'}.`) };
 }
 function seqQ(t) {
   const s0 = rnd(1, 5), vals = Array.from({ length: 5 }, (_, i) => t * (s0 + i)), i = rnd(1, 4);
@@ -427,7 +427,7 @@ function lessonIntroMul() {
 NUMLESSON.msuma = F => {
   const th = pick(MTH, 1)[0], g = pick([3, 4], 1)[0], n = pick([2, 3, 5], 1)[0];
   runSteps([
-    { say: `Hay ${g} ${th.conts}, con ${n} ${th.pl} en cada ${th.c1}. Sumamos ${Array(g).fill(n).join(' más ')}: ¡${g * n}!`,
+    { say: `Hay ${g} ${th.conts}, con ${n} ${th.pl} en cada ${th.c1}. Sumamos ${Array(g).fill(n).join(' más ')}. ¡Son ${g * n}!`,
       render: b => b.innerHTML = `<div class="col">${grpSvg(Array(g).fill(n), th)}<div class="mbig">${sumH(n, g)} <i>=</i> ${g * n}</div></div>` },
     { say: `Son ${vez(g, n)}. Se escribe ${exV(g, n)} igual a ${g * n}. El primer número dice cuántas veces; el segundo, cuánto hay en cada ${th.c1}.`,
       render: b => b.innerHTML = mBig(`<span class="mv">${g}</span><i class="por">·</i><span class="mn">${n}</span> <i>=</i> ${g * n}`, `<span class="mv">${g} veces</span> <span class="mn">${n}</span>`) },
@@ -451,11 +451,11 @@ NUMLESSON.mesmul = F => {
   ], () => go('island', { id: F.id }), F.d);
 };
 NUMLESSON.mtabla2 = F => runSteps([
-  { say: 'Cada bicicleta tiene 2 ruedas. 1 bicicleta, 2 ruedas. 2 bicicletas, 4 ruedas. 3 bicicletas, 6 ruedas. ¡Contamos de 2 en 2!',
+  { say: 'Cada bicicleta tiene 2 ruedas. Una bicicleta, 2 ruedas. 2 bicicletas, 4 ruedas. 3 bicicletas, 6 ruedas. ¡Contamos de 2 en 2!',
     render: b => b.innerHTML = `<div class="trio">${[1, 2, 3].map(k => `<div class="panel">${bikeSvg(k)}<p><b>${2 * k}</b> ruedas</p></div>`).join('')}</div>` },
   { say: 'Esta es la tabla del 2. 2, 4, 6, 8, 10… Se escribe 2 por 1, 2 por 2, 2 por 3. Como viste en las filas, el orden no cambia el resultado.',
     render: b => b.innerHTML = `<div class="ttab">${Array.from({ length: 10 }, (_, i) => `<span>${ex(2, i + 1)} <i>=</i> <b>${2 * (i + 1)}</b></span>`).join('')}</div>` },
-  { say: '¿No recuerdas 2 por 4? Parte el 4 en 3 y 1. 2 por 3 es 6 y 2 por 1 es 2. Suma 6 más 2: ¡8! Esto se llama parte y suma.',
+  { say: '¿No recuerdas 2 por 4? Parte el 4 en 3 y 1. 2 por 3 es 6 y 2 por 1 es 2. 6 más 2 es 8. Esto se llama parte y suma.',
     render: b => b.innerHTML = `<div class="col">${partHtml(2, 4, 3, { sums: true, show: true })}</div>` },
   { say: 'Los números que multiplicas se llaman factores. El resultado se llama producto.',
     render: b => b.innerHTML = `<div class="col"><div class="mbig fp"><span><span class="mv">2</span><small>factor</small></span><i class="por">·</i><span><span class="mn">4</span><small>factor</small></span><i>=</i><span><b>8</b><small>producto</small></span></div></div>` },

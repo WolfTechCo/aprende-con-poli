@@ -238,6 +238,11 @@ const MO = (() => {
   const svg = (w, h, inner, cls = '', x0 = 0, y0 = 0) => `<svg viewBox="${x0} ${y0} ${w} ${h}" class="grp mg ${cls}" style="--vw:${Math.round(w)};--vh:${Math.round(h)}">${DEFS}${XDEFS}${inner}</svg>`;
   /* un dibujo solo, en su caja */
   const one = (k, cls = '') => svg(O[k].w, O[k].h, O[k].d(), 'mob ' + cls);
+  /* a escala entre ellas (pendiente 24, el método del peso ya aprobado): todas en una caja de 100 × 100 y comparadas por superficie.
+     El tamaño sale del largo real en cm, suavizado (con el tamaño de verdad, el clip al lado del bus no se vería) */
+  const escala = (k, cls = '') => { const o = O[k], z = Math.max(0, Math.min(1, (Math.log10(o.real) - .5) / 2.3));
+    const s = Math.min(94 / o.w, 94 / o.h, 68 * (.42 + .58 * z) / Math.sqrt(o.w * o.h));
+    return svg(100, 100, `<g transform="translate(${(50 - o.w * s / 2).toFixed(1)} ${(97 - o.h * s).toFixed(1)}) scale(${s.toFixed(3)})">${o.d()}</g>`, 'mob ' + cls); };
   /* el dibujo dentro de otro svg, escalado para que su largo real mida «px» unidades por cm */
   const place = (k, x, yBase, s) => `<g class="mo-${k}" transform="translate(${x} ${yBase - O[k].h * s}) scale(${s})">${O[k].d()}</g>`;
 
@@ -328,5 +333,5 @@ const MO = (() => {
     return svg(kw + mw + 16 + 70, 166, place('nino', 0, 150, 120 / O.nino.h * u) + place('metro', kw + 10, 150, 100 / O.metro.h * u)
       + ln(`M${kw + mw + 14} ${150 - 125}h50`, '#ff4d64', 2, 'stroke-dasharray="4 3"') + tx(kw + mw + 44, 150 - 132, 13, '1 m') + tx(kw / 2, 164, 11, tu) + tx(kw + 10 + mw / 2, 164, 11, '1 m'), 'mob esc escR'); };
 
-  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, medidor, huinchaPuerta, LUGAR, gl, ln, uni, at, sombra, svg, one, place };
+  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, medidor, huinchaPuerta, LUGAR, gl, ln, uni, at, sombra, svg, one, escala, place };
 })();

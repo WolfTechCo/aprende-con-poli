@@ -1937,3 +1937,37 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .bkbox>.btn{margin-top:auto!important}
 /* Repaso en pantallas bajas (de pie o acostado): el tema va en la misma línea que la barra de avance (antes la pregunta se pasaba) */
 @media (max-height:700px){.repcab{display:flex;justify-content:center;align-items:center;gap:10px}.repcab .progress{padding:0}.repcab .reptag{margin:0}}
+/* capítulos 1 y 2 en celular acostado (pendiente 11): lecciones que se pasaban unos píxeles. Dato curioso: la figura (más grande)
+   a un lado y el texto al otro; la primera pantalla de cada cuerpo, igual que siempre pero con el cuerpo justo al alto que queda */
+@media (orientation:landscape) and (max-height:500px){
+  .fact-wrap{flex-wrap:nowrap;gap:clamp(18px,4vw,40px)}
+  .fact-wrap .fact{flex:0 1 auto;max-width:54vw}
+  .fact-wrap svg,.fact-wrap canvas{flex:none;width:min(48vh,34vw);height:min(48vh,34vw)}
+  .stepbody .objs .obj{padding-top:6px;padding-bottom:8px}
+  .stepbody .objs .obj svg{width:min(22vh,100px);height:min(22vh,100px)}
+  .stepbody .objs .obj span{line-height:1.1}
+  .stepbody .col:has(>.objs){gap:4px}
+  .stepbody .col:has(>.objs)>h2{flex:0 0 100%;text-align:center;margin:0}
+  .stepbody .col>canvas.big3d{width:min(var(--board),46vh);height:min(var(--board),46vh)}
+  .stepbody .qwrap:has(canvas.qc3)>.q{line-height:1.08;font-size:clamp(18px,5.6vh,22px);margin:0}
+}
+@media (orientation:landscape) and (max-height:370px){.stkgrid .stk{padding:3px;gap:0}.stkgrid .stk svg{width:clamp(28px,11.5vh,54px)}}
+.stk b{text-align:center}
+/* celular bajo de pie (360×640; pendiente 11): las tres tarjetas de las lecciones de los capítulos 1 a 3 van una bajo otra, con el
+   dibujo a la izquierda y el texto al lado (antes iban 2 + 1 y la última quedaba bajo «Siguiente») */
+@media (max-width:640px) and (max-height:700px) and (orientation:portrait){
+  .stepbody .col:has(>.objs){gap:6px;width:100%}.stepbody .col:has(>.objs)>h2{font-size:24px;margin:0}
+  .stepbody .objs{flex-direction:column;flex-wrap:nowrap;gap:8px;width:min(300px,86vw)}
+  .stepbody .objs .obj{flex-direction:row;width:100%;padding:6px 16px;gap:16px;border-radius:22px}
+  .stepbody .objs .obj svg{flex:none;width:min(14vh,92px);height:min(14vh,92px)}
+  .stepbody .objs .obj span{flex:1;text-align:left;font-size:18px;line-height:1.1}
+  .stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx):has(>.panel:nth-child(3)){flex-direction:column;flex-wrap:nowrap;align-items:center;gap:8px}
+  .stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3),.stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3)~.panel{flex-direction:row;justify-content:flex-start;width:min(300px,86vw);padding:6px 14px;gap:12px;flex:none}
+  .stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3) svg,.stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3)~.panel svg{flex:none;width:min(14vh,92px);height:min(14vh,92px)}
+  .stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3) p,.stepbody>.duo:not(:has(canvas)):has(>.panel>.tagx)>.panel:first-child:nth-last-child(3)~.panel p{flex:1;text-align:left}
+  .stepbody .col>canvas.big3d{width:min(var(--board),34vh);height:min(var(--board),34vh)}
+  .stkgrid{gap:5px}.stkgrid .stk{padding:4px 3px;gap:0}.stkgrid .stk small{display:none}.stkgrid .stk svg{width:clamp(34px,7.4vh,52px)}.stkgrid .stk b{font-size:13px}
+  .hgrid,.hgrid.g8{gap:6px}.hcard{padding:4px}.hcard svg{width:min(9.4vh,64px)}.hunt-title .tag{font-size:17px;line-height:1.1}
+}
+/* Mis stickers en notebook bajo (10 stickers en dos filas) */
+@media (min-width:1000px) and (min-height:600px) and (max-height:800px){.stkgrid .stk svg{width:clamp(48px,min(10vw,14vh),130px)}}

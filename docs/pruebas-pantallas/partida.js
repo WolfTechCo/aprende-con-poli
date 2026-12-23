@@ -1,12 +1,14 @@
 /* Juega un capítulo de punta a punta (lección de inicio, los juegos de cada isla y el Gran Desafío) y comprueba que
-   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 6 = Medición)
+   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 1 a 6; en 1 y 2 solo las lecciones)
    Responde también las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6) y arma las rondas de
    «Arma el patrón» y «Arma la secuencia» (capítulo 4). */
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'), fs = require('fs');
 const N = +(process.argv[2] || 5);
 (async () => {
   await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch(), out = [];
+  /* cada isla se juega en su propia pestaña, todas a la vez (≈ 1 min por capítulo); al final lo ganado se junta en la primera */
+  const abrir = async () => {
   const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })).newPage();
   p.on('pageerror', e => out.push('ERROR ' + e.message));
   await p.goto('http://127.0.0.1:8766/');
@@ -20,15 +22,20 @@ const N = +(process.argv[2] || 5);
     save.ch = n - 1; save.badges = n > 5 ? ['c5'] : []; // ya había pasado por la llegada del capítulo 5
     save.stats = { poli: { n: 60, h: '11111111111111111111', last: Date.now() } }; persist();
   }, N);
-  out.push('al actualizar (ya tenía todo): ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), badges: save.badges.slice().sort().join(), stars: totalStars() + '/' + maxStars() }))));
-  out.push('con temas nuevos sin aprender: ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), todosAprendidos: TOPICS.every(T => T.learned()) }))));
-  out.push('jugador nuevo: ' + JSON.stringify(await p.evaluate(() => { addProfile('Luis', 'o'); const r = { r: rankOf(), mente: medalsEarned().includes('mente'), n: medalsEarned().length }; switchProfile(root.order[0]); return r; })));
   /* preguntas que se responden tocando el dibujo (calendario, meses…): la app no muestra la respuesta, así que se escucha
      cada pregunta que se dibuja (choice) y se guarda qué hay que tocar; así se toca lo correcto, sin intentos al azar */
   await p.evaluate(() => { const orig = choice; window.choice = (b, args) => { window.__tap = args.tap || null; return orig(b, args); }; });
   /* rondas de «arma» (capítulo 4: «Arma el patrón» y «Arma la secuencia»): se escucha cada ronda que se dibuja (buildRound)
      y se tocan las fichas de la paleta en el orden de los espacios */
   await p.evaluate(() => { const orig = buildRound; window.buildRound = (b, r, d) => { window.__build = r; return orig(b, r, d); }; });
+  return p; };
+  const p0 = await abrir();
+  { const p = p0;
+  out.push('al actualizar (ya tenía todo): ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), badges: save.badges.slice().sort().join(), stars: totalStars() + '/' + maxStars() }))));
+  out.push('con temas nuevos sin aprender: ' + JSON.stringify(await p.evaluate(() => ({ r: rankOf(), mente: medalsEarned().includes('mente'), todosAprendidos: TOPICS.every(T => T.learned()) }))));
+  out.push('jugador nuevo: ' + JSON.stringify(await p.evaluate(() => { addProfile('Luis', 'o'); const r = { r: rankOf(), mente: medalsEarned().includes('mente'), n: medalsEarned().length }; switchProfile(root.order[0]); return r; })));
+  }
+  const jugar = p => {
   const armar = () => p.evaluate(() => { const r = window.__build; if (!r || !document.querySelector('.bld')) return false;
     const n = document.querySelectorAll('.bslot.ok').length;
     r.slots.slice(n).forEach(s => document.querySelector(`.btile[data-p="${r.pal.findIndex(x => x.key === s.key)}"]`)?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
@@ -40,14 +47,23 @@ const N = +(process.argv[2] || 5);
     for (let q = 0; q < maxQ; q++) {
       await p.waitForTimeout(350);
       const opts = await p.$$('.opt');
-      if (!opts.length) { if ((await p.$('.qwrap.tapq') && await tapAns()) || (await p.$('.bld') && await armar())) { await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600); continue; } return q; }
+      if (!opts.length) { if ((await p.$('.qwrap.tapq') && await tapAns()) || (await p.$('.bld') && await armar()) || await armarNumero() || await buscarTabla()) { await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600); continue; } return q; }
       for (const o of opts) { const d = await o.evaluate(e => e.classList.contains('wrong') || e.classList.contains('right')); if (d) continue; await o.click({ timeout: 2000 }).catch(() => { }); await p.waitForTimeout(120); if (await p.evaluate(() => !!document.querySelector('.opt.right'))) break; }
       await p.waitForTimeout(450); await p.mouse.click(195, 300); await p.waitForTimeout(600);
     }
     return maxQ;
   };
-  const C = await p.evaluate(n => ({ intro: CH[n].intro, chal: CH[n].chal, ids: CH[n].figs.map(F => F.id) }), N);
-  await p.evaluate(n => { save.ch = n; persist(); go('map'); }, N); await p.waitForTimeout(600);
+  /* pasos propios de cada lección (cubitos, dígitos, tabla, días y meses en orden, calendario, regla, pesas): toca todo lo que
+     se puede tocar en el paso, en orden y varias veces, hasta que se abra «Siguiente». Un toque equivocado solo da una pista */
+  const barrer = () => p.evaluate(() => { const act = document.querySelector('#action'), listo = () => !act || !act.disabled; if (listo() || document.querySelector('.stepbody .opt, .mira-on, .bld')) return false;
+    let hubo = false; for (let v = 0; v < 14 && !listo(); v++) { const n = document.querySelectorAll('.stepbody *').length;
+      for (let i = 0; i < n && !listo(); i++) { const e = document.querySelectorAll('.stepbody *')[i]; if (e && e.onclick && !e.matches('.btn')) { hubo = true; e.dispatchEvent(new MouseEvent('click', { bubbles: true })); } } }
+    return hubo; });
+  /* juego «Arma el número» (unidad, decena y centena): aprieta «más» en cada columna hasta llegar */
+  const armarNumero = () => p.evaluate(() => { const t = document.querySelector('.ntarget'); if (!t) return false; const d = (t.textContent.match(/\d+/) || ['0'])[0].padStart(3, '0');
+    ['c', 'd', 'u'].forEach((k, i) => { for (let j = 0; j < +d[i]; j++) document.querySelector(`.pvcol[data-k="${k}"] .pm:not(.minus)`)?.click(); }); return true; });
+  /* juego «Encuentra el número» de la tabla del 1000 */
+  const buscarTabla = () => p.evaluate(() => { const t = document.querySelector('.hunt-title b'), c = t && document.querySelector(`.ncell[data-v="${t.textContent.trim()}"]`); if (!c) return false; c.click(); return true; });
   /* juega una lección paso a paso: toca las partes, cuenta, arma, responde y pulsa «Siguiente» */
   const leccion = async id => {
     await p.evaluate(i => go('lesson', { id: i }), id); await p.waitForTimeout(500);
@@ -56,7 +72,7 @@ const N = +(process.argv[2] || 5);
       if (await p.evaluate(() => cur.name) !== 'lesson') break;
       // si el paso no cambia en dos vueltas seguidas, la lección quedó pegada: se deja (y sale «false»)
       const firma = await p.evaluate(() => (document.querySelector('.screen')?.innerText || '') + document.querySelectorAll('.progress i.done, .progress i.now').length);
-      if (firma === antes && ++pegado >= 2) { require('fs').mkdirSync(__dirname + '/capturas', { recursive: true }); await p.screenshot({ path: `${__dirname}/capturas/partida-pegada-${id}.jpg`, type: 'jpeg', quality: 60 }); break; } if (firma !== antes) pegado = 0; antes = firma;
+      if (firma === antes && ++pegado >= 2) { fs.mkdirSync(__dirname + '/capturas', { recursive: true }); await p.screenshot({ path: `${__dirname}/capturas/partida-pegada-${id}.jpg`, type: 'jpeg', quality: 60 }); break; } if (firma !== antes) pegado = 0; antes = firma;
       for (const e of await p.$$('.pl')) await e.click({ timeout: 800 }).catch(() => { });
       for (const e of await p.$$('.stepbody button.btn:not([disabled])')) { await e.click({ timeout: 800 }).catch(() => { }); await p.waitForTimeout(700); } // capítulo 3: «Agrupar de 10 en 10» y otros botones del paso
       const nmu = (await p.$$('.mu')).length; // capítulo 6: tocar los clips en orden
@@ -68,27 +84,31 @@ const N = +(process.argv[2] || 5);
         await p.evaluate(() => { const b = [...document.querySelectorAll('.mbox:not(.got)')].pop(); b && b.click(); }); await p.waitForTimeout(400);
       }
       if (await p.$('.qwrap.tapq') && await tapAns()) await p.waitForTimeout(600); // capítulo 6: tocar en el dibujo
+      if (await barrer()) await p.waitForFunction(() => cur.name !== 'lesson' || !document.querySelector('#action')?.disabled, null, { timeout: 4500 }).catch(() => { });
       for (const o of await p.$$('.opt')) { await o.click({ timeout: 800 }).catch(() => { }); if (await p.evaluate(() => !document.querySelector('#action')?.disabled)) break; }
       await p.waitForTimeout(500); await p.click('#action', { timeout: 1500 }).catch(() => { }); await p.waitForTimeout(300);
     }
     leccion.seg = Math.round((Date.now() - t0) / 1000);
     return p.evaluate(i => !!prog(i).lesson, id);
   };
-  await leccion(C.intro);
-  out.push('lección de inicio completa: ' + await p.evaluate(i => !!prog(i).lesson, C.intro) + ' · estrellas ' + await p.evaluate(n => chStars(n), N));
-  for (const id of C.ids) {
-    const hecha = await leccion(id); out.push(`${id} lección: ${hecha}` + (hecha ? '' : ` (quedó en un paso que no supo resolver; ${leccion.seg} s)`));
-    if (!hecha) await p.evaluate(i => { prog(i).lesson = true; persist(); }, id); // sigue con los juegos igual
-    for (const k of ['g1', 'g2']) {
-      await p.evaluate(([i, k]) => go('game', { id: i, k }), [id, k]); await p.waitForTimeout(400);
+  return { play, leccion }; };
+  const C = await p0.evaluate(n => ({ intro: CH[n].intro, chal: CH[n].chal, ids: CH[n].figs.map(F => F.id) }), N);
+  await p0.evaluate(n => { save.ch = n; persist(); go('map'); }, N); await p0.waitForTimeout(600);
+  const unaIsla = async id => { const p = id === C.intro ? p0 : await abrir(), { play, leccion } = jugar(p), li = [];
+    const hecha = await leccion(id); li.push(`${id} lección: ${hecha}` + (hecha ? '' : ` (quedó en un paso que no supo resolver; ${leccion.seg} s; capturas/partida-pegada-${id}.jpg)`));
+    if (id !== C.intro) for (const k of N < 3 ? [] : ['g1', 'g2']) { // (capítulos 1 y 2: solo lecciones; sus juegos son de armar, pintar y encontrar)
+      await p.evaluate(([i, k]) => { prog(i).lesson = true; go('game', { id: i, k }); }, [id, k]); await p.waitForTimeout(400);
       await play(12); await p.waitForTimeout(800); // juega hasta que el juego termina (hay juegos de 5 y de 6 preguntas)
-      out.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k], [id, k])}`);
+      li.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k], [id, k])}`);
     }
-  }
-  await p.evaluate(n => go('challenge', { ch: n }), N); await p.waitForTimeout(400);
+    return { id, li, prog: await p.evaluate(i => prog(i), id) }; };
+  const hechas = await Promise.all([C.intro, ...C.ids].map(unaIsla)), p = p0, { play } = jugar(p0);
+  for (const h of hechas) { out.push(...h.li); await p.evaluate(([i, g]) => { Object.assign(prog(i), g); persist(); }, [h.id, h.prog]); }
+  if (N >= 3) { await p.evaluate(n => go('challenge', { ch: n }), N); await p.waitForTimeout(400);
   await play(await p.evaluate(n => CH[n].chalN || 8, N)); await p.waitForTimeout(900);
-  out.push(`Gran Desafío ${N} estrellas: ` + await p.evaluate(k => save[k], C.chal));
+  } out.push(`Gran Desafío ${N} estrellas: ` + await p.evaluate(k => save[k], C.chal));
   out.push('estrellas: ' + await p.evaluate(() => totalStars() + ' de ' + maxStars()) + ' · stickers ' + await p.evaluate(() => stickerCount() + ' de ' + stickerMax()) + ' · rango ' + await p.evaluate(() => rankOf()));
   out.push('respaldo conserva desafío: ' + await p.evaluate(k => restoreFrom({ app: 'aprende-con-poli', perfiles: [JSON.parse(JSON.stringify(save))] })[0][k], C.chal));
   console.log(out.join('\n')); await b.close();
+  process.exitCode = out.some(l => /: false|^ERROR/.test(l)) ? 1 : 0;
 })();

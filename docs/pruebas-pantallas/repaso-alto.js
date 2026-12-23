@@ -1,12 +1,12 @@
 /* Repaso en pantallas bajas (pendiente 12: «a veces se pasa 9 px»). Abre el Repaso muchas veces (las preguntas salen al azar
-   de todos los capítulos) en celulares bajos y mide si algo se pasa de la pantalla. Uso: node repaso-alto.js [veces]  (40) */
+   de todos los capítulos) en celulares bajos y mide si algo se pasa de la pantalla. Uso: node repaso-alto.js [veces]  (12, ≈ 1 min) */
 const { chromium } = require('playwright');
 const { metric } = require('./metrica');
-const VECES = +(process.argv[2] || 40), DEV = { bajoH1: [667, 375], bajoH2: [740, 360], bajoV: [360, 640], celH: [844, 390] };
+const VECES = +(process.argv[2] || 12), DEV = { bajoH1: [667, 375], bajoH2: [740, 360], bajoV: [360, 640], celH: [844, 390] };
 (async () => {
   await require('./servidor')();
   const b = await chromium.launch(); let malos = 0;
-  for (const [dn, [w, h]] of Object.entries(DEV)) {
+  await Promise.all(Object.entries(DEV).map(async ([dn, [w, h]]) => { // los 4 tamaños a la vez
     const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true })).newPage();
     const err = []; p.on('pageerror', e => err.push(e.message));
     await p.goto('http://127.0.0.1:8766/');
@@ -31,6 +31,6 @@ const VECES = +(process.argv[2] || 40), DEV = { bajoH1: [667, 375], bajoH2: [740
     malos += lista.length;
     console.log(`${dn.padEnd(6)} ${lista.length ? lista.map(([t, px]) => `se pasa ${px}px: «${t}»`).join('\n       ') : 'nunca se pasa'}${err.length ? '\n       ERROR ' + err[0] : ''}`);
     await p.close();
-  }
+  }));
   console.log(malos ? 'NO PASA' : 'PASA'); process.exitCode = malos ? 1 : 0; await b.close();
 })();

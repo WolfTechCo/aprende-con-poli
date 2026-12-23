@@ -542,18 +542,28 @@ if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = pickVoice; 
 /* lo que se escribe no siempre se lee bien: la voz del aparato adivina las abreviaturas («AM» sonaba «ames», la hora o
    un «m» suelto podían sonar como «mañana»). vozTxt traduce lo escrito a cómo se dice; el texto en pantalla no cambia.
    La revisa docs/pruebas-pantallas/voz.js (busca lo que la voz podría leer mal en todos los textos de la app). */
-const vozTxt = t => String(t)
+/* el 1 delante de lo que se cuenta: «1 cubo» se dice «un cubo» y «1 goma», «una goma»; lo mismo 21, 31… («veintiún cubos»,
+   «veintiuna gomas»). Regla de la RAE (Diccionario panhispánico de dudas, «uno»). Si se cuenta algo nuevo, agregarlo a la
+   lista: voz.js avisa cuando aparece «1 + palabra» que no está aquí. */
+const UNO_EL = 'cubos?|cubitos?|clips?|pasos?|días?|mes|meses|años?|minutos?|pesos?|metros?|centímetros?|kilos?|cuadrados?|círculos?|triángulos?|rectángulos?|saltos?|grupos?|lados?|vértices?|dulces?|bloques?|palitos?|puntos?|stickers?|juegos?|capítulos?|niños?',
+  UNO_LA = 'horas?|gomas?|centenas?|decenas?|unidad|unidades|vez|veces|partes?|caras?|bicicletas?|semanas?|aristas?|puntas?|ruedas?|pesas?|barras?|placas?|fichas?|figuras?|estrellas?|respuestas?|islas?|manos?|medallas?|preguntas?';
+const DEC_UN = ['', '', 'veinti', 'treinta y ', 'cuarenta y ', 'cincuenta y ', 'sesenta y ', 'setenta y ', 'ochenta y ', 'noventa y '],
+  CEN_UN = ['', 'ciento ', 'doscient_s ', 'trescient_s ', 'cuatrocient_s ', 'quinient_s ', 'seiscient_s ', 'setecient_s ', 'ochocient_s ', 'novecient_s '];
+const unoTxt = (n, fem) => { const d = Math.floor(n / 10) % 10; return CEN_UN[Math.floor(n / 100)].replace('_', fem ? 'a' : 'o') + DEC_UN[d] + (fem ? 'una' : d === 2 ? 'ún' : 'un'); };
+const conUno = t => [[UNO_EL, false], [UNO_LA, true]].reduce((s, [l, fem]) => s.replace(new RegExp(`(^|[^\\d:.,/])(\\d{0,2}1)(?= (?:${l})(?![a-záéíóúñ]))`, 'gi'), (m, a, n) => +n % 100 === 11 ? m : a + unoTxt(+n, fem)), t);
+const vozTxt = t => conUno(String(t)
   .replace(/\$\s?(\d+)/g, (_, n) => `${n} ${n === '1' ? 'peso' : 'pesos'}`)                        // $45 → 45 pesos (no «dólares»)
-  .replace(/\b(\d{1,2}):00\b/g, (_, h) => `${h} en punto`)                                         // 9:00 → 9 en punto
-  .replace(/\b(\d{1,2}):30\b/g, (_, h) => `${h} y media`)                                          // 9:30 → 9 y media
-  .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => `${h} y ${+m}`)
+  .replace(/\b(\d{1,2}):(\d{2})\b/g, (_, h, m) => `${+h === 1 ? 'una' : h} ${m === '00' ? 'en punto' : m === '30' ? 'y media' : 'y ' + +m}`) // 9:00 → 9 en punto · 1:30 → una y media
+  .replace(/\b([Ll]a) 1\b/g, '$1 una')                                                            // desde la 1 → desde la una
+  .replace(/\b1 de (?=enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/g, 'primero de ') // 1 de mayo → primero de mayo
+  .replace(/\b(\d+)\s?kg\b/g, (_, n) => `${n} ${n === '1' ? 'kilo' : 'kilos'}`)                    // 1 kg → un kilo
   .replace(/\bAM\b/g, 'a eme').replace(/\bPM\b/g, 'pe eme')                                       // AM se leía «ames»
   .replace(/\b(\d+)\s?cm\b/g, (_, n) => `${n} ${n === '1' ? 'centímetro' : 'centímetros'}`)       // 5 cm → 5 centímetros
   .replace(/\b(\d+)\s?m\b(?![a-záéíóúñ])/gi, (_, n) => `${n} ${n === '1' ? 'metro' : 'metros'}`)  // 3 m → 3 metros (no «mañana»)
   .replace(/\bcm\b/g, 'centímetros').replace(/(\d)\s?·\s?(\d)/g, '$1 por $2')                    // 2 · 3 → 2 por 3
   .replace(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g, (_, d, m, y) => `${+d}, barra, ${+m}, barra, ${y}`)
-  .replace(/(\d)\s*:\s+(?=\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
-  .replace(/\bNO\b/g, 'no').replace(/…/g, '.');                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
+  .replace(/(\d)\s*:\s+(?=¡?\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
+  .replace(/\bNO\b/g, 'no').replace(/…/g, '.'));                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 /* algunos navegadores no dejan hablar a una página hasta que la tocan (al abrir la app o al recargarse por una
    actualización); otros sí (en el celular de la dueña Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
    la página aún no se ha tocado, lo dicho queda guardado y, si la voz no alcanzó a partir, lo dice con el primer toque

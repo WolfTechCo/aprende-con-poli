@@ -6,6 +6,16 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.6.18 — 2026-12-23 (archivos v83)
+- **El número 1** (pendiente 29): Poli dice «un cubo», «una hora», «un kilo», «a la una y media», «primero de mayo» y «veintiún cubos» (`vozTxt`, con las listas `UNO_EL` y `UNO_LA`); en las frases se escribe «un» o «una» y en los rótulos queda el número.
+- **Textos corregidos**, encontrados por las herramientas nuevas: «Son la una y media» → «Es la una y media»; «Cuenta los gomas» → «las gomas»; «tiene tres doss» → «doses» (también treses y seises); «desde las 1» → «desde la 1».
+- **Celular acostado, capítulos 1 y 2** (pendiente 11): las 11 lecciones que se pasaban unos píxeles ya caben; en «Dato curioso» la figura va más grande y al lado del texto.
+- **Celular bajo de pie (360×640), capítulos 1 a 3:** más de 20 pantallas que se pasaban ya caben. Las tres tarjetas de una lección van una bajo otra, con el dibujo al lado del texto; «Caza en la vida real» y Mis stickers, más compactos.
+- **«¿Qué mide más de 1 metro?»** con los dibujos a escala entre ellos (pendiente 24): el clip chico y el bus grande (`MO.escala`).
+- **Lección de C, D y U:** «Toca cada parte» no cuenta una parte invisible.
+- **Herramientas** (pendientes 17, 19, 20): aviso «se ve chico» en `revisar.js`; `partida.js` juega todas las lecciones y juegos de los 6 capítulos; `colores.js` (misma cosa, mismo color: 27.000 preguntas, pasa).
+- **Herramientas** (pendiente 34): `normas.js` (tamaño de lo que se toca, letras chicas y contraste, según WCAG 2.2, Apple y Google), `lenguaje.js` (LanguageTool) y reglas nuevas en `voz.js`. `revisar.js` y `voz.js` más rápidos.
+
 ## 3.6.17 — 2026-12-02 (archivos v82)
 **Textos y voz que calzan** (paquete 1 de los pendientes sin interacción de la dueña: 3 ampliado, 25 y 18). La dueña: «más que esa frase, hay que revisar que estén bien escritas y que sean concordantes con lo que se está haciendo o pidiendo».
 - **Poli lee la pregunta que salió** en todas las lecciones (pendiente 25): las 30 que usaban una frase fija (`askStep`) pasan a `askStepV` (entrada corta + `q.voice`), que ahora vive en `js/patrones.js`. Diferencias reales que había: en Fechas Poli decía «¿Y una semana después?» cuando la pregunta era «una semana **antes**»; en el reloj decía «¿Qué hora es?» sin la hora de partida ni cuánto pasa; en el calendario, «¿Con qué medirías?» y la tabla del 5 no decía el número, el objeto ni la tabla.
