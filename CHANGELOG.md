@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.10.1 — 2026-12-24
+## 3.10.1 — 2026-12-24 (archivos v94)
 **Un color por significado y menos cosas arriba** (respuestas de la dueña del 24-12, página «Estilo de la app»).
 - **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. Se quitaron `btn.green` y `btn.gold`: el verde queda para «correcto» y el dorado para premios.
 - **Ventana de la casita:** el botón principal es «Seguir jugando».
