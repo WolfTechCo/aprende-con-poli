@@ -1752,12 +1752,6 @@ svg.clk .scrt.hl{animation:clkhl .5s ease-in-out 4}
 .card.locked{background:#eef0f8;box-shadow:0 5px 0 #c7c9f0}
 .card.locked .ico{opacity:.55;filter:grayscale(.6)}.card.locked b,.card.locked small{color:#64678f}
 /* islita para volver a la isla, al inicio de los puntitos de una lección (30-11) */
-.dots .isleback{flex:none;position:relative;width:clamp(30px,4vh,40px);height:14px;padding:0;margin-right:6px;border:0;background:transparent;cursor:pointer}  /* del alto de un puntito: no cambia el alto de la fila */
-.dots .isleback svg{position:absolute;left:0;top:50%;width:clamp(30px,4vh,40px);height:clamp(30px,4vh,40px);transform:translateY(-50%);filter:drop-shadow(0 2px 0 #9fc3e0);transition:transform .15s}
-.dots .isleback:active svg{transform:translateY(-50%) scale(.9)}
-/* botón de arriba en los juegos: la islita en lugar de la flecha (llena el círculo, sin fondo blanco) */
-#btnBack.isle{background:transparent;box-shadow:none;padding:0}
-#btnBack.isle svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 #9fc3e0)}
 /* Rincón de adultos (01-12): guía de secciones en «Ayuda» y novedades dentro de la sección */
 .aguide{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
 .aguide li{display:flex;gap:10px;align-items:center}
@@ -1975,11 +1969,9 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
    chicos. Solo en pantallas que se tocan (con mouse, .round usa ::before para la flecha de su etiqueta) */
 @media (hover:none){
   #replay,#bRepSel{position:relative}
-  .round::before,#replay::before,.dots .isleback::before,#bRepSel::before{content:"";position:absolute;inset:-6px;border-radius:50%}
-  .round{position:relative}
+  .round::before,#replay::before,  .round{position:relative}
   #replay::before{inset:-6px}
-  .dots .isleback::before{inset:-12px -8px -22px;border-radius:12px}
-  #bRepSel::before{inset:-18px 0 0;border-radius:12px}
+    #bRepSel::before{inset:-18px 0 0;border-radius:12px}
   #starsPill{position:relative}#starsPill::before{content:"";position:absolute;inset:-6px 0;border-radius:99px}
 }
 .dots{position:relative;z-index:1} /* la zona de toque de la islita queda sobre el contenido */
@@ -2289,3 +2281,13 @@ svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
 }
 .fb.pri b{font-size:clamp(17px,min(5cqw,2.9vh),32px)}#app .finx .sub{font-size:clamp(17px,2.4vh,28px)}#app .stepbody .col.pt3{flex-direction:column}
 @media (min-width:600px) and (min-height:900px){#app .finx{width:min(86vw,680px);gap:2vh}#app .finx h2{font-size:clamp(44px,8vw,72px)}#app .finx .star-big svg{height:26vh}.fb{min-height:84px}.fb.pri{min-height:104px}.fb svg{width:56px;height:56px}.fb b{font-size:28px}.fb.pri b{font-size:36px}}
+/* ---------- cartel de arriba (24-12): islita y título en una sola sección, con fondo transparente para no cortar el cielo ---------- */
+#bar.con-cartel{gap:0;padding-bottom:10px}#bar.con-cartel #title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);flex:none}#bar.con-cartel #barSlot{flex:1;min-width:0;display:flex}#bar.con-cartel #btnVoice{margin-left:12px;flex:none}
+.cartel{display:flex;align-items:center;gap:10px;min-width:0;height:54px;padding:0 22px 0 4px;border-radius:99px;background:#ffffffa6;box-shadow:inset 0 0 0 2px #ffffff80;color:var(--violet-d);font-family:var(--font);text-align:left;transition:transform .12s,background .15s}
+div.cartel{padding-left:20px}.cartel b{font-weight:800;font-size:clamp(20px,2.6vw,30px);line-height:1.02;text-wrap:balance}.cartel.largo b{font-size:clamp(17px,2.4vw,28px)}
+.cartel .ci{flex:none;width:46px;height:46px;display:block}.cartel .ci svg{width:100%;height:100%;display:block;animation:llega .6s .1s cubic-bezier(.3,1.7,.5,1) backwards}@keyframes llega{0%{transform:scale(.6) rotate(-16deg)}}
+button.cartel:active{transform:scale(.97);background:#ffffffd9}@media (hover:hover) and (pointer:fine){button.cartel:hover{background:#ffffffd9}button.cartel:hover .ci svg{transform:rotate(-7deg) scale(1.06);transition:transform .2s}}
+#bar.con-flecha #btnBack{height:54px;width:50px;border-radius:99px 0 0 99px;background:#ffffffa6;box-shadow:inset 2px 0 0 #ffffff80,inset 0 2px 0 #ffffff80,inset 0 -2px 0 #ffffff80;flex:none}#bar.con-flecha #btnBack:active{transform:none;background:#ffffffd9}#bar.con-flecha #btnBack:hover{transform:none}
+#bar.con-flecha .cartel{border-radius:0 99px 99px 0;border-left:2px solid #5a3fe033;padding-left:10px;box-shadow:inset -2px 0 0 #ffffff80,inset 0 2px 0 #ffffff80,inset 0 -2px 0 #ffffff80}
+@media (min-width:600px) and (min-height:700px){.cartel,#bar.con-flecha #btnBack{height:66px}#bar.con-flecha #btnBack{width:60px}.cartel .ci{width:58px;height:58px}}
+@media (max-height:480px){.cartel,#bar.con-flecha #btnBack{height:44px}#bar.con-cartel{padding-bottom:4px}.cartel .ci{width:38px;height:38px}.cartel b,.cartel.largo b{font-size:18px}}

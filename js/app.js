@@ -759,15 +759,24 @@ function titleFor() {
     default: return 'Aprende con Poli';
   }
 }
+/* cartel de arriba en lecciones y juegos (dueña, 24-12, opción A «que parezca una sola sección»): la islita y el título son un solo botón que
+   vuelve a la isla; en las lecciones, la flecha (un paso atrás) es la primera parte del mismo cartel */
+function ponCartel() {
+  const F = FIG[cur.id], juego = ['game', 'build', 'paint', 'hunt'].includes(cur.name), on = (juego && F) || cur.name === 'lesson';
+  $('#bar').classList.toggle('con-cartel', !!on); $('#bar').classList.toggle('con-flecha', !!on && !juego);
+  if (!on) return;
+  if (juego) $('#btnBack').hidden = true;
+  const t = titleFor(), c = document.createElement(F ? 'button' : 'div'); c.className = 'cartel' + (t.length > 17 ? ' largo' : '');
+  c.innerHTML = `${F ? `<span class="ci">${isleSvg()}</span>` : ''}<b>${t}</b>`;
+  if (F) { c.setAttribute('aria-label', `${t}. Volver a la isla`); c.onclick = () => go('island', { id: F.id }); }
+  $('#barSlot').append(c);
+}
 function render() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stepBack = null;
   $('#btnBack').hidden = !backTarget();
-  /* en los juegos de una isla no se retrocede: el botón de arriba es la islita y lleva a la isla (dueña, 30-11, opción A).
+  /* en los juegos de una isla no se retrocede: arriba va el cartel con la islita, que lleva a la isla (dueña, 30-11 y 24-12).
      La flecha queda para «un paso atrás» (lecciones) y para volver a la pantalla anterior (mapa, premios…) */
-  const bb = $('#btnBack'), isleBtn = ['game', 'build', 'paint', 'hunt'].includes(cur.name) && FIG[cur.id] && typeof MG !== 'undefined';
-  if (!bb.dataset.arrow) bb.dataset.arrow = bb.innerHTML;
-  bb.innerHTML = isleBtn ? isleSvg() : bb.dataset.arrow; bb.classList.toggle('isle', !!isleBtn); bb.setAttribute('aria-label', isleBtn ? 'Volver a la isla' : 'Volver');
   $('#barSlot').innerHTML = ''; $('#barSlot2').innerHTML = '';
   $$('#app > .modal').forEach(m => m.remove());
   $('#app').classList.toggle('is-home', cur.name === 'welcome');
@@ -775,6 +784,7 @@ function render() {
   $('#app').classList.toggle('stage', ['lesson', 'game', 'challenge'].includes(cur.name) && STAGE_CH.includes(+curChapter()));
   $('#app').dataset.ch = curChapter() || ''; // para ajustes de un solo capítulo en css (por ejemplo, Patrones: data-ch="4")
   $('#title').textContent = titleFor();
+  ponCartel();
   setAction(null);
   refreshStars();
   scr().innerHTML = '';
@@ -1074,9 +1084,7 @@ function runSteps(steps, onFinish, accent) {
   const show = () => {
     stepBack = i > 0 ? () => { i--; show(); } : null;
     const s = steps[i];
-    const toIsle = cur.name === 'lesson' && FIG[cur.id] && typeof MG !== 'undefined';
-    const el = frame(`<div class="dots">${toIsle ? `<button class="isleback" aria-label="Volver a la isla">${isleSvg()}</button>` : ''}${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
-    if (toIsle) $('.isleback', el).onclick = () => { sfx.pop(); go('island', { id: cur.id }); };
+    const el = frame(`<div class="dots">${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
     setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i));

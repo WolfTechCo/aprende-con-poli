@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.11.0 — 2026-12-24
+**Cosas de la vida real en Gel y cartel con la islita** (respuestas de la dueña del 24-12, página «Estilo de la app»).
+- **`js/objetos.js` (nuevo):** los dibujos de `OBJ` y `OBJ3` rehechos en Gel. La figura que se enseña se ve exacta: de frente en 2D, en vista media en 3D.
+- **Objetos cambiados porque no se entendían:** lápiz de punta → cometa de seis lados; bolsita de té → puzle de pirámide; pisapapeles → pirámide de vidrio; adorno → caja sorpresa; prisma de cristal → calendario de mesa. Los identificadores no cambian.
+- **Bandera:** sale una distinta cada vez que se abre la app (Chile, Perú, Japón, Francia, Colombia o Alemania).
+- **Cartel de arriba** (`ponCartel`): la islita y el título son un solo botón que vuelve a la isla, con fondo transparente. En las lecciones, la flecha es la primera parte del mismo cartel, y la islita sale de la fila de puntitos.
+
 ## 3.10.1 — 2026-12-24 (archivos v94)
 **Un color por significado y menos cosas arriba** (respuestas de la dueña del 24-12, página «Estilo de la app»).
 - **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. Se quitaron `btn.green` y `btn.gold`: el verde queda para «correcto» y el dorado para premios.
