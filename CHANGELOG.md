@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.9.1 — 2026-12-24
+**Revisión de los dibujos nuevos** (dueña: «que revises el diseño de los objetos nuevos y te des cuenta cuales están mal»). Mirados uno por uno en grande:
+- **Cintas** de tela, con puntas en V y borde cosido (parecían barras); lo que sobra se aclara en su color, sin ensuciarse.
+- **Reloj:** las agujas ya no tapan el 12 ni el 6, y la corta se ve aunque queden una sobre otra (12:00).
+- **Línea punteada:** llega justo de punta a punta (`BORDE`); el lápiz se mide acostado.
+- **Arreglos:** tronco del árbol, puerta del bus, almohada de la cama, cordones de la zapatilla, funda de la goma, punta del plátano, dorso de la mano, «cm» de la regla, texto de la huincha e ícono de «Problemas».
+- Herramienta nueva `lamina-dibujos.js`.
+
 ## 3.9.0 — 2026-12-24 (archivos v89)
 **Cierre de Medición** (dueña, 24-12: las cintas como cierre, «ya que ayuda a aplicar varios tópicos»).
 - **Juego «Problemas»** (`g3`, `extra: true`) en Centímetros y metros: las mismas dos cintas en tres preguntas (cuál es más larga, cuánto más mide, cuánto miden juntas), «¿Quién tiene razón?» y estimar. Es **extra**: no suma estrella ni cambia las islas ya completas.

@@ -46,6 +46,7 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Se muestra solo lo que se pregunta:** el dibujo tiene que coincidir con la pregunta. Al medir algo, va esa cosa sola, con una línea punteada en lo que se mide (`MO.cota`); si se agrega algo, tiene que ayudar a responder. Ejemplo (02-12 y 24-12): la niña y el metro al lado de la puerta no funcionaron, porque eran tres medidas distintas para una sola pregunta.
 - **La misma cosa, del mismo color** en la pregunta y en la respuesta. Lo que se compara va **a escala**.
 - Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
+- **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
 
 ## 5. Cómo funciona

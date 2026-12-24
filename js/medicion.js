@@ -103,10 +103,10 @@ const MD = (() => {
     for (let i = 1; i <= 12; i++) { const [x, y] = xy(i * 30, RZ - 15);
       g += (marca === i ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12.5" fill="#ffe28a" stroke="#e09a00" stroke-width="2"/>` : '') + `<path d="M${pt(i * 30, RZ - 2)}L${pt(i * 30, RZ - 6)}" stroke="#2b2d6e" stroke-width="2.2"/>` + T(x.toFixed(1), (y + 6.2).toFixed(1), 18, i, '#2b2d6e'); }
     /* aguja con punta de flecha y borde blanco (se separa de los números) */
-    const aguja = (k, d, L, w, c) => sin.includes(k) ? '' : `<g class="ag${k}" transform="rotate(${d} 100 100)"><path d="M${100 - w / 2} 111V${100 - L + 13}H${100 - w - 2}L100 ${100 - L - 5}L${100 + w + 2} ${100 - L + 13}H${100 + w / 2}V111Q100 115 ${100 - w / 2} 111Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke"/></g>`;
-    g += aguja('h', (h % 12) * 30 + mi / 2, 38, 8.5, '#6a45f0') + aguja('m', mi * 6, 56, 5.6, '#c2500c') + '<circle cx="100" cy="100" r="7" fill="#ffc233" stroke="#e09a00" stroke-width="2"/>';
+    const aguja = (k, d, L, w, c) => sin.includes(k) ? '' : `<g class="ag${k}" transform="rotate(${d} 100 100)"><path d="M${100 - w / 2} 100V${100 - L + 11}H${100 - w / 2 - 5}L100 ${100 - L - 5}L${100 + w / 2 + 5} ${100 - L + 11}H${100 + w / 2}V100Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke"/></g>`;
+    g += aguja('h', (h % 12) * 30 + mi / 2, 32, 11, '#6a45f0') + aguja('m', mi * 6, 48, 4.8, '#c2500c') + '<circle cx="100" cy="100" r="7" fill="#ffc233" stroke="#e09a00" stroke-width="2"/>';
     if (tap) for (let i = 1; i <= 12; i++) { const [x, y] = xy(i * 30, RZ - 14); g += `<circle class="nt" data-n="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="transparent"/>`; }
-    return svg(208, 234, g, 'ana ' + cls, -4, -32);
+    return svg(208, 238, g, 'ana ' + cls, -4, -32);
   }
 
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
@@ -181,7 +181,7 @@ const MD = (() => {
   /* ---------- regla en centímetros ----------
      cm: largo de la regla; obj: { k, from, len } objeto apoyado (desde la marca «from» y de «len» cm). U = unidades por cm */
   function ruler(cm, { obj = null, U = 24, col = 'amarillo', show = true, tap = false, seg = false } = {}) {
-    const W = cm * U + 50, X0 = 14, Y = obj ? 34 : 6;
+    const W = cm * U + (cm > 9 ? 56 : 50), X0 = 14, Y = obj ? 34 : 6; // con dos cifras, más espacio antes de «cm»
     let g = obj ? `<g class="mobj" transform="translate(${X0 + obj.from * U} 16)">${LONG[obj.k](obj.len * U, obj.c)}</g>`
       + `<path d="M${X0 + obj.from * U} 28V${Y + 4}M${X0 + (obj.from + obj.len) * U} 28V${Y + 4}" stroke="${PAL.rojo[1]}" stroke-width="1.6" stroke-dasharray="3 2"/>` : '';
     g += `<rect x="2" y="${Y + 4}" width="${W - 4}" height="44" rx="9" fill="${PAL[col][3]}" opacity=".3"/>` + gel(R(2, Y, W - 4, 44, 9), col, 1.6) + arc(`M10 ${Y + 6}H${W * .4}`, 2.4, .6);
@@ -199,13 +199,16 @@ const MD = (() => {
   /* ---------- dos cintas sobre la regla (cierre de Medición; dueña, 24-12) ----------
      a y b: [largo, color]. Cada una con su raya hasta la regla. sobra: marca lo que la larga mide de más · junta: una a continuación de la otra */
   function cintas(a, b, { sobra = '', junta = false } = {}) {
-    const [la, ca] = a, [lb, cb] = b, n = junta ? la + lb + 1 : Math.max(la, lb) + 2, U = junta ? 22 : 34, W = n * U + 50, X = 14, H = junta ? 62 : 122, V = H + 58;
-    const cin = (x, y, L, c) => `<g transform="translate(${x} ${y})">${gel(R(0, 0, L * U, 46, 7), c, 1.6)}${arc(`M9 10H${L * U - 12}`, 2.4, .6)}</g>`;
+    const [la, ca] = a, [lb, cb] = b, n = junta ? la + lb + 1 : Math.max(la, lb) + 2, U = junta ? 22 : 34, W = n * U + (n > 9 ? 56 : 50), X = 14, H = junta ? 62 : 122, V = H + 58;
+    /* cinta de tela: puntas en V (las puntas llegan justo al largo), borde cosido y pliegues suaves. En «juntas», el lado que se une va recto */
+    const cin = (x, y, L, c, izq = true, der = true) => { const w = L * U, v = Math.min(13, w * .16), d = `M0 0H${w}${der ? `L${w - v} 23L${w} 46` : 'V46'}H0${izq ? `L${v} 23Z` : 'Z'}`, id = `ci${c}${izq ? 1 : 0}${der ? 1 : 0}${L}`;
+      return `<g transform="translate(${x} ${y})"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${PAL[c][1]}"/><g clip-path="url(#${id})"><rect y="0" width="${w}" height="8.5" fill="${PAL[c][2]}" opacity=".8"/><rect y="37.5" width="${w}" height="8.5" fill="${PAL[c][2]}" opacity=".8"/>`
+        + `<path d="M0 8.5H${w}M0 37.5H${w}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" opacity=".85"/><path d="M0 17H${w}" stroke="#fff" stroke-width="5" opacity=".28"/></g><path d="${d}" fill="none" stroke="${PAL[c][3]}" stroke-width="1.8" stroke-linejoin="round"/></g>`; };
     const raya = (x, y, c) => `<path d="M${x} ${y}V${H + 2}" stroke="${PAL[c][3]}" stroke-width="2" stroke-dasharray="4 3"/>`;
-    let g = junta ? cin(X, 8, la, ca) + cin(X + la * U, 8, lb, cb) + raya(X + (la + lb) * U, 54, cb)
+    let g = junta ? cin(X, 8, la, ca, true, false) + cin(X + la * U, 8, lb, cb, false, true) + raya(X + (la + lb) * U, 54, cb)
       : raya(X + la * U, 54, ca) + raya(X + lb * U, 112, cb) + cin(X, 8, la, ca) + cin(X, 66, lb, cb);
     if (sobra) { const lo = Math.min(la, lb), hi = Math.max(la, lb), arriba = la > lb;
-      g += `<rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="#ffe28a" opacity=".6"/><rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="none" stroke="#b36b00" stroke-width="3" stroke-dasharray="6 4"/>`
+      g += `<rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="#fff" opacity=".5"/><rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="none" stroke="#b36b00" stroke-width="3" stroke-dasharray="6 4"/>`
         + T(X + (lo + hi) / 2 * U, arriba ? 98 : 42, 27, sobra, '#7a4a00'); }
     return svg(W, V, g + `<g transform="translate(0 ${H})">${ruler(n, { U }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`, 'rul cin2');
   }
@@ -277,7 +280,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, ana, pad, ruler, cintas, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, ana, pad, ruler, cintas, LONG, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
@@ -741,7 +744,7 @@ const MEICON = {
   mobjeto: w => `<rect x="10" y="26" width="80" height="16" rx="8" fill="${w ? '#fff' : '#9b6bff'}" stroke="${w ? '#fff' : '#7447e0'}" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<rect x="${12 + i * 20}" y="58" width="16" height="10" rx="5" fill="none" stroke="${w ? '#fff' : ['#ff8cbf', '#5fb0ff', '#ffd23c', '#5fd6b0'][i]}" stroke-width="4"/>`).join('') + `<path d="M10 48V74M90 48V74" stroke="${w ? '#fff' : '#ff4d64'}" stroke-width="3" stroke-dasharray="4 3"/>`,
   mcm: w => `<rect x="6" y="34" width="88" height="32" rx="8" fill="${w ? 'rgba(255,255,255,.25)' : '#ffd23c'}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${14 + i * 9} 34v${i % 2 ? 7 : 13}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="3"/>`).join('') + `<text x="50" y="62" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="15" fill="${w ? '#fff' : '#a87200'}">cm</text>`,
 };
-MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g3: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="5" rx="1.6" fill="#ff6fae"/><rect x="2" y="13" width="12" height="5" rx="1.6" fill="#4ea8ff"/><path d="M14 11.5v8M22 11.5v8" stroke="#8a5a00" stroke-width="1.4" stroke-dasharray="2 1.4"/></svg>`, g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
+MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g3: `<svg viewBox="0 0 100 100"><path d="M6 20H94L84 34L94 48H6L16 34Z" fill="#ff8dbb" stroke="#c2185b" stroke-width="5" stroke-linejoin="round"/><path d="M6 58H60L50 72L60 86H6L16 72Z" fill="#6cb8ff" stroke="#1f5fc4" stroke-width="5" stroke-linejoin="round"/><text x="79" y="86" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="40" fill="#6a45f0">?</text></svg>`, g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
 const _numIconMed = numIcon;
 numIcon = (id, white) => MEICON[id] ? `<svg viewBox="0 0 100 100">${MEICON[id](white)}</svg>` : _numIconMed(id, white);
 CH[6] = {
