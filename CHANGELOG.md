@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.11.2 — 2026-12-24
+## 3.11.2 — 2026-12-24 (archivos v97)
 - **Patito:** el ojo de atrás se separa del borde de la cabeza.
 - **Revisión nueva:** `node docs/pruebas-pantallas/lamina-dibujos.js ojos` avisa si un ojo toca o cruza el borde del cuerpo en cualquier dibujo de la app.
 
