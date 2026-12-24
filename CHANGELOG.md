@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.10.0 — 2026-12-24
+**Practicar mejor** (bloque 3; ideas de la dueña del 30-11, bocetos aprobados el 24-12).
+- **Pantalla final común** (`finJuego`) en todos los capítulos: «Practicar lo que me costó» (solo si hubo errores: las mismas clases de pregunta, con otros datos), «Jugar otra vez» y «Volver a la isla». La estrella ya ganada no cambia. Sin el verde oscuro («desentona»).
+- **Lecciones de Patrones que se tocan** (`stepPartes`): cada parte que se repite y cada torre que crece.
+- **Formas distintas de responder:** tocar el dígito que vale (`vtoca`), encontrar la ficha que está mal (`pc_toca`, `pf_toca`) y poner cosas en cada plato (`ms_arma`): cada toque suma una, y Poli lo dice y las cuenta.
+- `choice` acepta interacciones propias (`tap.monta`).
+
 ## 3.9.3 — 2026-12-24 (archivos v92)
 Pantallas pulidas (bloque 5, lo que no necesitaba decisión):
 - **«Arma el patrón» y «Arma la secuencia»** (pendiente 2): sin el título repetido y con las fichas más grandes en todas las pantallas; en celular de pie, las seis casillas en una sola fila.

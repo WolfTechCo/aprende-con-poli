@@ -29,12 +29,12 @@ function buildRound(body, r, onDone) {
   });
 }
 /* juego de 5 rondas de armar, con barra de avance (como quizGame) */
-function buildGame(F, k, mk, msg) {
-  const rs = Array.from({ length: 5 }, () => freshQ(() => { const r = mk(); r.opts = [{ ok: true, html: r.slots.map(x => x.key).join() }]; return r; })), res = []; // opts: para que freshQ no repita rondas
+function buildGame(F, k, mk, msg, n = 5, repaso = false) {
+  const rs = Array.from({ length: n }, () => freshQ(() => { const r = mk(); r.opts = [{ ok: true, html: r.slots.map(x => x.key).join() }]; return r; })), res = []; // opts: para que freshQ no repita rondas
   let qi = 0;
   const show = () => {
     const el = frame(`${progressBar(rs.length, qi, res)}<div class="stepbody"></div>`);
-    buildRound($('.stepbody', el), rs[qi], first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < rs.length ? show() : gameDone(F, k, msg); }, el); });
+    buildRound($('.stepbody', el), rs[qi], first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < rs.length ? show() : gameDone(F, k, msg, { res, repaso, prac: () => buildGame(F, k, mk, 'Practicaste lo que te costó', res.filter(x => x === false).length, true) }); }, el); });
     poli.say(vozQ(rs[qi]));
   };
   show();

@@ -141,6 +141,13 @@ const NQ = {
     };
   },
   /* ¿cuánto vale el dígito? */
+  /* tocar el dígito en el número (formas distintas de responder, 24-12) */
+  vtoca() {
+    const D = pick([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), n = D[0] * 100 + D[1] * 10 + D[2], i = rnd(0, 2), P = [100, 10, 1], v = D[i] * P[i], L = ['las centenas', 'las decenas', 'las unidades'];
+    return { prompt: `Toca el dígito que vale ${v}`, voice: `En el número ${n}, ¿cuál dígito vale ${v}? Tócalo.`, shape: `<div class="numt">${D.map((d, k) => `<button data-k="${k}">${d}</button>`).join('')}</div>`,
+      opts: D.map((d, k) => ({ html: d, ok: k === i, say: '', hint: '' })),
+      tap: { sel: '.numt button', val: e => +e.dataset.k, ans: i, label: 'Toca un dígito del número', say: `¡Sí! El ${D[i]} está en ${L[i]}: vale ${v}.`, hint: k => `El ${D[k]} está en ${L[k]}: ahí vale ${D[k] * P[k]}.` } };
+  },
   value() {
     const D = pick(DIG9, 3), n = n3(D), i = rnd(0, 2), dig = D[i], val = dig * [100, 10, 1][i];
     return {
@@ -315,17 +322,35 @@ function islandNum(F) {
 /* ---------- motor de juegos ---------- */
 function viewGame() { const F = FIG[cur.id]; NUMGAME[F.id][cur.k](F); }
 const progressBar = (n, i, res = []) => `<div class="progress">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? (res[k] === false ? 'meh' : 'ok') : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
-function gameDone(F, k, msg) {
+/* ---------- pantalla final, la misma en todos los capítulos (idea de la dueña, 30-11 y 24-12) ----------
+   F: isla · sub: el mensaje · res: aciertos a la primera · otra: jugar otra vez · prac: practicar lo que costó (solo si hubo errores).
+   Un botón grande con lo que más conviene y dos chicos; sin errores, el grande es volver a la isla */
+const ICO_FIN = {
+  prac: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><circle cx="20" cy="20" r="14" fill="none" stroke="#ff4d64" stroke-width="4.6"/><circle cx="20" cy="20" r="6.4" fill="none" stroke="#ff4d64" stroke-width="4"/><circle cx="20" cy="20" r="2" fill="#ff4d64"/></svg>',
+  otra: '<svg viewBox="0 0 40 40"><path d="M31 13A14 14 0 1 0 34 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M34 5v11H23z" fill="currentColor"/></svg>',
+};
+function finJuego({ F, tit = '¡Juego completo!', sub, res = [], otra, prac }) {
+  const mal = res.filter(x => x === false).length, n = res.length, bot = (k, ico, t, cls) => `<button class="fb ${cls}" data-f="${k}">${ico}<b>${t}</b></button>`;
+  const O = bot('otra', ICO_FIN.otra, 'Jugar otra vez', ''), V = c => bot('isla', isleSvg(), 'Volver a la isla', c);
+  const el = frame(`${n ? progressBar(n, n, res) : ''}<div class="stepbody"><div class="col trophy finx"><h2>${tit}</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${sub}</span>${n ? `<span class="fpri">${mal ? `${n - mal} de ${n} a la primera` : `¡Las ${n} a la primera!`}</span>` : ''}
+    <div class="fbs">${mal && prac ? `${bot('prac', ICO_FIN.prac, 'Practicar lo que me costó', 'pri')}<div class="chi">${O}${V('')}</div>` : `${V('pri')}${O}`}</div></div></div>`);
+  el.style.setProperty('--d', F.d); setAction(null);
+  const H = { prac, otra, isla: () => go('island', { id: F.id }) };
+  $$('.fb', el).forEach(b => b.onclick = () => { sfx.pop(); H[b.dataset.f](); });
+}
+function gameDone(F, k, msg, { res = [], prac = null, repaso = false } = {}) {
   /* juego «extra»: no suma estrella ni cambia la isla ya completa (lo ganado nunca se pierde: las 3 estrellas y el sticker siguen) */
   const extra = F.acts.find(a => a.k === k)?.extra, fresh = extra ? false : award(k, F.id);
   if (extra && !prog(F.id)[k]) { prog(F.id)[k] = true; persist(); }
+  const mal = res.filter(x => x === false).length;
   sfx.win(); confetti(120);
-  frame(`<div class="stepbody"><div class="col trophy"><h2>¡Juego completo!</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${msg}</span></div></div>`).style.setProperty('--d', F.d);
-  setAction('¡Listo!', () => go('island', { id: F.id }), true, 'green');
-  poli.cheer(`¡Muy bien, ${save.name}! ${fresh ? 'Ganaste una estrella.' : '¡Lo lograste otra vez!'}`);
+  finJuego({ F, tit: repaso ? '¡Práctica lista!' : undefined, sub: msg, res, prac: mal ? prac : null, otra: () => go('game', { id: F.id, k }) });
+  poli.cheer(`¡Muy bien, ${save.name}! ${fresh ? 'Ganaste una estrella. ' : ''}${mal && prac ? (mal === 1 ? 'Una te costó un poquito. ¿La practicamos?' : `${cap(mal === 2 ? 'dos' : NUM[mal] || String(mal))} te costaron un poquito. ¿Las practicamos?`) : fresh ? '' : repaso ? '¡Ahora ya te sale!' : '¡Lo lograste otra vez!'}`.trim());
 }
 /* serie de preguntas con barra de avance; la explicación se escucha completa antes de pasar */
-function quizGame(F, k, gens, msg) {
+/* al final se puede practicar lo que costó: las mismas clases de pregunta que fallaron, con otros datos (g.otra: otra versión, si la
+   pregunta depende de un problema compartido) */
+function quizGame(F, k, gens, msg, repaso = false) {
   const qs = gens.map(g => freshQ(g)), res = [];
   let qi = 0;
   const show = () => {
@@ -333,7 +358,7 @@ function quizGame(F, k, gens, msg) {
     const el = frame(`${progressBar(qs.length, qi, res)}<div class="stepbody"></div>`);
     choice($('.stepbody', el), {
       ...qArgs(q),
-      onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg); }, el); },
+      onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg, { res, repaso, prac: () => quizGame(F, k, gens.filter((_, i) => res[i] === false).map(g => g.otra || g), 'Practicaste lo que te costó', true) }); }, el); },
     });
     poli.say(vozQ(q));
   };
@@ -712,7 +737,7 @@ const NUMLESSON = { udc: lessonUDC, valor: lessonValor, nota: lessonNota, tabla:
 const NUMGAME = {
   udc: { g1: gameBuild, g2: F => quizGame(F, 'g2', [() => NQ.blocks('mat'), () => NQ.blocks('mat'), () => NQ.blocks('loose'), () => NQ.blocks('loose'), () => NQ.blocks('canje')], '¡Descubriste todos los números!') },
   valor: {
-    g1: F => quizGame(F, 'g1', [NQ.value, NQ.place, NQ.which, NQ.value, NQ.place, NQ.which], '¡Ya sabes cuánto vale cada dígito!'),
+    g1: F => quizGame(F, 'g1', [NQ.value, NQ.vtoca, NQ.which, NQ.place, NQ.vtoca, NQ.which], '¡Ya sabes cuánto vale cada dígito!'),
     g2: F => quizGame(F, 'g2', [() => NQ.sum(false), NQ.missing, () => NQ.sum(true), NQ.missing, () => NQ.sum(false)], '¡Separaste y juntaste todos los números!'),
   },
   nota: {

@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://127.0.0.1:8766/'); await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
-    const keys = Object.keys(N_TOPIC).filter(k => /^m[s2e5]_|^(ca|fe|re|ti|ob|cm|pk|pn|pe)_/.test(k)), out = {};
+    const keys = Object.keys(N_TOPIC).filter(k => /^m[s2e5]_|^p[cf]_|^vtoca$|^(ca|fe|re|ti|ob|cm|pk|pn|pe)_/.test(k)), out = {};
     const twoOk = new Set(['re_ampm', 'cm_um', 'cm_metro', 'ob_comp', 'pn_crece', 'pe_mira', 'pe_kg', 'pe_estima', 'cm_aprox', 'cm_clar']); // preguntas de 2 opciones (AM o PM, cm o m, más o menos de 1 metro, cuál de los dos)
     const txt = h => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     for (const k of keys) {

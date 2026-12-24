@@ -9,7 +9,7 @@ const TOPICS = [
   { id: 'poli', ch: 1, name: 'Polígonos', learned: () => !!prog('intro').lesson, gen: () => makeQuestion(pick(CH[1].types, 1)[0]) },
   { id: 'fig3d', ch: 2, name: 'Figuras 2D y 3D', learned: () => !!prog('intro3d').lesson, gen: () => makeQuestion(pick(CH[2].types, 1)[0]) },
   { id: 'udc', ch: 3, gen: () => NQ.blocks(pick(['mat', 'loose', 'canje'], 1)[0]) },
-  { id: 'valor', ch: 3, gen: () => pick([NQ.value, NQ.place, NQ.which, NQ.sum, NQ.missing], 1)[0]() },
+  { id: 'valor', ch: 3, gen: () => pick([NQ.value, NQ.vtoca, NQ.place, NQ.which, NQ.sum, NQ.missing], 1)[0]() },
   { id: 'nota', ch: 3, gen: () => pick([() => NQ.nota(rnd(0, 3)), NQ.notaRev], 1)[0]() },
   { id: 'tabla', ch: 3, gen: () => NQ.table() },
   { id: 'secu', ch: 3, gen: () => pick([NQ.next, () => NQ.rule()], 1)[0]() },

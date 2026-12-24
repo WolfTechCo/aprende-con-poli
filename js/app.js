@@ -1134,6 +1134,7 @@ function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null,
   let missed = false, solved = false;
   const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };
   const miss = hint => { missed = true; sfx.bad(); if (hintFx) hintFx(body); poli.oops(hint || 'Casi. ¡Inténtalo otra vez!'); };
+  if (tap?.monta) return tap.monta(body, win, miss); // interacción propia (por ejemplo, poner frutillas en los platos)
   if (tap) {
     /* tap.pasos: se toca en dos o más pasos (poner las agujas): cada paso tiene su respuesta y lo que cambia al acertar */
     if (tap.pasos) tap.fase = 0;
@@ -1459,7 +1460,7 @@ function viewPaint() {
     $('#res').innerHTML = `<div class="big-name">¡${cap(B.name)}!</div><span class="chip">${cap(facesSentence(B))}</span>`;
     sfx.win(); confetti(80); award('paint', B.id);
     poli.cheer(`¡Pintaste todas! ${cap(nm)} tiene ${facesSentence(B)}.`);
-    setAction('¡Listo!', () => go('island', { id: B.id }), true, 'green');
+    setAction('¡Listo!', () => finJuego({ F: B, sub: cap(facesSentence(B)), otra: () => go('paint', { id: B.id }) }));
   };
   poli.say(`Pinta todas las ${word} ${del(B)}. Cada tipo de cara tiene su color. ¡No olvides las de atrás!`);
 }
@@ -1491,7 +1492,7 @@ function viewHunt() {
       const left = good.length - found;
       if (!left) {
         track(is3 ? 'fig3d' : 'poli', !missed);
-        setTimeout(() => { confetti(); sfx.win(); award('hunt', F.id); poli.cheer(`¡Los encontraste todos, ${save.name}!`); setAction('¡Listo!', () => go('island', { id: F.id }), true, 'green'); }, 400);
+        setTimeout(() => { confetti(); sfx.win(); award('hunt', F.id); poli.cheer(`¡Los encontraste todos, ${save.name}!`); setAction('¡Listo!', () => finJuego({ F, sub: '¡Los encontraste todos!', otra: () => go('hunt', { id: F.id }) })); }, 400);
       } else if (left === 1) poli.cheer('¡Falta uno!');
     } else {
       missed = true; c.classList.remove('wrong'); void c.offsetWidth; c.classList.add('wrong'); sfx.bad();

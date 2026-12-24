@@ -162,20 +162,41 @@ function lessonIntroPat() {
     doneStep('intro4', '¡Muy bien!', 'Se abre la isla de los patrones de colores', `¡Genial, ${save.name}! Ya sabes qué es un patrón.`),
   ], () => go('map'), '#1b9f72');
 }
+/* tocar cada parte que se repite, en orden (idea de la dueña, 30-11: lecciones que se tocan): la que toca lleva borde punteado; al tocarla
+   queda en verde con su cuenta. partes: [html] · dice(i): lo que dice Poli al tocar la parte i */
+function stepPartes(b, c, tit, partes, dice, etq) {
+  b.innerHTML = `<div class="col pt3"><h2>${tit}</h2><div class="fil">${partes.map((h, i) => `<button class="gru ${i ? '' : 'toca'}" data-i="${i}" aria-label="Parte ${i + 1}">${h}</button>`).join('')}</div></div>`;
+  let i = 0;
+  $$('.gru', b).forEach(g => g.onclick = () => {
+    if (+g.dataset.i !== i) { if (+g.dataset.i > i) poli.oops('Toca la que está marcada.'); return; }
+    g.classList.remove('toca'); g.classList.add('ok'); g.insertAdjacentHTML('beforeend', `<em>${etq(i)}</em>`); sfx.tap(i + 1); poli.cheer(dice(i)); i++;
+    const nx = $$('.gru', b)[i]; nx ? nx.classList.add('toca') : (sfx.ok(), c.unlock());
+  });
+}
+const fichas = u => u.map(t => tokSvg(t, 48)).join(''), VECES = i => i ? `${i + 1} veces` : '1 vez';
+/* una ficha está mal: se toca en la fila */
+function tocaMalQ(kind) {
+  const u = patUnit(kind), n = u.length > 3 ? 8 : u.length === 3 ? 9 : 8, row = Array.from({ length: n }, (_, i) => u[i % u.length]), j = rnd(u.length, n - 1), bien = row[j]; row[j] = foreign(u, kind, 1)[0];
+  return { prompt: 'Una ficha está mal: tócala', voice: `Se repite ${unitSay(u)}. ¿Cuál ficha no sigue el patrón?`, shape: `<div class="nshape"><div class="fil una">${row.map((t, i) => `<button class="fch" data-i="${i}" aria-label="Ficha ${i + 1}">${tokSvg(t, 48)}</button>`).join('')}</div></div>`,
+    opts: [j, (j + 1) % n, (j + 2) % n].map((i, k) => ({ html: i + 1, ok: !k, say: '', hint: '' })),
+    tap: { sel: '.fch', val: e => +e.dataset.i, ans: j, label: 'Toca la ficha en la fila', say: `¡Sí! Ahí iba ${kind === 'c' ? 'el' : 'la ficha'} ${tokName(bien)}.`, hint: () => `Esa está bien. Di en voz baja: ${unitSay(u)}, y mira cuál no calza.` } };
+}
+Object.assign(NQ, { pc_toca: () => tocaMalQ('c'), pf_toca: () => tocaMalQ('f') });
+Object.assign(N_TOPIC, { pc_toca: 'pcolor', pf_toca: 'pfigura' });
 NUMLESSON.pcolor = F => runSteps([
-  { say: 'Los colores pueden hacer patrones. Mira: rojo, rojo, azul… y otra vez rojo, rojo, azul.', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq([EX.c[0], EX.c[0], EX.c[1]], 6))}<h2>Rojo, rojo, azul</h2><span class="sub">Esa parte se repite</span></div>` },
+  { gate: true, say: 'Mira la parte marcada: rojo, rojo, azul. Tócala.', render: (b, c) => stepPartes(b, c, '¿Qué se repite?', Array(3).fill(fichas([EX.c[0], EX.c[0], EX.c[1]])), i => i < 2 ? '¡Eso! Otra vez rojo, rojo, azul. Toca la que sigue.' : '¡Rojo, rojo, azul se repite 3 veces! Eso es un patrón.', VECES) },
   askStepV('', NQ.pc_next),
   askStepV('Ahora busca lo que se repite.', NQ.pc_core),
   doneStep(F.id, '¡Lección completa!', 'Los colores también hacen patrones', `¡Lo lograste, ${save.name}! Ya sabes seguir patrones de colores.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pfigura = F => runSteps([
-  { say: 'Las figuras también hacen patrones. Mira: círculo, triángulo, círculo, triángulo…', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.f, 6))}<h2>Círculo, triángulo</h2><span class="sub">Se repiten una y otra vez</span></div>` },
+  { gate: true, say: 'Las figuras también hacen patrones. Toca la parte marcada: círculo, triángulo.', render: (b, c) => stepPartes(b, c, '¿Qué se repite?', Array(3).fill(fichas(EX.f)), i => i < 2 ? '¡Eso! Otra vez círculo, triángulo. Toca la que sigue.' : '¡Círculo, triángulo se repite 3 veces!', VECES) },
   askStepV('', NQ.pf_next),
   askStepV('Ahora completa el patrón.', NQ.pf_miss),
   doneStep(F.id, '¡Lección completa!', 'Las figuras también hacen patrones', `¡Muy bien, ${save.name}! Ya sabes seguir patrones de figuras.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pcrece = F => runSteps([
-  { say: 'Hay patrones que crecen. Esta torre tiene un cubo, la siguiente 2 y la siguiente 3. ¡Cada una tiene un cubo más!', render: b => b.innerHTML = `<div class="col">${towerSvg([1, 2, 3])}<h2>1, 2, 3… ¡un cubo más cada vez!</h2><span class="sub">Así crece este patrón</span></div>` },
+  { gate: true, say: 'Hay patrones que crecen. Toca la primera torre: tiene un cubo.', render: (b, c) => stepPartes(b, c, '¡Un cubo más cada vez!', [1, 2, 3, 4].map(n => towerSvg([n])), i => ['Un cubo. Toca la que sigue.', 'Dos cubos: uno más.', 'Tres cubos: uno más.', '¡Cuatro cubos! Cada torre tiene un cubo más.'][i], i => i ? '+1' : '1') },
   askStepV('', NQ.pg_next),
   askStepV('Ahora la torre que falta.', NQ.pg_miss),
   doneStep(F.id, '¡Lección completa!', 'Los patrones también pueden crecer', `¡Excelente, ${save.name}! Ya sabes seguir patrones que crecen.`),
@@ -184,11 +205,11 @@ NUMLESSON.pcrece = F => runSteps([
 /* ---------- juegos ---------- */
 NUMGAME.pcolor = {
   g1: F => quizGame(F, 'g1', [NQ.pc_next, NQ.pc_next, NQ.pc_next, NQ.pc_next, NQ.pc_next], '¡Seguiste todos los patrones de colores!'),
-  g2: F => quizGame(F, 'g2', [NQ.pc_miss, NQ.pc_core, NQ.pc_miss, NQ.pc_core, NQ.pc_miss], '¡Completaste todos los patrones!'),
+  g2: F => quizGame(F, 'g2', [NQ.pc_miss, NQ.pc_core, NQ.pc_toca, NQ.pc_miss, NQ.pc_toca], '¡Completaste todos los patrones!'),
 };
 NUMGAME.pfigura = {
   g1: F => quizGame(F, 'g1', [NQ.pf_next, NQ.pf_next, NQ.pf_next, NQ.pf_next, NQ.pf_next], '¡Seguiste todos los patrones de figuras!'),
-  g2: F => quizGame(F, 'g2', [NQ.pf_miss, NQ.pf_core, NQ.pf_miss, NQ.pf_core, NQ.pf_miss], '¡Completaste todos los patrones!'),
+  g2: F => quizGame(F, 'g2', [NQ.pf_miss, NQ.pf_core, NQ.pf_toca, NQ.pf_miss, NQ.pf_toca], '¡Completaste todos los patrones!'),
 };
 NUMGAME.pcrece = {
   g1: F => quizGame(F, 'g1', [NQ.pg_next, NQ.pg_next, NQ.pg_next, NQ.pg_next, NQ.pg_next], '¡Seguiste todas las torres!'),
@@ -198,6 +219,6 @@ NUMGAME.pcrece = {
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 for (const T of PATS) {
   const topic = { id: T.id, ch: 4, name: T.title, learned: () => !!prog(T.id).lesson,
-    gen: () => ({ pcolor: () => pick([NQ.pc_next, NQ.pc_miss, NQ.pc_core], 1)[0](), pfigura: () => pick([NQ.pf_next, NQ.pf_miss, NQ.pf_core], 1)[0](), pcrece: () => pick([NQ.pg_next, NQ.pg_miss], 1)[0]() })[T.id]() };
+    gen: () => ({ pcolor: () => pick([NQ.pc_next, NQ.pc_miss, NQ.pc_core, NQ.pc_toca], 1)[0](), pfigura: () => pick([NQ.pf_next, NQ.pf_miss, NQ.pf_core, NQ.pf_toca], 1)[0](), pcrece: () => pick([NQ.pg_next, NQ.pg_miss], 1)[0]() })[T.id]() };
   TOPICS.push(topic); TOP[T.id] = topic;
 }

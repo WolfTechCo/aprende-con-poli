@@ -147,6 +147,8 @@ async function revisarTamano(browser, dn, caps) {
       await rec(`q-${k}`, { armada: !real });
     }
     await p.evaluate(n => go('challenge', { ch: n }), ch); await rec(`c${ch}-desafio`);
+    /* pantalla final de los juegos, con errores y sin errores */
+    for (const [n, res] of [['fin-practicar', [true, false, true, false, true]], ['fin-perfecto', [true, true, true, true, true]]]) { await p.evaluate(([id, res]) => { go('island', { id }); finJuego({ F: FIG[id], sub: '¡Encontraste todos los números!', res, prac() { }, otra() { } }); }, [C.figs[0].id, res]); await rec(`c${ch}-${n}`); }
   }
   await ctx.close();
   return res;

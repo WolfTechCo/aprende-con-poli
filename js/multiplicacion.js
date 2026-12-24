@@ -252,6 +252,17 @@ const prodOpts = (g, n, say, hint) => mOpts(g * n, [g * n + n, g * n - n, g + n,
 const unequal = (g, n) => { // g grupos casi iguales, uno distinto (siempre se nota)
   const s = Array(g).fill(n), i = rnd(0, g - 1); s[i] = n + (n > 2 && Math.random() < .5 ? -rnd(1, n - 1) : rnd(1, 2)); return s; };
 
+/* poner las cosas: cada toque en un plato suma UNA y Poli la cuenta; al llegar, el plato queda en verde (24-12; la dueña preguntó cómo se
+   explica: se dice en la pregunta y en la etiqueta) */
+function armaQ() {
+  const th = pick(MTH, 1)[0], g = rnd(2, 4), n = rnd(2, 5), una = `${th.f ? 'una' : 'un'} ${th.one}`, FEM = ['frutera', 'bandeja', 'caja', 'tina', 'isla', 'pista', 'pecera', 'hoja'].includes(th.c1);
+  return { prompt: `Pon ${n} en cada ${th.c1}`, voice: `Cada toque pone ${una}. Pon ${n} ${th.pl} en cada ${th.c1}.`, shape: `<div class="nshape"><div class="pls g${g}">${Array.from({ length: g }, (_, i) => `<button class="plt" data-i="${i}" aria-label="${cap(th.c1)} ${i + 1}">${MG.grp([0], th, { cols: 1 })}<em>0</em></button>`).join('')}</div></div>`,
+    opts: [g * n, g * n + 1, g * n + 2].map((v, i) => ({ html: v, ok: !i, say: '', hint: '' })),
+    tap: { sel: '.plt', label: `Cada toque pone ${una}`, g, n, monta: (body, win, miss) => { const v = Array(g).fill(0); let fin = false;
+      $$('.plt', body).forEach((b, i) => b.onclick = () => { if (fin) return; if (v[i] >= n) return miss(`Ahí ya hay ${n}. Sigue con ${FEM ? 'otra' : 'otro'} ${th.c1}.`);
+        v[i]++; $('svg', b).outerHTML = MG.grp([v[i]], th, { cols: 1 }); $('em', b).textContent = v[i]; sfx.tap(v[i]); speak(String(v[i])); b.classList.toggle('ok', v[i] === n);
+        if (v.every(x => x === n)) { fin = true; setTimeout(() => body.isConnected && win(`¡Sí! ${g} ${th.conts} con ${n} son ${vez(g, n)}: ${exV(g, n)} es ${g * n}.`), 500); } }); } } };
+}
 /* ---------- preguntas (juegos, Repaso y Gran Desafío) ---------- */
 function msQ(type) {
   const th = pick(MTH, 1)[0], g = rnd(2, 5), n = rnd(2, 5), pic = grpSvg(Array(g).fill(n), th);
@@ -349,12 +360,12 @@ function storyQ() {
     opts: mOpts(t * k, [t * k + t, t * k - t, t + k, t * k + 1], `¡Sí! ${vez(k, t)} son ${t * k}.`, `Piensa: ${vez(k, t)}. Cuenta de ${t} en ${t}.`) };
 }
 Object.assign(NQ, {
-  ms_sum: () => msQ('sum'), ms_mul: () => msQ('mul'), ms_tot: () => msQ('tot'), ms_pic: () => msQ('pic'),
+  ms_sum: () => msQ('sum'), ms_mul: () => msQ('mul'), ms_tot: () => msQ('tot'), ms_pic: () => msQ('pic'), ms_arma: armaQ,
   me_not: () => meQ('not'), me_yes: () => meQ('yes'), me_arr: () => meQ('arr'), me_turn: () => meQ('turn'),
   m2_bike: bikeQ, m2_res: () => resQ(2), m2_part: () => partQ(2, pick(['miss', 'sum'], 1)[0]), m2_seq: () => seqQ(2),
   m5_bar: sobreQ, m5_res: () => resQ(pick([5, 10], 1)[0]), m5_end: endQ, m5_seq: () => seqQ(pick([5, 10], 1)[0]), m5_part: () => partQ(pick([5, 10], 1)[0], pick(['miss', 'sum'], 1)[0]), m5_prob: storyQ,
 });
-Object.assign(N_TOPIC, { ms_sum: 'msuma', ms_mul: 'msuma', ms_tot: 'msuma', ms_pic: 'msuma', me_not: 'mesmul', me_yes: 'mesmul', me_arr: 'mesmul', me_turn: 'mesmul',
+Object.assign(N_TOPIC, { ms_arma: 'msuma', ms_sum: 'msuma', ms_mul: 'msuma', ms_tot: 'msuma', ms_pic: 'msuma', me_not: 'mesmul', me_yes: 'mesmul', me_arr: 'mesmul', me_turn: 'mesmul',
   m2_bike: 'mtabla2', m2_res: 'mtabla2', m2_part: 'mtabla2', m2_seq: 'mtabla2', m5_bar: 'mtabla510', m5_res: 'mtabla510', m5_end: 'mtabla510', m5_seq: 'mtabla510', m5_part: 'mtabla510', m5_prob: 'mtabla510' });
 
 /* ---------- islas del capítulo ---------- */
@@ -490,7 +501,7 @@ NUMLESSON.mtabla510 = F => runSteps([
 
 /* ---------- juegos ---------- */
 NUMGAME.msuma = {
-  g1: F => quizGame(F, 'g1', [NQ.ms_sum, NQ.ms_mul, NQ.ms_sum, NQ.ms_mul, NQ.ms_tot], '¡Pasaste todas las sumas a multiplicación!'),
+  g1: F => quizGame(F, 'g1', [NQ.ms_arma, NQ.ms_sum, NQ.ms_mul, NQ.ms_arma, NQ.ms_tot], '¡Pasaste todas las sumas a multiplicación!'),
   g2: F => quizGame(F, 'g2', [NQ.ms_pic, NQ.ms_pic, NQ.ms_tot, NQ.ms_pic, NQ.ms_pic], '¡Encontraste todos los dibujos!'),
 };
 NUMGAME.mesmul = {
@@ -508,7 +519,7 @@ NUMGAME.mtabla510 = {
 
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 const MGEN = {
-  msuma: [NQ.ms_sum, NQ.ms_mul, NQ.ms_tot, NQ.ms_pic], mesmul: [NQ.me_not, NQ.me_yes, NQ.me_arr, NQ.me_turn],
+  msuma: [NQ.ms_sum, NQ.ms_mul, NQ.ms_tot, NQ.ms_pic, NQ.ms_arma], mesmul: [NQ.me_not, NQ.me_yes, NQ.me_arr, NQ.me_turn],
   mtabla2: [NQ.m2_bike, NQ.m2_res, NQ.m2_part, NQ.m2_seq], mtabla510: [NQ.m5_bar, NQ.m5_res, NQ.m5_end, NQ.m5_seq, NQ.m5_part, NQ.m5_prob],
 };
 for (const T of MULS) {

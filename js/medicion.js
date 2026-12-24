@@ -783,7 +783,7 @@ NUMGAME.mcm = {
   g1: F => quizGame(F, 'g1', bag([NQ.cm_regla, NQ.cm_trampa, NQ.cm_rep, NQ.cm_regla]), '¡Mediste con la regla!'),
   g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima, NQ.cm_aprox]), '¡Ya sabes cuándo usar cm y m!'),
   /* cierre (dueña, 24-12): un problema con las mismas dos cintas en tres pasos, y lo demás de la isla aplicado */
-  g3: F => { const P = cintasNuevas(); quizGame(F, 'g3', [() => cintaQ('larga', P), () => cintaQ('mas', P), () => cintaQ('juntas', P), NQ.cm_razon, NQ.cm_aprox], '¡Resolviste todos los problemas!'); },
+  g3: F => { const P = cintasNuevas(); quizGame(F, 'g3', [...[['larga', 'cm_clar'], ['mas', 'cm_cmas'], ['juntas', 'cm_cjun']].map(([t, k]) => Object.assign(() => cintaQ(t, P), { otra: NQ[k] })), NQ.cm_razon, NQ.cm_aprox], '¡Resolviste todos los problemas!'); },
 };
 
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
