@@ -2220,7 +2220,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 #app.stage .stepbody .hpon{font-size:min(12cqw,8cqh,84px)}.nshape:has(.hpon){gap:1.4cqh}
 #app.stage .stepbody .nshape:has(.hpon) svg.ana{--H:58cqh}
 .nt{cursor:pointer}.btnal{cursor:pointer;transition:transform .09s}svg.ana.riing .btnal{animation:apreta .5s ease-out}svg.ana.riing .camp{animation:campana .5s linear;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes apreta{0%,100%{transform:none}20%,60%{transform:translateY(9px)}}
+@keyframes apreta{0%,100%{transform:none}20%,60%{transform:translateY(6px)}}
 @keyframes campana{0%,100%{transform:none}15%,45%,75%{transform:rotate(-9deg)}30%,60%,90%{transform:rotate(9deg)}}
 svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
 @container (orientation:portrait){#app.stage .stepbody .qwrap .opts:has(.opt.rana){flex-direction:column;align-items:center;gap:1.6cqh}}

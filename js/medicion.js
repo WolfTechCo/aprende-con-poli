@@ -83,6 +83,8 @@ const MD = (() => {
 
   /* ---------- reloj de agujas (despertador; dueña, 23-12) ----------
      La cara va en el botón que apaga la alarma (idea suya: tiene un lugar natural y se aprieta: ver «.btnal» al final del archivo).
+     Proporción medida en relojes reales y animados (dueña, 23-12): campanas grandes (35 %) y botón chico (25 %, algo más que el
+     real para que la cara se vea en celular).
      Aguja corta (horario) siempre morada y larga (minutero) naranja, iguales a cuando Poli las nombra (.nc2 y .nc1). En y media el
      horario queda entre dos números, como en un reloj de verdad.
      pinta: media esfera pintada (pasó media hora) · sin: agujas que no se dibujan ('h', 'm') · marca: número encendido ·
@@ -92,9 +94,9 @@ const MD = (() => {
     const rad = d => (d - 90) * Math.PI / 180, xy = (d, r) => [100 + r * Math.cos(rad(d)), 100 + r * Math.sin(rad(d))], pt = (d, r) => xy(d, r).map(v => v.toFixed(1)).join(' ');
     const RZ = 80, pie = x => gel(R(x, 172, 18, 22, 8), col, 1.4);
     let g = `<g transform="translate(100 196)">${piso(0, 62)}</g>` + pie(48) + pie(134)
-      + [-45, 45].map(r => `<g transform="rotate(${r} 100 100)"><g class="camp">${gel(P('M78 4A22 20 0 0 1 122 4Z'), 'amarillo', 1.6)}</g></g>`).join('')
-      + gel(R(88, -6, 24, 16, 3), 'blanco', 1.4)
-      + `<g class="btnal">${gel(P('M64 -3Q64 -37 100 -37Q136 -37 136 -3Q136 3 129 3H71Q64 3 64 -3Z'), BOTCOL[col] || 'rojo', 1.8)}${arc('M72 -14Q77 -28 92 -31', 3, .8)}<g transform="translate(100 -15)">${face(0, 2.15, { sep: 4 })}</g></g>`
+      + [-43, 43].map(r => `<g transform="rotate(${r} 100 100)">${gel(R(96, -4, 8, 12, 2), 'blanco', 1.2)}<g class="camp">${gel(P('M66 -1A34 29 0 0 1 134 -1Q134 3 130 3H70Q66 3 66 -1Z'), 'amarillo', 1.8)}</g></g>`).join('')
+      + gel(R(86, -6, 28, 14, 3), 'blanco', 1.3)
+      + `<g class="btnal">${gel(P('M76 -3Q76 -27 100 -27Q124 -27 124 -3Q124 0 120 0H80Q76 0 76 -3Z'), BOTCOL[col] || 'rojo', 1.7)}${arc('M81 -13Q84 -20 91 -22.5', 2, .75)}<g transform="translate(100 -12.5)">${face(0, 1.42, { sep: 4 })}</g></g>`
       + gel(C(100, 100, 96), col, 2.2) + arc('M30 52Q46 26 74 17', 5, .75) + `<circle cx="100" cy="100" r="${RZ}" fill="#fffdf7" stroke="${PAL[col][3]}" stroke-width="2"/>`
       + (pinta ? `<path class="media" d="M100 100L${pt(0, RZ - 1)}A${RZ - 1} ${RZ - 1} 0 0 1 ${pt(180, RZ - 1)}Z" fill="#ffd98a" opacity=".85"/>` : '');
     for (let i = 0; i < 60; i++) if (i % 5) g += `<path d="M${pt(i * 6, RZ - 3)}L${pt(i * 6, RZ - 6)}" stroke="#b9bcd8" stroke-width="1"/>`;
@@ -104,7 +106,7 @@ const MD = (() => {
     const aguja = (k, d, L, w, c) => sin.includes(k) ? '' : `<g class="ag${k}" transform="rotate(${d} 100 100)"><path d="M${100 - w / 2} 111V${100 - L + 13}H${100 - w - 2}L100 ${100 - L - 5}L${100 + w + 2} ${100 - L + 13}H${100 + w / 2}V111Q100 115 ${100 - w / 2} 111Z" fill="${c}" stroke="#fff" stroke-width="2" stroke-linejoin="round" paint-order="stroke"/></g>`;
     g += aguja('h', (h % 12) * 30 + mi / 2, 38, 8.5, '#6a45f0') + aguja('m', mi * 6, 56, 5.6, '#c2500c') + '<circle cx="100" cy="100" r="7" fill="#ffc233" stroke="#e09a00" stroke-width="2"/>';
     if (tap) for (let i = 1; i <= 12; i++) { const [x, y] = xy(i * 30, RZ - 14); g += `<circle class="nt" data-n="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="transparent"/>`; }
-    return svg(208, 244, g, 'ana ' + cls, -4, -42);
+    return svg(208, 234, g, 'ana ' + cls, -4, -32);
   }
 
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */

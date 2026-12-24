@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.8.1 — 2026-12-23 (archivos v88)
+**Despertador con mejores proporciones** (dueña: el botón era «muy grande en comparación al resto»). Medido en relojes reales y animados: campanas grandes (de 23 a 35 % del ancho) y botón más chico (de 37 a 25 %), un término medio entre las opciones A y C. Los números quedan un poco más grandes.
+
 ## 3.8.0 — 2026-12-23 (archivos v87)
 **Reloj de agujas** (pendiente 4; libro de Astoreca, p224-235; respuestas de la dueña del 23-12). La isla «El reloj digital» pasa a llamarse **«El reloj»** (mismo `id`, nada ganado se pierde).
 - **Dibujo** `MD.ana`: despertador con la cara en el botón de la alarma (idea de la dueña), que se aprieta y hace sonar las campanas. Horario morado y minutero naranja, como los nombra Poli.
