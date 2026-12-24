@@ -51,6 +51,15 @@ const MG = (() => {
     + (boca === 'abierta' ? `<path d="M-1.3 1.9Q0 4.2 1.3 1.9Z" fill="#7a2a44"/><path d="M-.7 2.9Q0 3.8 .7 2.9" fill="#ff8fab"/>` : `<path d="M-1.2 2.1Q0 3.4 1.2 2.1" fill="none" stroke="#5a2a44" stroke-width=".9" stroke-linecap="round"/>`)
     + `<ellipse cx="${-sep - 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/><ellipse cx="${sep + 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/></g>`;
   const leaf = (x, y, r = -30, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${gel(P('M0 0Q4.5 -5.5 10 -1Q5 3.5 0 0Z'), 'hoja', .9)}${arc('M2.5 -1.4Q5 -3 7.5 -1.6', .9, .7)}</g>`;
+  /* aves (base aprobada por la dueña, 24-12): un solo cuerpo, y las alas nacen del hombro. Se dibujan en 100 × 100 y se llevan a la caja de 34 */
+  const ave = (() => { const caja = g => `<g transform="translate(-15.6 -15.6) scale(.312)">${g}</g>`, li = (d, c, w = 3.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, g = (d, c, w = 4) => gel(P(d), c, w);
+    const oj = (x, y, a = 5, b = 6.6) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-ojo)"/><circle cx="${x + a * .3}" cy="${y - b * .38}" r="${a * .42}" fill="#fff"/><circle cx="${x - a * .3}" cy="${y + b * .4}" r="${a * .2}" fill="#fff"/>`, mej = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ff5c8a" opacity=".45"/>`;
+    const pies = a => a.map(x => g(`M${x - 9} 93Q${x} 82 ${x + 9} 93Z`, 'naranja', 2.6)).join(''), cop = (c, x = 0) => `<g transform="translate(${x} 0)">${li('M44 13Q40 3 49 6Q51 -1 57 9', c, 4.4)}</g>`;
+    const frente = (c, panza, pico, cr) => caja(pies([38, 62]) + cop(PAL[c][3], cr) + g('M50 9Q75 9 75 33Q75 41 71 46Q80 50 87 60Q95 70 90 79Q87 83 82 77Q78 89 50 89Q22 89 18 77Q13 83 10 79Q5 70 13 60Q20 50 29 46Q25 41 25 33Q25 9 50 9Z', c) + li('M82 77Q84 68 78 61M18 77Q16 68 22 61', PAL[c][3]) + `<ellipse cx="50" cy="71" rx="20" ry="13" fill="${panza}" opacity=".85"/>` + oj(39, 31) + oj(61, 31) + mej(32, 42) + mej(68, 42) + pico + arc('M33 22Q37 15 45 14', 4, .8));
+    return { frente: () => frente('amarillo', '#fff6c8', g('M40 40Q50 33 60 40Q58 48 50 48Q42 48 40 40Z', 'naranja', 2.8), 0),
+      pajaro: () => frente('azul', '#e6f4ff', g('M43 37H57L50 47Z', 'amarillo', 2.8), 0),
+      medio: () => caja(pies([50, 70]) + cop(PAL.amarillo[3], 4) + g('M55 9Q79 10 80 32Q80 41 76 47Q90 57 88 71Q85 89 54 89Q24 89 14 71L7 57Q17 59 24 54Q30 50 34 47Q30 41 30 33Q31 9 55 9Z', 'amarillo') + `<ellipse cx="71" cy="71" rx="13" ry="12" fill="#fff6c8" opacity=".85"/>` + li('M53 59Q58 71 45 77Q32 81 20 71Q28 71 33 65', PAL.amarillo[3]) + oj(54, 30, 5.2, 6.8) + oj(73, 30, 4, 6.2) + mej(46, 42) + g('M58 40Q66 32 77 38Q87 41 84 45Q76 49 66 48Q59 46 58 40Z', 'naranja', 2.8) + arc('M38 23Q42 15 50 14', 4, .8)),
+      pollo: () => caja(pies([39, 61]) + cop(PAL.amarillo[3]) + g('M50 11Q73 11 79 37Q82 47 91 54Q96 60 87 65Q86 89 50 89Q14 89 13 65Q4 60 9 54Q18 47 21 37Q27 11 50 11Z', 'amarillo') + li('M87 65Q82 65 79 59M13 65Q18 65 21 59', PAL.amarillo[3]) + `<ellipse cx="50" cy="74" rx="21" ry="11" fill="#fff6c8" opacity=".85"/>` + oj(37, 42) + oj(63, 42) + mej(28, 53) + mej(72, 53) + g('M43 48H57L50 57Z', 'naranja', 2.8) + arc('M30 28Q35 18 45 16', 4, .8)) }; })();
   const VAR = ['rojo', 'azul', 'amarillo', 'menta', 'lila', 'naranja', 'rosa', 'verde'];
 
   /* ---------- cosas (centradas en 0,0, caben en unos 24 × 24) ---------- */
@@ -80,9 +89,7 @@ const MG = (() => {
       + `<path d="M-6 -6.6L-4 -.4M-1 -7L1 -.6M4 -6.8L6 -.6" stroke="#ffe1d2" stroke-width="1.2" stroke-linecap="round"/>` + gel(R(-2.4, -8, 4.8, 17.6, 1.2), 'oscuro', .8)
       + arc('M-8.5 -4.6Q-7 -6.6 -4 -6.8', 1.3) + `<g transform="translate(5.6 4.6)">${face(0, .5, { sep: 3 })}</g>`,
     pelota: i => { const p = VAR[i % 8]; return piso(11, 9) + gel(C(0, 0, 10.8), p) + `<path d="M-10.4 -2.4Q0 2.6 10.4 -2.4" fill="none" stroke="#fff" stroke-width="2.6" opacity=".9"/>` + gel(P('M5.6 -9L6.6 -6.6L9 -6.4L7.2 -4.8L7.8 -2.4L5.6 -3.6L3.4 -2.4L4 -4.8L2.2 -6.4L4.6 -6.6Z'), 'amarillo', .6) + arc('M-7.5 -4Q-6.5 -7.4 -3 -8.4', 1.8) + face(3.4, .76); },
-    patito: () => piso(11, 10) + gel(P('M-11 2Q-11.4 10.2 -2 10.2L6 10.2Q12 9.4 11.4 3Q10.6 -1 4.4 .2Q-4 -1 -11 2Z'), 'amarillo') + gel(C(1, -4.6, 6.8), 'amarillo')
-      + gel(P('M6.8 -4.2Q12.4 -4.8 12.4 -2.6Q11.6 -.4 6.6 -1.4Z'), 'naranja', .9) + `<path d="M-8 4.6Q-4 7.6 0 4.6" fill="none" stroke="#e0a800" stroke-width="1.1" stroke-linecap="round"/>`
-      + arc('M-3.5 -8.5Q-2 -10.6 1 -10.8', 1.5) + face(-4.8, .6),
+    patito: () => piso(11, 9) + `<g transform="translate(0 1.4) scale(.86)">${ave.medio()}</g>`,
     osito: () => piso(11, 9) + gel(C(-7.2, -7.2, 3.7), 'cafe') + gel(C(7.2, -7.2, 3.7), 'cafe') + `<circle cx="-7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/><circle cx="7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/>`
       + gel(C(0, 0, 10), 'cafe') + gel(E(0, 4.2, 4.6, 3.4), 'crema', .8) + `<ellipse cx="0" cy="3" rx="1.5" ry="1.1" fill="#3a1f3a"/>` + arc('M-6.8 -3.6Q-5.6 -6.8 -2.4 -7.6', 1.6) + face(-.6, .76).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
     /* dino: UNA sola silueta (dueña, 30-11): cabeza, cuello, lomo, cola y patas con el mismo contorno, como un cuerpo
@@ -93,9 +100,7 @@ const MG = (() => {
       + gel(P('M-2.6 4.6Q1.4 2.4 6 4.2Q5.2 7.4 1.4 7.6Q-1.8 7.4 -2.6 4.6Z'), 'vainilla', .6)
       + `<path d="M-1.4 10.6V9.4M7.4 10.6V9.4" stroke="${PAL[p][3]}" stroke-width=".8" stroke-linecap="round" opacity=".5"/>`
       + arc('M-10.6 -8.4Q-9.6 -10.8 -6.6 -11', 1.3) + arc('M2 -2.6Q5.6 -3.6 8.4 -1.6', 1.2, .6) + `<g transform="translate(-7 -7.2)">${face(0, .58, { sep: 3.2 })}</g>`; },
-    pollito: () => piso(11, 9) + `<path d="M-3 9V12.2M3 9V12.2" stroke="#ff8a3d" stroke-width="1.4" stroke-linecap="round"/>` + gel(C(0, 1, 10.2), 'amarillo')
-      + `<path d="M-1.6 -8.8Q0 -14 1.2 -9.2Q3 -13 3.6 -8.6" fill="none" stroke="#f0a800" stroke-width="1.4" stroke-linecap="round"/>` + [1, -1].map(s => `<g transform="scale(${s} 1)">${gel(P('M-9.4 -.6Q-14.4 1.4 -12.6 6.2Q-9.6 6.8 -8.2 3.6Z'), 'amarillo', .9)}</g>`).join('')
-      + gel(P('M-1.6 2.6L1.6 2.6L0 4.8Z'), 'naranja', .7) + arc('M-6.8 -3.4Q-5.6 -6.6 -2.4 -7.4', 1.6) + face(-.6, .78).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
+    pollito: () => piso(11.4, 9) + ave.pollo(),
     /* pez: cuerpo en gota, aletas arriba y abajo, agalla, escamas y cola partida (antes era un óvalo igual al caramelo; 30-11) */
     pez: i => { const p = ['naranja', 'azul', 'rosa', 'amarillo', 'menta', 'lila'][i % 6], dk = PAL[p][3];
       return gel(P('M7 0L13.6 -7Q11.6 0 13.6 7Z'), p, 1) + gel(P('M-4 -6.6Q0 -13 6 -5.6Z'), p, 1) + gel(P('M0 6.4Q2 11 5.6 5.4Z'), p, .9)
@@ -210,8 +215,7 @@ const MG = (() => {
   }
   /* ---------- dibujos de los cuentos (gel) ---------- */
   const STORY = {
-    pajaro: () => `<path d="M18.6 8.6Q17.6 4.4 20.6 7.4Q22 3.4 23.4 8.6" fill="none" stroke="${PAL.azul[3]}" stroke-width="1.6" stroke-linecap="round"/>` + gel(P('M10 17Q1.6 20 4 29Q9.6 28.4 12.4 24Z'), 'agua', 1) + gel(P('M32 17Q40.4 20 38 29Q32.4 28.4 29.6 24Z'), 'agua', 1) + gel(P('M9 21Q9 8.4 21 8.4Q33 8.4 33 21Q33 32 21 32Q9 32 9 21Z'), 'azul')
-      + gel(P('M18.5 24L21 27L23.5 24Z'), 'amarillo', .8) + `<g transform="translate(21 20)">${face(0, .9)}</g><path d="M17 32V36M25 32V36" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round"/>` + arc('M12 15Q14 11 19 10', 1.6),
+    pajaro: () => `<g transform="translate(20 20) scale(1.18)">${ave.pajaro()}</g>`, // de frente: se ven sus 2 alas (se cuentan)
     calcetin: () => [[6, 'lila'], [21, 'rosa']].map(([x, p]) => gel(P(`M${x} 5Q${x} 3 ${x + 2} 3H${x + 9}Q${x + 11} 3 ${x + 11} 5V23Q${x + 11} 35 ${x} 35Q${x - 5} 35 ${x - 5} 30Q${x - 5} 25 ${x} 25Z`), p) + `<path d="M${x} 8H${x + 11}M${x} 12H${x + 11}" stroke="#fff" stroke-width="1.8" opacity=".8"/><g transform="translate(${x + 3} 27)">${face(0, .6)}</g>`).join(''),
     /* mano: palma redonda con 4 dedos gorditos y pulgar, todos del mismo largo aproximado y redondeados */
     mano: () => gel(P('M10 22Q9 11 11 9.5Q13 8 14.5 10L15 16L15.5 7Q16 4.5 18.3 4.5Q20.6 4.5 20.8 7L21 15L21.5 6Q22 3.4 24.3 3.6Q26.6 3.8 26.6 6.4L26.4 15.5L27.6 8.6Q28.2 6.4 30.2 6.8Q32.2 7.2 32 9.6L31 24Q34 19 36 19.6Q38 20.4 36.6 23.4L31.6 32Q29 37 21.5 37Q12 37 10 29Z'), 'salmon', 1.2)
@@ -223,7 +227,7 @@ const MG = (() => {
   const STORY_KEYS = ['pajaro', 'calcetin', 'mano', 'estrella', 'caja', 'canasto'];
   const storyIco = k => `<svg class="bf-st" viewBox="0 0 40 40" width="1.15em" height="1.15em">${DEFS}${STORY[k]()}</svg>`;
   /* KIT: las piezas del estilo Gel para otros capítulos (capítulo 6 Medición, js/medicion.js) */
-  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS, KIT: { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face, leaf, ITEM, CARD } };
+  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS, ave, KIT: { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face, leaf, ITEM, CARD } };
 })();
 /* cosas que se agrupan, cada una con su recipiente y tarjeta; se sortean (ver msQ y meQ) */
 const MTH = MG.THEMES;

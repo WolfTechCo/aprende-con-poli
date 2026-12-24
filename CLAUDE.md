@@ -42,9 +42,11 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Tamaños mínimos** en lo que usan los niños: 44 px para lo que se toca (puede ser un borde invisible) y 12 px para las letras. Excepción: las 100 casillas de la tabla del 1000 y los rótulos dentro de dibujos.
 - **Contraste** de las letras: 4,5 a 1, o 3 a 1 si son grandes.
 - **Dibujos propios en Gel 3D:** lindos, redondeados, una sola silueta unida, con relieve, colores vivos y mucha variedad del mundo. Es la base, no una camisa de fuerza. Si se sale de ella, explicar por qué. Cada cosa se reconoce al tiro, con sus proporciones reales: nada de formas genéricas con cara. Molde: `docs/pruebas-pantallas/boceto-gel.js`.
-- **Caras en los objetos: depende del contenido y el diseño; deben aportar.** Los animales siempre llevan. En lo demás, la cara queda si tiene un lugar natural, se alcanza a ver en celular y no sobra al lado de otras caras.
+- **Caras en los objetos: depende del contenido y el diseño; deben aportar.** Los animales siempre llevan. **Lo que cobra vida es amistoso:** ojos grandes y tranquilos y sonrisa simple; sin dientes ni cejas de enojo (24-12). En lo demás, la cara queda si tiene un lugar natural, se alcanza a ver en celular y no sobra al lado de otras caras.
 - **Se muestra solo lo que se pregunta:** el dibujo tiene que coincidir con la pregunta. Al medir algo, va esa cosa sola, con una línea punteada en lo que se mide (`MO.cota`); si se agrega algo, tiene que ayudar a responder. Ejemplo (02-12 y 24-12): la niña y el metro al lado de la puerta no funcionaron, porque eran tres medidas distintas para una sola pregunta.
+- **Vistas:** media (tres cuartos) para casi todo, de lado lo que se mide, de frente las figuras planas. De lado, un solo ojo; con pico no va boca; las alas y los brazos nacen del cuerpo; cada línea tiene un porqué. En vehículos, los ojos van en el parabrisas y el frente ocupa la mitad del dibujo.
 - **La misma cosa, del mismo color** en la pregunta y en la respuesta. Lo que se compara va **a escala**.
+- **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. El verde es solo «correcto» y el dorado solo premios.
 - Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
 - **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
@@ -70,6 +72,6 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 
 ## 8. Archivos
 - `js/app.js`: base (guardado y perfiles, navegación, Poli, voz, mapa, portada) y capítulos 1–2.
-- `js/numeros.js`: capítulo 3 · `js/patrones.js` y `js/patrones-crear.js`: capítulo 4 · `js/multiplicacion.js`: capítulo 5 · `js/medicion.js`, `js/medicion-dibujos.js` y `js/peso.js`: capítulo 6 · `js/premios.js`: Mis premios y stickers · `js/medallas.js`: racha y medallas · `js/guardarropa.js`: ropa de Poli · `js/diploma.js`
+- `js/numeros.js`: capítulo 3 · `js/patrones.js` y `js/patrones-crear.js`: capítulo 4 · `js/multiplicacion.js`: capítulo 5 · `js/objetos.js`: cosas de la vida real de los capítulos 1 y 2 · `js/medicion.js`, `js/medicion-dibujos.js` y `js/peso.js`: capítulo 6 · `js/premios.js`: Mis premios y stickers · `js/medallas.js`: racha y medallas · `js/guardarropa.js`: ropa de Poli · `js/diploma.js`
 - `js/repaso.js`: Repaso, Mi avance, respaldo y `cleanProfile` · `js/adultos.js`: Rincón de adultos · `js/opinion.js`: reporte de uso y opinión · `js/novedades.js` · `js/recorrido.js` · `js/actualiza.js`: se actualiza sola en un momento seguro · `js/mira.js`: pieza «Mira aquí».
 - `css/style.css`: estilos; las reglas por tamaño de pantalla están al final.

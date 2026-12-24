@@ -95,12 +95,11 @@ const MO = (() => {
         + `<ellipse cx="${35 + k * 15}" cy="${y + 7}" rx="3.6" ry="2.2" fill="#ff8fab" opacity=".55"/>`; }).join('')
       + `<ellipse cx="35" cy="41.5" rx=".9" ry=".6" fill="${COL.piel[2]}"/><path d="M32 45Q35 48 38 45" fill="none" stroke="#7a2a44" stroke-width="1.3" stroke-linecap="round"/>`;
     return s + `<g transform="${HT}">${cara}</g>`; }
-  const platano1 = (cara) => { // curvo y gordito, con sus aristas, tallo verde-café arriba y punta café
-    const d = 'M13 14C13 44 40 62 74 58C86 56 95 48 99 39L97 36C88 42 79 45 68 44C42 42 26 28 22 10Z';
-    return `<ellipse cx="58" cy="66" rx="36" ry="4" fill="#3a2a5a" opacity=".14"/>` + gel(P(d), 'amarillo', 1.5)
-      + ln('M17 22C22 42 44 54 72 52', PAL.amarillo[2], 1.4, 'opacity=".8"') + ln('M20 16C27 34 46 45 70 47', '#fff', 1.6, 'opacity=".55"')
-      + `<path d="M95.6 36.4Q97.4 34 99.6 35.4Q101.6 37.6 100.4 40.6L97.6 41.8Z" fill="#7a4a24" stroke="#5a3416" stroke-width=".9" stroke-linejoin="round"/>` + gel(P('M12 15L10 3Q12 0 16 1L22 11Z'), 'hoja', 1.1) + `<path d="M10 3Q12 0 16 1L15.5 4L11 5Z" fill="#8a5a2b"/>`
-      + (cara ? `<g transform="translate(52 50)">${face(0, 1.3)}</g>` : ''); };
+  const platano1 = (cara) => { // grosor intermedio; el tallo nace del mismo cuerpo (dueña, 24-12)
+    const d = 'M15 9Q14 5 18 4L23 3Q26 3 26 7Q26 19 32 28Q45 47 72 48Q81 48 87 43Q92 40 94 45Q97 60 76 70Q46 80 25 59Q8 41 17 22Q18 16 15 9Z';
+    return `<ellipse cx="56" cy="79" rx="34" ry="3.6" fill="#3a2a5a" opacity=".14"/><g transform="translate(-4.6 -1) scale(1.08)">` + gel(P(d), 'amarillo', 2) + `<clipPath id="plcl"><path d="${d}"/></clipPath><linearGradient id="plve" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#7cc142"/><stop offset=".45" stop-color="#7cc142" stop-opacity=".75"/><stop offset="1" stop-color="#7cc142" stop-opacity="0"/></linearGradient>`
+      + `<g clip-path="url(#plcl)"><rect x="6" y="0" width="30" height="33" fill="url(#plve)"/><path d="M10 0H30V7Q20 9 10 10ZM87 36H100V51Q92 50 87 43Z" fill="#7a4a24"/>` + ln('M23 25Q30 54 62 59Q80 60 92 51', PAL.amarillo[3], 1.7, 'opacity=".5"') + `</g><path d="${d}" fill="none" stroke="${PAL.amarillo[3]}" stroke-width="2" stroke-linejoin="round"/>` + arc('M19 35Q19 46 28 55', 2.8, .75)
+      + (cara ? `<g transform="translate(51 64.5) rotate(10) scale(1.5)">${face(0, 1)}</g>` : '') + '</g>'; };
   const goma1b = (cara) => // de frente, blanca, con el lado redondo a la vista y la funda de papel fina (como la goma 2)
     `<ellipse cx="42" cy="48" rx="34" ry="3.4" fill="#3a2a5a" opacity=".14"/>` + gel(P('M8 10H58Q76 10 76 27Q76 44 58 44H8Q4 44 4 40V14Q4 10 8 10Z'), 'blanco', 1.5)
     + `<path d="M8 9.2H46V44.8H8Q3.4 44.8 3.4 40.2V13.8Q3.4 9.2 8 9.2Z" fill="url(#kg-azul)" stroke="${PAL.azul[3]}" stroke-width="1"/>` + `<path d="M9 12.6H42" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>`
@@ -147,7 +146,7 @@ const MO = (() => {
       + gl(R(5, 44, 97, 11, 5.5), 'blanco', 1.3) + ln('M8 50H98', PX.blanco[2], 1)
       + [[41.5, 15.5, 35], [45.5, 21, 38.5], [51, 25.4, 44], [58, 28.6, 51]].map(([x, y, x2], i) => ln(`M${x} ${y}L${x2} ${y + 6.4}`, PX.blanco[3], 3.4) + ln(`M${x} ${y}L${x2} ${y + 6.4}`, '#fff', 2.2)).join('')
       + gl(R(9, 12, 8, 14, 4), 'amarillo', 1) + arc('M20 14Q24 12.4 32 12.6', 1.8, .8) + at(28, 34, 1.3, face(0, 1)) },
-    platano: { w: 104, h: 70, real: 18, dim: 'w', d: () => platano1(true) },
+    platano: { w: 104, h: 82, real: 18, dim: 'w', d: () => platano1(true) },
     lapiz: { w: 112, h: 60, real: 17, dim: 'w', d: () => lapiz2(true) },
 
     /* ---------- cosas grandes (se miden en metros) ---------- */
@@ -331,7 +330,7 @@ const MO = (() => {
   /* la cosa SOLA y una línea punteada en lo que se mide (dueña, 02-12 y 24-12: lo que se muestra tiene que coincidir con lo que se
      pregunta; una niña y un metro al lado son otras dos medidas y confunden). txt: '¿?' al preguntar, la medida al acertar */
   /* BORDE: de dónde a dónde llega el dibujo de verdad (sin su sombra ni el margen de la caja): la línea mide la cosa, ni más ni menos */
-  const BORDE = { puerta: [2, 119], cama: [4, 146], pizarra: [4, 156], arbol: [8, 136], bus: [8, 166], cuchara: [2, 101], zapato: [5, 102], platano: [9, 100], cuaderno: [4, 98], goma: [3, 76.6], lapiz: [0, 130] };
+  const BORDE = { puerta: [2, 119], cama: [4, 146], pizarra: [4, 156], arbol: [8, 136], bus: [8, 166], cuchara: [2, 101], zapato: [5, 102], platano: [8.4, 97.4], cuaderno: [4, 98], goma: [3, 76.6], lapiz: [0, 130] };
   function cota(k, txt = '¿?') {
     /* el lápiz se mide acostado: el inclinado haría que la línea mida su sombra y no su largo */
     const o = k === 'lapiz' ? { w: 130, h: 34, dim: 'w', d: () => sombra(65, 31, 56) + `<g transform="translate(0 15)">${MD.LONG.lapiz(130)}</g>` } : O[k], [b0, b1] = BORDE[k] || [0, o[o.dim]];

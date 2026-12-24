@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.11.1 — 2026-12-24
+**Plátano y aves con la base aprobada** (respuestas de la dueña del 24-12, noche).
+- **Plátano** de Medición y Peso: grosor intermedio y el tallo nace del mismo cuerpo.
+- **Aves** (`ave` en `js/multiplicacion.js`): patito en vista media, pollito y pájaro de frente. Un solo cuerpo y las alas nacen del hombro.
+- **Reglas nuevas en `CLAUDE.md`:** lo que cobra vida es amistoso, qué vista usar y un color por significado en los botones.
+
 ## 3.11.0 — 2026-12-24 (archivos v95)
 **Cosas de la vida real en Gel y cartel con la islita** (respuestas de la dueña del 24-12, página «Estilo de la app»).
 - **`js/objetos.js` (nuevo):** los dibujos de `OBJ` y `OBJ3` rehechos en Gel. La figura que se enseña se ve exacta: de frente en 2D, en vista media en 3D.
