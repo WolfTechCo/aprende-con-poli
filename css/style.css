@@ -111,8 +111,8 @@ svg{display:block}
   text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
 .btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 1px 0 var(--bd)}
 .btn:disabled{filter:grayscale(.9) brightness(1.1);opacity:.6;cursor:default}
-.btn.green{--b:var(--good);--bd:var(--good-d)}
-.btn.gold{--b:var(--gold);--bd:var(--gold-d);color:#5a3a00;text-shadow:none}
+/* un color por significado (dueña, 24-12): morado = avanzar · blanco (ghost) = secundario · rojo suave (danger) = borrar.
+   El verde queda para «correcto» y el dorado para premios: no se usan en botones */
 .btn.ghost{--b:#fff;--bd:#c7c9f0;color:var(--violet-d);text-shadow:none}
 #action:not(:disabled):not([hidden]){animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{0%,80%,100%{transform:none}88%{transform:translateY(-6px)}94%{transform:translateY(0)}}
@@ -958,7 +958,7 @@ svg.join{width:var(--board);max-width:100%;height:auto}
 .menu [data-go=avance] .mi{background:#e6f4ff}
 /* portada: Recorrido y Adultos juntos arriba */
 #barSlot:has(.adultpill){display:flex;gap:8px;align-items:center}
-.adultpill{background:#ffffffcc;color:var(--ink2);font:700 clamp(14px,1.6vw,17px) var(--font);border-radius:99px;padding:8px 14px;white-space:nowrap;box-shadow:0 4px 0 #c7c9f0}
+.adultpill{background:#fff;color:var(--violet-d);font:800 clamp(14px,1.6vw,17px) var(--font);border-radius:99px;padding:8px 14px;white-space:nowrap;box-shadow:0 4px 0 #c7c9f0}
 .adultpill:active{transform:translateY(3px);box-shadow:0 1px 0 #c7c9f0}
 @media (hover:hover) and (pointer:fine){.adultpill:hover{background:#fff;transform:translateY(-2px)}}
 /* aviso de la casita */
@@ -2202,14 +2202,13 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   #app.stage .stepbody .col svg.manos{--H:78cqh;--mw:46cqw}#app.stage .stepbody .qwrap svg.manos{--H:66cqh;--mw:36cqw}
   #app.stage .stepbody .loose{--F:min(7cqw,20cqh)}
 }
-.btn.green{--b:#17936a;--bd:#0f6f4f}
 .pvcol[data-k="u"] .pvh{background:#17936a}.pvcol[data-k="d"] .pvh{background:#d45f0c}.pvcol[data-k="c"] .pvh{background:#2b7de0}
 #app[data-ch="3"] .side-panel .chip:first-child{color:#a8430c!important}#app[data-ch="3"] .side-panel .chip:nth-child(2){color:#1c5ea6!important}
 .prize.c1 .pcount{background:#c23d82}.prize.c3 .pcount{background:#7447e0}.prize.c4 .pcount{background:#157a70}
 .ncell.rowhl{color:#a8430c}.ncell.colhl{color:#1c5ea6}
 .mv{color:#c2500c}.mn,.pesot{color:#0f776b}
 @container (orientation:portrait){#app.stage .stepbody>.qwrap>.nshape.mrow svg.mob{--H:40cqh;--mw:44cqw;--k:3.4}}
-.medal2 small{color:#0f6f4f}.btn.green{--b:#128058;--bd:#0b5a3e}
+.medal2 small{color:#0f6f4f}
 /* ---------- reloj de agujas (3.8.0) ---------- */
 #app.stage .stepbody svg.ana:not(.mgo){--k:2.6;--H:52cqh;--mw:88cqw}
 #app.stage .stepbody .reloj{gap:2.4cqh}#app.stage .stepbody .reloj>svg.ana{--H:56cqh}#app.stage .stepbody .reloj>h2{margin:0;font-size:clamp(26px,min(6cqh,8cqw),70px)}

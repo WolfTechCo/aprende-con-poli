@@ -92,7 +92,7 @@ function openDiploma() {
   const ov = document.createElement('div');
   ov.className = 'dip-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Diploma');
   ov.innerHTML = `<div class="dwrap"><iframe class="dframe" title="Diploma" scrolling="no"></iframe></div>
-    <div class="dip-btns"><button class="btn sm gold" id="dipPrint">🖨️ Imprimir o guardar PDF</button><button class="btn sm ghost" id="dipClose">Cerrar</button></div>`;
+    <div class="dip-btns"><button class="btn sm" id="dipPrint">🖨️ Imprimir o guardar PDF</button><button class="btn sm ghost" id="dipClose">Cerrar</button></div>`;
   const fr = $('.dframe', ov);
   fr.srcdoc = dipDoc();
   document.body.append(ov);

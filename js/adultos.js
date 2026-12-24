@@ -86,8 +86,8 @@ const SECBODY = {
     ${root.order.length ? '' : '<p>Aún no hay jugadores. Crea el primero.</p>'}${root.order.map(kidRow).join('')}
     ${cur.add ? `<div class="krow open knew"><div class="kedit"><div class="krowf"><label>Nombre <input class="kname" id="nName" maxlength="14" autocomplete="off" placeholder="Nombre"></label></div>
       <div class="kseg" role="group" aria-label="Niña o niño"><button data-ng="a">👧 Niña</button><button data-ng="o">👦 Niño</button></div>
-      <div class="kfoot"><button class="btn sm ghost" id="nCancel">Cancelar</button><button class="btn sm green" id="nOk">Crear jugador</button></div></div></div>`
-      : root.order.length < MAXPROFILES ? '<button class="btn sm green addk" id="bNew">+ Nuevo jugador</button>' : '<p class="anote">Máximo 6 jugadores en este dispositivo.</p>'}`,
+      <div class="kfoot"><button class="btn sm ghost" id="nCancel">Cancelar</button><button class="btn sm" id="nOk">Crear jugador</button></div></div></div>`
+      : root.order.length < MAXPROFILES ? '<button class="btn sm addk" id="bNew">+ Nuevo jugador</button>' : '<p class="anote">Máximo 6 jugadores en este dispositivo.</p>'}`,
   all: () => `<h3>Avance de todos</h3>${root.order.length ? root.order.map(id => peek(id, s => {
     const sts = Object.values(s.stats || {}), last = Math.max(0, ...sts.map(x => x.last || 0)), t = s.today && s.today.d === dayKey() ? s.today : null;
     const rows = TOPICS.filter(T => T.learned()).map(T => { const st = s.stats?.[T.id], p = pctOf(st);
@@ -109,7 +109,7 @@ const SECBODY = {
       <p>Crea un archivo con el progreso de todos los jugadores de este aparato.</p>
       <p>${share ? 'Se abre el menú del aparato para <b>enviarlo o guardarlo</b> donde quieras: WhatsApp, correo, Drive o «Guardar en Archivos».' : 'Se descarga a la carpeta <b>Descargas</b> de este aparato. Desde ahí lo puedes enviar por correo o subir a Drive.'}</p>
       ${ios ? '<p class="bktip">En iPhone, para cargarlo después en otro iPhone, elige <b>«Guardar en Archivos»</b> o envíalo y guárdalo en Archivos al recibirlo.</p>' : ''}
-      <button class="btn sm green" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button></div>
+      <button class="btn sm" id="bSave" ${root.order.length ? '' : 'disabled'}>Guardar respaldo</button></div>
     <div class="bkbox"><h4>2 · Cargar respaldo</h4>
       <p>En el aparato que recibe, toca el botón y elige el archivo. <b>No se borra a nadie:</b> se agregan o actualizan jugadores, y tú eliges con cuál quedarte si hay uno repetido.</p>
       <p>El progreso queda guardado <b>dentro de la app</b> (lo ves en «Jugadores» y en la portada). Después puedes borrar el archivo.</p>
@@ -121,12 +121,12 @@ const SECBODY = {
     ${undo ? `<div class="pbtns"><button class="btn sm ghost" id="bUndo">↩️ Deshacer la carga del ${aEsc(new Date(undo.t).toLocaleDateString('es-CL'))}</button></div>` : ''}`; },
   install: () => { const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     return `<h3>Instalar la app</h3>${installed ? '<p><b>✓ La app ya está instalada en este dispositivo.</b> Funciona sin internet.</p>'
-      : `${installPrompt ? '<div class="pbtns"><button class="btn sm gold" id="bInst">Instalar app</button></div>' : ''}${INSTALL_STEPS}<p class="anote">También se puede seguir usando desde el link.</p>`}`; },
+      : `${installPrompt ? '<div class="pbtns"><button class="btn sm" id="bInst">Instalar app</button></div>' : ''}${INSTALL_STEPS}<p class="anote">También se puede seguir usando desde el link.</p>`}`; },
   opinion: () => `<h3>Ayúdanos a mejorar</h3><p>¿Te gusta Aprende con Poli? Cuéntanos qué tanto la recomendarías. El reporte <b>no lleva nombres</b> y nada se envía solo: tú decides si lo compartes.</p>
     <div class="rate" id="rate" role="slider" tabindex="0" aria-label="Recomendación de 0,5 a 5 estrellas" aria-valuemin="0.5" aria-valuemax="5" aria-valuenow="0">${[1, 2, 3, 4, 5].map(i => `<span class="rs" data-i="${i}"><i class="rbg">★</i><i class="rfg">★</i></span>`).join('')}<b id="rval"></b></div>
     <textarea id="fbText" maxlength="300" rows="2" placeholder="¿Quieres contarnos algo más? (opcional)" aria-label="Comentario opcional"></textarea>
     <p class="fbhint">Esto es lo que se compartiría:</p><textarea id="fbRep" readonly rows="6" aria-label="Reporte que se compartiría"></textarea>
-    <div class="pbtns">${FEEDBACK_MAIL ? '<button class="btn sm gold" id="bFbMail">Enviar por correo</button>' : ''}<button class="btn sm green" id="bFbCopy">Copiar reporte</button><button class="btn sm ghost" id="bFbFile">Guardar archivo</button></div>`,
+    <div class="pbtns">${FEEDBACK_MAIL ? '<button class="btn sm" id="bFbMail">Enviar por correo</button>' : ''}<button class="btn sm ghost" id="bFbCopy">Copiar reporte</button><button class="btn sm ghost" id="bFbFile">Guardar archivo</button></div>`,
   /* ayuda (antes «Recorridos»): el recorrido del mapa y una guía corta de este rincón, que no tiene recorrido (es sobrio) */
   help: () => `<h3>Ayuda</h3><div class="splitrow"><p><b>Versión ${typeof APP_VER !== 'undefined' ? APP_VER : ''}</b>${typeof APP_FILES !== 'undefined' && APP_FILES ? ` <small>(archivos v${APP_FILES})</small>` : ''}<br><small id="actMsg">La app se actualiza sola cuando hay una versión nueva.</small></p><button class="btn sm ghost" id="bAct">🔄 Buscar actualización</button></div>
     <div class="splitrow"><p><b>Recorrido del mapa:</b> Poli muestra los capítulos, las islas, el menú «+» y las estrellas.</p><button class="btn sm ghost" id="bTourMap" ${root.cur ? '' : 'disabled'}>🧭 Ver recorrido</button></div>
@@ -256,7 +256,7 @@ function openMerge(data, obj) {
         <label class="mopts"><input type="checkbox" data-add="${r.i}" checked> Agregar a este dispositivo</label></div>`).join('')}
     ${kept.length ? `<p class="anote">Se mantienen sin cambios: <b>${aEsc(kept.map(x => x.p.name).join(', '))}</b></p>` : ''}
     <p class="mwarn" id="mErr" hidden></p>
-    <div class="agrow"><button class="btn sm green" id="mOk">Cargar</button><button class="btn sm ghost" id="mNo">Cancelar</button></div></div>`;
+    <div class="agrow"><button class="btn sm" id="mOk">Cargar</button><button class="btn sm ghost" id="mNo">Cancelar</button></div></div>`;
   $('#app').append(m);
   const choice = r => (m.querySelector(`input[name="c${r.i}"]:checked`) || {}).value;
   const check = () => {

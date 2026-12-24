@@ -83,7 +83,7 @@ function maybeShowNews() {
   ov.className = 'modal';
   ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Novedades"><div class="mpoli">${POLI_SVG}</div>
     <h2>✨ ¡Aprende con Poli tiene novedades!</h2><div class="mscroll">${newsItems(fresh.flatMap(n => n.items))}</div>
-    <button class="btn gold" id="mOk">¡Genial!</button><button class="tinybtn" id="mAll">Ver todas las novedades</button></div>`;
+    <button class="btn" id="mOk">¡Genial!</button><button class="tinybtn" id="mAll">Ver todas las novedades</button></div>`;
   $('#app').appendChild(ov);
   const close = () => { remember(); ov.remove(); };
   $('#mOk', ov).onclick = () => { sfx.pop(); close(); };

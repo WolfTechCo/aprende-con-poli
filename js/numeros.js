@@ -385,7 +385,7 @@ function lessonIntroNum() {
   runSteps([
     { gate: true, say: `¡Hola, ${save.name}! ¿Cuántos caramelos hay? Contarlos de uno en uno es lento. ¡Toca el botón para agruparlos de 10 en 10!`,
       render: (b, c) => {
-        b.innerHTML = `<div class="col">${candySvg(n, false)}<button class="btn gold" id="grpBtn">Agrupar de 10 en 10</button></div>`;
+        b.innerHTML = `<div class="col">${candySvg(n, false)}<button class="btn" id="grpBtn">Agrupar de 10 en 10</button></div>`;
         $('#grpBtn', b).onclick = () => {
           sfx.pop(); $('#grpBtn', b).remove();
           $$('.cdy', b).forEach((g, i) => { const [x, y] = candyEnd(i); g.style.transform = `translate(${x}px,${y}px)`; });

@@ -6,6 +6,13 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.10.1 — 2026-12-24
+**Un color por significado y menos cosas arriba** (respuestas de la dueña del 24-12, página «Estilo de la app»).
+- **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. Se quitaron `btn.green` y `btn.gold`: el verde queda para «correcto» y el dorado para premios.
+- **Ventana de la casita:** el botón principal es «Seguir jugando».
+- **«Adultos» en la portada:** fondo sólido y letra morada, igual que «Recorrido» (antes parecía deshabilitado).
+- **Contador de estrellas:** no sale mientras se aprende o se juega (lecciones, juegos, Gran Desafío, Repaso, Taller). Queda en el mapa, en cada isla y en Mis premios.
+
 ## 3.10.0 — 2026-12-24 (archivos v93)
 **Practicar mejor** (bloque 3; ideas de la dueña del 30-11, bocetos aprobados el 24-12).
 - **Pantalla final común** (`finJuego`) en todos los capítulos: «Practicar lo que me costó» (solo si hubo errores: las mismas clases de pregunta, con otros datos), «Jugar otra vez» y «Volver a la isla». La estrella ya ganada no cambia. Sin el verde oscuro («desentona»).

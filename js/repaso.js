@@ -41,7 +41,7 @@ function viewRepaso() {
   const learned = TOPICS.filter(T => T.learned()), list = repasoTopics();
   if (!list.length) {
     frame(`<div class="stepbody"><div class="col"><h2>Repaso del día</h2><span class="sub">${learned.length ? 'No hay temas elegidos para repasar.' : 'Primero aprende algún tema en el mapa.'}</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.say(learned.length ? 'Pídele a tu apoderado que elija temas para repasar.' : `Primero aprende algo en el mapa, ${save.name}. ¡Después repasamos!`);
     return;
   }
@@ -73,7 +73,7 @@ function viewRepaso() {
     const good = res.filter(Boolean).length;
     sfx.win(); confetti(120);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Repaso listo!</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.cheer(good === qs.length ? `¡Perfecto, ${save.name}! Lo recuerdas todo.` : `¡Muy bien, ${save.name}! Repasar un poquito cada día te hace más fuerte.`);
   };
   show();
@@ -135,7 +135,7 @@ function viewAvance() {
     <p class="famline">${elige ? `🔒 <b>Para adultos:</b> toca un tema para ponerlo o sacarlo del Repaso de ${esc2(save.name)}.` : `👪 ${fam}`}</p>
     ${chapTabs(ch, k => { if (elige) { const [a, b] = enRepaso(k); return { done: false, html: b ? `${a} de ${b}` : '🔒' }; } const c = chapStones(k); return { done: c.s === 5, html: c.k === 'off' ? '🔒' : `<span class="mroad">${stonesHtml(c.s)}</span>${c.k === 'prac' ? '<span>💪</span>' : ''}` }; })}
     <div class="tgrid" style="--n:${TOPICS.filter(T => T.ch === ch).length}">${TOPICS.filter(T => T.ch === ch).map(card).join('')}</div>
-    <div class="avfoot">${elige ? `<button class="btn sm ghost" id="bTodos"></button><button class="btn sm green" id="bListo">Listo</button></div></div>` : `<span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`}`, 'fill');
+    <div class="avfoot">${elige ? `<button class="btn sm ghost" id="bTodos"></button><button class="btn sm" id="bListo">Listo</button></div></div>` : `<span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`}`, 'fill');
   fitChapRow($('.ctabs', el));
   $$('.ctab', el).forEach(b => b.onclick = () => { go('avance', { ch: +b.dataset.ch, again: true, elige, ok: cur.ok }); poli.say(chapName(+b.dataset.ch)); });
   if (elige) {

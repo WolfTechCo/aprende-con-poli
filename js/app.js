@@ -720,7 +720,8 @@ function setAction(label, fn, enabled = true, cls = '') {
 }
 const enableAction = () => { $('#action').disabled = false; };
 /* el contador de estrellas es un botón: lleva a Mis premios (con «›» y un saltito de vez en cuando para invitar a tocarlo) */
-const NOSTARS = ['welcome', 'adultos', 'news'];
+/* no sale mientras se juega o se aprende (dueña, 24-12: «la cantidad de cosas que hay en la pantalla nos molesta»): queda en el mapa, en la isla y en Mis premios */
+const NOSTARS = ['welcome', 'adultos', 'news', 'lesson', 'game', 'build', 'paint', 'hunt', 'challenge', 'workshop', 'repaso'];
 function refreshStars(bump) {
   const p = $('#starsPill');
   p.hidden = NOSTARS.includes(cur.name);
@@ -804,7 +805,7 @@ function viewWelcome() {
     ${root.order.length ? `<p class="who">¿Quién va a jugar?</p><div class="whowrap who"><button class="warr off" data-d="-1" aria-label="Anteriores">‹</button><div class="whorow">${root.order.map(id => { const nm = root.profiles[id].name || '?';
       return `<button class="kid" data-id="${id}" style="--k:${COLORS[[...nm].reduce((a, c) => a + c.codePointAt(0), 0) % COLORS.length]}"><span class="av">${nm[0].toUpperCase()}</span><b>${nm}</b><small>★ ${profileStars(id)}</small></button>`; }).join('')}
 </div><button class="warr off" data-d="1" aria-label="Siguientes">›</button></div>` : '<p>¡Aprende jugando, a tu ritmo y con Poli!</p>'}
-    <div class="field" ${root.order.length ? 'hidden' : ''}><input id="nm" maxlength="14" placeholder="¿Cómo te llamas?" autocomplete="off"><button class="btn gold" id="go">¡Empezar!</button></div></div></div>`, 'welcome');
+    <div class="field" ${root.order.length ? 'hidden' : ''}><input id="nm" maxlength="14" placeholder="¿Cómo te llamas?" autocomplete="off"><button class="btn" id="go">¡Empezar!</button></div></div></div>`, 'welcome');
   // Recorrido: botón con texto en la esquina de arriba (en la portada está libre)
   // Rincón de adultos: al lado (debajo de las tarjetas no cabe en celular acostado). Crear jugadores se hace allí
   $('#barSlot').innerHTML = '<button class="tourpill" id="bTour">🧭 Recorrido</button><button class="adultpill" id="bAdult">🔒 Adultos</button>' + (appInstalled() ? '' : '<button class="tourpill instpill" id="bInstall" aria-label="Instalar la app">📲<span class="tx"> Instalar</span></button>');
@@ -834,7 +835,7 @@ function viewWelcome() {
   /* pregunta una sola vez: al crear el perfil o la primera vez que entra un perfil antiguo */
   const askGender = (nm, done) => {
     const f = $('.welcome .field'); f.hidden = false;
-    f.innerHTML = `<p class="gq">¿${nm} es niña o niño?</p><div class="gbtns"><button class="btn gold" data-g="a">👧 Niña</button><button class="btn" data-g="o">👦 Niño</button></div>`;
+    f.innerHTML = `<p class="gq">¿${nm} es niña o niño?</p><div class="gbtns"><button class="btn" data-g="a">👧 Niña</button><button class="btn" data-g="o">👦 Niño</button></div>`;
     $$('.who', document).forEach(w => w.hidden = true);
     $$('[data-g]', f).forEach(b => b.onclick = () => { sfx.pop(); done(b.dataset.g); });
     poli.say(`¿${nm} es niña o niño?`, false);
@@ -1016,7 +1017,7 @@ function askHome() {
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="mcard soft" role="dialog" aria-label="${q}"><div class="mpoli">${typeof poliSvg === 'function' ? poliSvg(save.acc) : POLI_SVG}</div>
     <h2>${q}</h2><p class="msub">Tu avance queda guardado.</p>
-    <div class="gbtns"><button class="btn gold sm" id="hYes">${many ? '👋 Sí, cambiar' : '🏠 Sí, volver'}</button><button class="btn ghost sm" id="hNo">Seguir jugando</button></div></div>`;
+    <div class="gbtns"><button class="btn sm" id="hNo">Seguir jugando</button><button class="btn ghost sm" id="hYes">${many ? 'Sí, cambiar' : 'Sí, volver'}</button></div></div>`;
   $('#app').append(m);
   const close = () => { m.remove(); poli.say(before, false); };
   $('#hYes', m).onclick = () => go('welcome');
@@ -1078,7 +1079,7 @@ function runSteps(steps, onFinish, accent) {
     if (toIsle) $('.isleback', el).onclick = () => { sfx.pop(); go('island', { id: cur.id }); };
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
-    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i), last ? 'green' : '');
+    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i));
     const body = $('.stepbody', el), at = i;
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
     mount3D(body);
@@ -1419,7 +1420,7 @@ function viewBuild() {
       award('build', S.id);
       poli.cheer(`¡Lo construiste! ${cap(S.art)} ${S.name} tiene ${n} lados y ${n} vértices.`);
       setAction('Otra vez', () => draw(false), true, 'ghost');
-      const b2 = document.createElement('button'); b2.className = 'btn green'; b2.textContent = '¡Listo!'; b2.style.marginTop = '8px';
+      const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = '¡Listo!'; b2.style.marginTop = '8px';
       b2.onclick = () => go('island', { id: S.id });
       $('.side-panel', el).appendChild(b2);
     };
@@ -1573,7 +1574,7 @@ function viewChallenge() {
     if (!demoMode) { (save.chalN ||= {})[key] = CH[ch].figs.length; persist(); } // ya jugó el desafío con todas las islas: deja de ser «¡Nuevo!»
     sfx.win(); confetti(160);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Terminaste el desafío!</h2><div style="display:flex;gap:6px">${[0, 1, 2].map(i => `<div class="star-big" style="animation-delay:${.2 + i * .25}s">${starSvg(i < stars, 110)}</div>`).join('')}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.cheer(stars === 3 ? `¡Perfecto, ${save.name}! Eres ${CH[ch].champ()}.` : `¡Buen trabajo, ${save.name}! Puedes volver a jugar para ganar más estrellas.`);
   };
   show();
@@ -1713,7 +1714,7 @@ const appInstalled = () => matchMedia('(display-mode: standalone)').matches || n
 async function askInstall(after) {
   if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; if (after) after(); return; }
   const ov = document.createElement('div'); ov.className = 'modal';
-  ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Instalar la app"><h2>📲 Instalar la app</h2>${INSTALL_STEPS}<button class="btn gold" id="mOk">Listo</button></div>`;
+  ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Instalar la app"><h2>📲 Instalar la app</h2>${INSTALL_STEPS}<button class="btn" id="mOk">Listo</button></div>`;
   $('#app').appendChild(ov); $('#mOk', ov).onclick = () => { sfx.pop(); ov.remove(); };
 }
 const INSTALL_STEPS = `<p>Queda con su ícono en la pantalla de inicio y funciona sin internet.</p><ul class="psteps"><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar app</i> o <i>Agregar a la pantalla principal</i>.</li>
