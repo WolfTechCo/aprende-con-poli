@@ -916,7 +916,7 @@ addEventListener('click', e => { if (!e.target.closest('#menu,#bMenu')) setMenu(
 /* saludo según la hora, una sola vez por visita; si hace días que no practica, invita al Repaso */
 let greeted = false;
 function greeting() {
-  if (greeted || demoMode || tourOn) return '';
+  if (greeted || demoMode || tourOn || tourPend()) return ''; // si el recorrido está por partir, el saludo espera a que termine
   greeted = true;
   const h = new Date().getHours(), last = Math.max(0, ...Object.values(save.stats || {}).map(x => x.last || 0));
   const away = last && Date.now() - last > 3 * 864e5 && typeof repasoTopics === 'function' && repasoTopics().length;

@@ -11,7 +11,7 @@
    la próxima recarga ya abre la versión nueva.
    Al publicar una versión: subir APP_VER aquí (además de ?v= en index.html y VERSION en sw.js).
    ========================================================= */
-const APP_VER = '3.9.1';
+const APP_VER = '3.9.2';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
 let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
@@ -19,7 +19,7 @@ const ACTKEY = 'poli-actualizado';
 /* lo que dice Poli después de actualizarse: algo entretenido, sorteado */
 const ACT_FRASES = ['¡Tarán! Me acabo de poner al día. ¡Sigamos jugando!', '¡Listo! Fui a buscar cosas nuevas y ya volví.', '¡Me estrené! Tengo todo listo para jugar contigo.',
   '¡Ya está! Me cambié las pilas y tengo más energía.', '¡Volví! Estaba ordenando mis islas.', '¡Uf, qué rápido! Ya me puse al día. ¿Jugamos?'];
-const actSeguro = () => ['welcome', 'map', 'island'].includes(cur.name) && !(typeof tourOn !== 'undefined' && tourOn) && !document.querySelector('.modal');
+const actSeguro = () => ['welcome', 'map', 'island'].includes(cur.name) && !(typeof tourOn !== 'undefined' && (tourOn || (cur.name === 'map' && tourPend()))) && !document.querySelector('.modal');
 
 /* el aviso: no deja tocar nada mientras está (se recarga enseguida) */
 function actAviso(estilo = ACT_ESTILO) {

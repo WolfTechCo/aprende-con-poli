@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.9.2 — 2026-12-24
+## 3.9.2 — 2026-12-24 (archivos v91)
 **Dibujos de toda la app, revisados en grande** (bloque 2 de la orden vigente). Se miraron unos 180 con `lamina-dibujos.js`, que ahora cubre todos los capítulos.
 - **Capítulo 1:** la luna estaba a medio dibujar; tablero y caja de dulces.
 - **Capítulo 2:** cubo mágico, regalo con su moño, pelota de playa, canica, rollo de papel, pila, cono de tránsito y barra de chocolate (la palabra se salía).

@@ -2250,3 +2250,18 @@ svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
   .hub:has(.card:nth-child(4)) .hero{grid-template-columns:1fr;grid-template-areas:"fig" "title" "chips";justify-items:center;text-align:center}.cards .card:nth-child(n):nth-last-child(n+4),.cards .card:nth-child(4){min-width:0}}
 /* celular bajo de pie: «¿Quién tiene razón?» con las tres respuestas en una fila (en columna se pasaba unos píxeles) */
 @container (orientation:portrait) and (max-height:700px){#app.stage .stepbody .qwrap:has(.razon) .opts{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;width:94cqw}#app.stage .stepbody .qwrap:has(.razon) .opt{flex:1 1 0;min-width:0;width:auto;padding:6px 4px;font-size:18px;line-height:1.15}}
+/* «Arma el patrón» y «Arma la secuencia» (pendiente 2): el nombre ya está en la cabecera, así que el título repetido no se ve
+   (queda para los lectores de pantalla) y ese alto se usa en fichas más grandes */
+#app.stage .stepbody .bld>.q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container (orientation:portrait){
+  #app.stage[data-ch="4"] .stepbody .bhead .pat.sm .pt{width:min(16cqw,9cqh)}
+  #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(17.5cqw,12cqh);height:min(17.5cqw,12cqh)}
+  #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(14cqw,9.4cqh)}
+}
+@container (orientation:landscape){
+  #app.stage[data-ch="4"] .stepbody .bhead{flex-direction:row;gap:2cqw}
+  #app.stage[data-ch="4"] .stepbody .bhead .pat.sm .pt{width:min(8cqw,17cqh)}
+  #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(9.6cqw,24cqh);height:min(9.6cqw,24cqh)}
+  #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(7.6cqw,18cqh)}
+  #app.stage[data-ch="4"] .stepbody .btile{min-width:min(13cqw,27cqh)}
+}

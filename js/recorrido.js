@@ -13,6 +13,8 @@ const TOURKEY = 'poli-recorrido-visto';
 const tourSeen = key => { try { return +localStorage.getItem(key) || 0; } catch (e) { return 99; } };
 const tourDone = (key, v) => { try { localStorage.setItem(key, v); } catch (e) { } };
 let tourOn = false;
+/* el recorrido del mapa todavía no se ve: parte medio segundo después de abrir el mapa, y nada debe hablar ni saltar encima */
+const tourPend = () => tourSeen(TOURKEY) < TOURVER;
 
 /* motor: steps = [{ target: () => elemento | null, say, adult? }] */
 function runTour(steps, onEnd) {
