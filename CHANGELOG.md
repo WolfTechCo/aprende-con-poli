@@ -6,6 +6,11 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.9.3 — 2026-12-24
+Pantallas pulidas (bloque 5, lo que no necesitaba decisión):
+- **«Arma el patrón» y «Arma la secuencia»** (pendiente 2): sin el título repetido y con las fichas más grandes en todas las pantallas; en celular de pie, las seis casillas en una sola fila.
+- **El recorrido ya no se pisa** con el saludo, las medallas y su confeti, ni con el aviso de actualización (`tourPend`): esperan a que termine.
+
 ## 3.9.2 — 2026-12-24 (archivos v91)
 **Dibujos de toda la app, revisados en grande** (bloque 2 de la orden vigente). Se miraron unos 180 con `lamina-dibujos.js`, que ahora cubre todos los capítulos.
 - **Capítulo 1:** la luna estaba a medio dibujar; tablero y caja de dulces.

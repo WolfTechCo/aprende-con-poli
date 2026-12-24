@@ -2255,8 +2255,9 @@ svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
 #app.stage .stepbody .bld>.q{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @container (orientation:portrait){
   #app.stage[data-ch="4"] .stepbody .bhead .pat.sm .pt{width:min(16cqw,9cqh)}
-  #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(17.5cqw,12cqh);height:min(17.5cqw,12cqh)}
-  #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(14cqw,9.4cqh)}
+  #app.stage[data-ch="4"] .stepbody .bslot{min-width:min(14.4cqw,12cqh);height:min(14.4cqw,12cqh);padding:0}
+  #app.stage[data-ch="4"] .stepbody .bslots{gap:min(1.2cqw,10px)}
+  #app.stage[data-ch="4"] .stepbody .bslot .pt,#app.stage[data-ch="4"] .stepbody .btile .pt{width:min(12cqw,9.4cqh)}
 }
 @container (orientation:landscape){
   #app.stage[data-ch="4"] .stepbody .bhead{flex-direction:row;gap:2cqw}
