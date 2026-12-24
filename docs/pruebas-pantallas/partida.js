@@ -96,7 +96,7 @@ const N = +(process.argv[2] || 5);
   await p0.evaluate(n => { save.ch = n; persist(); go('map'); }, N); await p0.waitForTimeout(600);
   const unaIsla = async id => { const p = id === C.intro ? p0 : await abrir(), { play, leccion } = jugar(p), li = [];
     const hecha = await leccion(id); li.push(`${id} lección: ${hecha}` + (hecha ? '' : ` (quedó en un paso que no supo resolver; ${leccion.seg} s; capturas/partida-pegada-${id}.jpg)`));
-    if (id !== C.intro) for (const k of N < 3 ? [] : ['g1', 'g2']) { // (capítulos 1 y 2: solo lecciones; sus juegos son de armar, pintar y encontrar)
+    if (id !== C.intro) for (const k of N < 3 ? [] : await p.evaluate(i => FIG[i].acts.map(a => a.k).filter(k => k !== 'lesson'), id)) { // (capítulos 1 y 2: solo lecciones; sus juegos son de armar, pintar y encontrar)
       await p.evaluate(([i, k]) => { prog(i).lesson = true; go('game', { id: i, k }); }, [id, k]); await p.waitForTimeout(400);
       await play(12); await p.waitForTimeout(800); // juega hasta que el juego termina (hay juegos de 5 y de 6 preguntas)
       li.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k], [id, k])}`);

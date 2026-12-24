@@ -1556,7 +1556,9 @@ function makeQuestion(type) {
 }
 function viewChallenge() {
   const ch = CH[cur.ch] ? cur.ch : 1, key = CH[ch].chal;
-  const ts = shuffle(CH[ch].types).slice(0, CH[ch].chalN || 8), qs = ts.map(makeQuestion); // chalN: preguntas del desafío (8; Medición 10, sorteadas de su lista)
+  /* fin: la última pregunta siempre es de este grupo (Medición cierra con las cintas) */
+  const fin = CH[ch].fin, ts = shuffle(CH[ch].types).slice(0, (CH[ch].chalN || 8) - (fin ? 1 : 0)); if (fin) ts.push(pick(fin, 1)[0]);
+  const qs = ts.map(makeQuestion); // chalN: preguntas del desafío (8; Medición 10, sorteadas de su lista)
   const res = []; let qi = 0;
   const show = () => {
     const q = qs[qi];

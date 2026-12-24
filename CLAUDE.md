@@ -10,7 +10,7 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 | `aprende-con-poli-pruebas` (público) | La misma app con lo «solo de pruebas» | **Pruebas**: su `main`, con la etiqueta 🧪 |
 | `poli-referencias` (**privado**) | El plan, los diseños y las investigaciones | — |
 
-1. Conectar `poli-referencias` y leer su `CLAUDE.md` y `planes/PLAN.md`.
+1. Conectar `poli-referencias` y leer su `CLAUDE.md`, `planes/PLAN.md` y **`planes/DECISIONES.md`** (lo ya decidido y lo que se probó y no funcionó). **Antes de dibujar o cambiar una pantalla, buscarla ahí** y en el `CHANGELOG`; al decidir algo, anotarlo el mismo día con su porqué.
 2. En los tres repositorios: `git fetch origin`, ver las ramas por fecha y cuántos commits llevan por delante de `main`. **Lo real manda** sobre el plan; si no coincide, corregir el plan y avisar a la dueña.
 3. Partir la rama desde `main`, o desde la rama de desarrollo si hay una por delante. Con dudas entre dos, preguntar.
 4. Guardar y subir **seguido**: una sesión puede cortarse sin aviso. Actualizar el plan al terminar cada fase.
@@ -18,6 +18,8 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 ## 2. Cómo trabajamos con la dueña
 - Explicar en simple, sin jerga. Todo en español de Chile.
 - **Primero bocetos con capturas** (2 o 3 opciones y una recomendada) en lo que toca todos los capítulos, dibujos nuevos o el diseño. Después se construye. Con «modo plan» o «muéstrame primero», no se sube nada.
+- **Planear cada pantalla por tamaño antes de construir.** Acostado: no todo en una línea (dibujo a un lado, respuestas al otro). De pie: no todo chico y espaciado. Si algo no cabe, proponer ideas antes de dejar que se deslice.
+- **Lo nuevo va completo:** lección, juegos, Gran Desafío, stickers, Repaso, Mi avance y medallas, al nivel de lo ya hecho.
 - **Juntar las decisiones en pocas páginas**, con botones para elegir. Lo que no necesita decisión se avanza solo.
 - **Citar textual a la dueña.** Lo que encuentran las herramientas se dice aparte.
 - Al empezar cada etapa, avisar qué modelo conviene.
@@ -30,6 +32,7 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Poli no repite el título:** lee la pregunta y agrega una pista corta de cómo mirar (`PISTAS`), nunca la respuesta. En el Gran Desafío no hay pistas.
 - **Una idea por pantalla** en lo difícil: título corto, dibujo antes que números y un color por parte. Ejemplo: «parte y suma» (tabla del 2).
 - **Colores en lo que Poli nombra**, solo si hay partes que distinguir: el mismo en la pantalla y en la burbuja (`{1|día}`), con etiqueta cuando ayude.
+- **Lo que Poli nombra se ilumina o salta** en la pantalla. Al equivocarse, la pista es corta y también se ve.
 - Comparaciones con «que»: «¿La sandía pesa más o menos que 1 kg?».
 - En las frases, «un» o «una» («un cubo más»); en los rótulos, el número («1 kg»).
 - Nunca «número: número» en lo que dice Poli: la voz lo lee como hora.
@@ -38,10 +41,11 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Todo cabe sin deslizar**, salvo el mapa en celular, el Rincón de adultos y las novedades. **Y llena bien el espacio:** sin vacíos grandes, con textos proporcionales. Todos los capítulos usan el escenario (`STAGE_CH`, unidades `cqw` y `cqh`).
 - **Tamaños mínimos** en lo que usan los niños: 44 px para lo que se toca (puede ser un borde invisible) y 12 px para las letras. Excepción: las 100 casillas de la tabla del 1000 y los rótulos dentro de dibujos.
 - **Contraste** de las letras: 4,5 a 1, o 3 a 1 si son grandes.
-- **Dibujos propios en Gel 3D:** lindos, redondeados, una sola silueta unida, con relieve, colores vivos y mucha variedad del mundo. Es la base, no una camisa de fuerza. Molde: `docs/pruebas-pantallas/boceto-gel.js`.
+- **Dibujos propios en Gel 3D:** lindos, redondeados, una sola silueta unida, con relieve, colores vivos y mucha variedad del mundo. Es la base, no una camisa de fuerza. Si se sale de ella, explicar por qué. Cada cosa se reconoce al tiro, con sus proporciones reales: nada de formas genéricas con cara. Molde: `docs/pruebas-pantallas/boceto-gel.js`.
 - **Caras en los objetos: depende del contenido y el diseño; deben aportar.** Los animales siempre llevan. En lo demás, la cara queda si tiene un lugar natural, se alcanza a ver en celular y no sobra al lado de otras caras.
+- **Se muestra solo lo que se pregunta:** el dibujo tiene que coincidir con la pregunta. Al medir algo, va esa cosa sola, con una línea punteada en lo que se mide (`MO.cota`); si se agrega algo, tiene que ayudar a responder. Ejemplo (02-12 y 24-12): la niña y el metro al lado de la puerta no funcionaron, porque eran tres medidas distintas para una sola pregunta.
 - **La misma cosa, del mismo color** en la pregunta y en la respuesta. Lo que se compara va **a escala**.
-- Usar los diseños que ya existen antes de inventar otro.
+- Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
 
 ## 5. Cómo funciona

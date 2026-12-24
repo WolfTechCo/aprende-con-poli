@@ -6,6 +6,14 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.9.0 — 2026-12-24
+**Cierre de Medición** (dueña, 24-12: las cintas como cierre, «ya que ayuda a aplicar varios tópicos»).
+- **Juego «Problemas»** (`g3`, `extra: true`) en Centímetros y metros: las mismas dos cintas en tres preguntas (cuál es más larga, cuánto más mide, cuánto miden juntas), «¿Quién tiene razón?» y estimar. Es **extra**: no suma estrella ni cambia las islas ya completas.
+- **Gran Desafío:** la última pregunta siempre es de cintas (`CH[6].fin`).
+- **Estimar** (`cm_aprox`) y **«¿Quién tiene razón?»** (`cm_razon`, 2 metros y 200 centímetros): se ve **solo lo que se mide**, con una línea punteada (`MO.cota`). La niña y el metro al lado no funcionaban (dueña, 02-12 y 24-12); `preguntas.js` ahora lo revisa y `MO.escena` parte sin ellos.
+- **Horas hacia atrás** con un cuento (`ti_atras`); «¿Qué hora es…?» queda solo hacia adelante.
+- Reglas perdidas devueltas al `CLAUDE.md` y registro `planes/DECISIONES.md` en `poli-referencias`.
+
 ## 3.8.1 — 2026-12-23 (archivos v88)
 **Despertador con mejores proporciones** (dueña: el botón era «muy grande en comparación al resto»). Medido en relojes reales y animados: campanas grandes (de 23 a 35 % del ancho) y botón más chico (de 37 a 25 %), un término medio entre las opciones A y C. Los números quedan un poco más grandes.
 

@@ -196,6 +196,20 @@ const MD = (() => {
     return svg(W, Y + 52, g, 'rul');
   }
 
+  /* ---------- dos cintas sobre la regla (cierre de Medición; dueña, 24-12) ----------
+     a y b: [largo, color]. Cada una con su raya hasta la regla. sobra: marca lo que la larga mide de más · junta: una a continuación de la otra */
+  function cintas(a, b, { sobra = '', junta = false } = {}) {
+    const [la, ca] = a, [lb, cb] = b, n = junta ? la + lb + 1 : Math.max(la, lb) + 2, U = junta ? 22 : 34, W = n * U + 50, X = 14, H = junta ? 62 : 122, V = H + 58;
+    const cin = (x, y, L, c) => `<g transform="translate(${x} ${y})">${gel(R(0, 0, L * U, 46, 7), c, 1.6)}${arc(`M9 10H${L * U - 12}`, 2.4, .6)}</g>`;
+    const raya = (x, y, c) => `<path d="M${x} ${y}V${H + 2}" stroke="${PAL[c][3]}" stroke-width="2" stroke-dasharray="4 3"/>`;
+    let g = junta ? cin(X, 8, la, ca) + cin(X + la * U, 8, lb, cb) + raya(X + (la + lb) * U, 54, cb)
+      : raya(X + la * U, 54, ca) + raya(X + lb * U, 112, cb) + cin(X, 8, la, ca) + cin(X, 66, lb, cb);
+    if (sobra) { const lo = Math.min(la, lb), hi = Math.max(la, lb), arriba = la > lb;
+      g += `<rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="#ffe28a" opacity=".6"/><rect x="${X + lo * U}" y="${arriba ? 4 : 62}" width="${(hi - lo) * U}" height="54" rx="8" fill="none" stroke="#b36b00" stroke-width="3" stroke-dasharray="6 4"/>`
+        + T(X + (lo + hi) / 2 * U, arriba ? 98 : 42, 27, sobra, '#7a4a00'); }
+    return svg(W, V, g + `<g transform="translate(0 ${H})">${ruler(n, { U }).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`, 'rul cin2');
+  }
+
   /* ---------- medir con objetos: el objeto y debajo la fila de unidades (clips, gomas, cubos) ---------- */
   const UNIT = {
     clip: (w, c) => `<path d="M${w - 4} -3.5H5Q1.5 -3.5 1.5 0Q1.5 3.5 5 3.5H${w - 7}Q${w - 4.5} 3.5 ${w - 4.5} 1.5Q${w - 4.5} -.5 ${w - 7} -.5H8" fill="none" stroke="${PAL[c][3]}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M${w - 4} -3.5H5Q1.5 -3.5 1.5 0Q1.5 3.5 5 3.5H${w - 7}Q${w - 4.5} 3.5 ${w - 4.5} 1.5Q${w - 4.5} -.5 ${w - 7} -.5H8" fill="none" stroke="${PAL[c][1]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -263,7 +277,7 @@ const MD = (() => {
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 
-  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, ana, pad, ruler, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
+  return { unitPair, LONGRAW: LONG, MESES, MCOL, DIAS, daysIn, wd, cal, clock, ana, pad, ruler, cintas, measure, week, horario, saltos, LONG_K, LONG_NAME, UNAME, mom, T, svg, gel, R, C, P, PAL, face, arc, piso };
 })();
 
 /* ---------- ayudas ---------- */
@@ -449,11 +463,21 @@ function agujasQ(type) {
 function tiempoQ(type) {
   const col = pick(CCOL, 1)[0];
   if (type === 'mas') { // media hora / una hora / dos horas después o antes
-    const h = rnd(1, 11), mi = pick([0, 30], 1)[0], d = pick([30, 30, 60, 120, -30, -60], 1)[0], [rh, rm] = addMin(h, mi, d);
+    const h = rnd(1, 11), mi = pick([0, 30], 1)[0], d = pick([30, 30, 60, 60, 120], 1)[0], [rh, rm] = addMin(h, mi, d);
     const txt = `${durF(Math.abs(d))} ${d > 0 ? 'después' : 'antes'}`;
     const wr = [addMin(h, mi, -d), addMin(h, mi, d + 30), addMin(h, mi, d - 30), addMin(h, mi, d + 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
     return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(Math.random() < .5 && col !== 'amarillo' ? MD.ana(h, mi, { col }) : MD.clock(h, mi, { col })),
       opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} ${rh === 1 ? 'es' : 'son'} ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durF(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
+  }
+  /* hacia atrás, siempre con un cuento que da el motivo (dueña, 24-12: «se lee mejor la nueva que la actual») */
+  if (type === 'atras') {
+    const [q, fin, dur, ini] = pick([['El bus', 'llegó', 'demoró', 'partió'], ['El tren', 'llegó', 'demoró', 'partió'], ['La película', 'terminó', 'duró', 'empezó'], ['El partido', 'terminó', 'duró', 'empezó'], ['El cumpleaños', 'terminó', 'duró', 'empezó']], 1)[0];
+    const h = rnd(1, 12), mi = pick([0, 30], 1)[0], d = pick([60, 120, 180], 1)[0], [rh, rm] = addMin(h, mi, -d), cc = pick(CCOL.filter(c => c !== 'amarillo'), 1)[0], A = h === 1 ? 'la' : 'las';
+    const wr = [addMin(h, mi, d), addMin(h, mi, d === 60 ? -120 : 60 - d), addMin(h, mi, -d - 60)].filter(([a, b]) => !(a === rh && b === rm) && !(a === h && b === mi));
+    return { prompt: `¿A qué hora ${ini}?`, voice: `${q} ${fin} {1|a ${horaW(h, mi)}} y ${dur} {3|${durF(d)}}. ¿A qué hora ${ini}?`, cls: 'txt',
+      shape: shp(`<p class="mstory">${q} ${fin} a ${A} <b class="nc1">${hora(h, mi)}</b> y ${dur} <b class="nc3">${durF(d)}</b>.</p>${MD.ana(h, mi, { col: cc })}`),
+      opts: tOpts(dt(rh, rm), wr.slice(0, 2).map(([a, b]) => dt(a, b)), `¡Sí! ${cap(ini)} a ${horaW(rh, rm)}.`, `Eso pasó antes: vuelve hacia atrás ${durF(d)} desde ${horaW(h, mi)}.`),
+      reveal: swapSvg('svg.ana', MD.ana(rh, rm, { col: cc })), hintFx: pulse('svg.ana .agh') };
   }
   if (type === 'dura') { // de 9:00 a 11:00
     const h = rnd(1, 9), mi = pick([0, 30], 1)[0], d = pick([30, 60, 90, 120, 180], 1)[0], [eh, em] = addMin(h, mi, d);
@@ -471,6 +495,39 @@ function tiempoQ(type) {
 }
 
 /* cada dibujo con su etiqueta debajo; la conclusión va aparte, en una línea propia (dueña, 02-12) */
+/* ---------- estimar, «¿Quién tiene razón?» y las dos cintas (24-12) ----------
+   Se ve SOLO lo que se mide, con una línea punteada en la parte que se mide (MO.cota) */
+const EST = { puerta: [2, 'm'], cama: [2, 'm'], pizarra: [3, 'm'], arbol: [5, 'm'], bus: [10, 'm'], lapiz: [15, 'cm'], cuchara: [15, 'cm'], zapato: [20, 'cm'], platano: [20, 'cm'], cuaderno: [30, 'cm'], goma: [5, 'cm'] };
+const UN = { m: 'metros', cm: 'centímetros' };
+function estimaQ() {
+  const k = pick(Object.keys(EST), 1)[0], [v, u] = EST[k], t = MO.NAME[k][0], no = v * 10;
+  const porque = u === 'm' ? `${no} metros es como ${no / 10} buses en fila.` : no === 50 ? '50 centímetros es la mitad de un metro.' : no === 300 ? '300 centímetros son 3 metros.' : no === 200 ? '200 centímetros es como una puerta.' : `${no} centímetros es más alto que tú.`;
+  return { prompt: `¿Cuánto mide ${t}, más o menos?`, voice: `¿Cuánto mide ${t}, más o menos? Imagina ${t.replace(/^la /, 'una ').replace(/^tu /, 'un ')} de verdad.`, cls: 'txt', shape: shp(MO.cota(k)),
+    opts: shuffle([v, no]).map(n => ({ html: `${n} ${UN[u]}`, ok: n === v, say: `¡Sí! Mide más o menos ${v} ${UN[u]}.`, hint: `¡Eso es demasiado! ${porque}` })), reveal: swapSvg('svg.cota', MO.cota(k, `${v} ${u}`)) };
+}
+/* la misma medida dicha de dos formas: 2 metros y 200 centímetros. A veces uno se equivoca por 10 */
+function razonQ() {
+  const k = pick(['puerta', 'cama', 'pizarra', 'arbol'], 1)[0], v = EST[k][0], t = MO.NAME[k][0], caso = pick(['dos', 'dos', 'm', 'cm'], 1)[0], alReves = Math.random() < .5;
+  const M = { tx: `${caso === 'cm' ? v * 10 : v} metros`, ok: caso !== 'cm' }, C = { tx: `${caso === 'm' ? v * 10 : v * 100} centímetros`, ok: caso !== 'm' }, [a, b] = alReves ? [C, M] : [M, C];
+  const res = a.ok && b.ok ? 'Los dos' : a.ok ? 'Solo Ana' : 'Solo Tomás', cierre = `${v} metros son ${v * 100} centímetros.`;
+  return { prompt: '¿Quién tiene razón?', voice: `Midieron ${t}. {2|Ana dice ${a.tx}} y {3|Tomás, ${b.tx}}. ¿Quién tiene razón?`, cls: 'txt',
+    shape: `<div class="nshape razon">${MO.cota(k)}<div class="dice"><p class="mstory"><b class="nc2">Ana:</b> mide ${a.tx}</p><p class="mstory"><b class="nc3">Tomás:</b> mide ${b.tx}</p></div></div>`,
+    opts: ['Solo Ana', 'Solo Tomás', 'Los dos'].map(x => ({ html: x, ok: x === res, say: res === 'Los dos' ? `¡Sí, los dos! ${cierre} Es lo mismo dicho de dos formas.` : `¡Sí! ${cap(t)} mide ${v} metros, y ${cierre}`, hint: 'Un metro tiene 100 centímetros. Compara lo que dice cada uno.' })),
+    reveal: swapSvg('svg.cota', MO.cota(k, `${v} m|= ${v * 100} cm`)) };
+}
+const CINTA = { rosa: ['rosada', '#c2185b'], azul: ['azul', '#1f5fc4'], menta: ['verde', '#0f776b'], naranja: ['naranja', '#b34a00'], lila: ['morada', '#6a45f0'] };
+/* un problema: dos cintas que se usan en las tres preguntas seguidas */
+function cintasNuevas() { const hi = rnd(6, 9), lo = rnd(3, Math.min(hi - 2, 14 - hi)), [c1, c2] = pick(Object.keys(CINTA), 2); return Math.random() < .5 ? [[hi, c1], [lo, c2]] : [[lo, c1], [hi, c2]]; }
+function cintaQ(type, P = cintasNuevas()) {
+  const [a, b] = P, L = a[0] > b[0] ? a : b, S = L === a ? b : a, nm = c => CINTA[c[1]][0], d = L[0] - S[0], s = L[0] + S[0], cms = o => ({ ...o, html: `${o.html} cm` });
+  if (type === 'larga') return { prompt: '¿Qué cinta es más larga?', voice: 'Hay dos cintas para un regalo. ¿Cuál es más larga?', cls: 'txt', shape: shp(MD.cintas(a, b)),
+    opts: [a, b].map(c => ({ html: `La <b style="color:${CINTA[c[1]][1]}">${nm(c)}</b>`, ok: c === L, say: `¡Sí! La ${nm(L)} mide ${L[0]} centímetros y la ${nm(S)}, ${S[0]}.`, hint: 'Las dos parten en el cero. Mira cuál llega más lejos.' })) };
+  if (type === 'mas') return { prompt: `¿Cuánto más mide la ${nm(L)}?`, voice: `¿Cuánto más mide la ${nm(L)} que la ${nm(S)}? Mira el pedacito que sobra.`, cls: 'txt', shape: shp(MD.cintas(a, b, { sobra: '¿?' })),
+    opts: nOpts(d, [s, L[0], d + 1], `¡Sí! ${L[0]} menos ${S[0]} es ${d}: mide ${d} centímetros más.`, `Cuenta del ${S[0]} al ${L[0]}: es lo que sobra.`, 20).map(cms), reveal: swapSvg('svg.cin2', MD.cintas(a, b, { sobra: `${d} cm` })) };
+  return { prompt: '¿Cuánto miden juntas?', voice: `Unimos las dos cintas: una de ${a[0]} centímetros y otra de ${b[0]}. ¿Cuánto miden juntas?`, cls: 'txt', shape: shp(MD.cintas(a, b, { junta: true }), `${a[0]} cm y ${b[0]} cm`),
+    opts: nOpts(s, [d, s - 1, s + 1], `¡Sí! ${a[0]} más ${b[0]} es ${s}: juntas miden ${s} centímetros.`, `Suma ${a[0]} más ${b[0]}, o mira dónde termina la última cinta.`, 20).map(cms) };
+}
+
 const mlab = (svg, txt) => `<div class="mlab">${svg}<span class="mcap">${txt}</span></div>`;
 const mconc = txt => `<span class="mcap mconc">${txt}</span>`;
 
@@ -643,12 +700,13 @@ Object.assign(NQ, {
   fe_simp: () => fechaQ('simp'), fe_des: () => fechaQ('des'), fe_sem: () => fechaQ('sem'), fe_mes: () => fechaQ('mes'),
   re_leer: () => relojQ('leer'), re_pic: () => relojQ('pic'), re_ampm: () => relojQ('ampm'), re_ampm2: () => relojQ('ampm2'), re_dato: () => relojQ('dato'),
   an_leer: () => agujasQ('leer'), an_pic: () => agujasQ('pic'), an_pon: () => agujasQ('pon'),
-  ti_mas: () => tiempoQ('mas'), ti_dura: () => tiempoQ('dura'), ti_cuento: () => tiempoQ('cuento'),
+  ti_mas: () => tiempoQ('mas'), ti_dura: () => tiempoQ('dura'), ti_cuento: () => tiempoQ('cuento'), ti_atras: () => tiempoQ('atras'),
+  cm_aprox: estimaQ, cm_razon: razonQ, cm_clar: () => cintaQ('larga'), cm_cmas: () => cintaQ('mas'), cm_cjun: () => cintaQ('juntas'),
   ob_cuenta: () => objetoQ('cuenta'), ob_comp: () => objetoQ('comp'), ob_unidad: () => objetoQ('unidad'),
   cm_regla: () => cmQ('regla'), cm_trampa: () => cmQ('trampa'), cm_um: () => cmQ('um'), cm_metro: () => cmQ('metro'),
 });
 Object.assign(N_TOPIC, { ca_wd: 'mcal', ca_nth: 'mcal', ca_mes: 'mcal', ca_dias: 'mcal', fe_simp: 'mfecha', fe_des: 'mfecha', fe_sem: 'mfecha', fe_mes: 'mfecha',
-  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', an_leer: 'mreloj', an_pic: 'mreloj', an_pon: 'mreloj', ti_mas: 'mtiempo', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
+  re_leer: 'mreloj', re_pic: 'mreloj', re_ampm: 'mreloj', re_ampm2: 'mreloj', re_dato: 'mreloj', an_leer: 'mreloj', an_pic: 'mreloj', an_pon: 'mreloj', ti_mas: 'mtiempo', ti_atras: 'mtiempo', cm_aprox: 'mcm', cm_razon: 'mcm', cm_clar: 'mcm', cm_cmas: 'mcm', cm_cjun: 'mcm', ti_dura: 'mtiempo', ti_cuento: 'mtiempo',
   ob_cuenta: 'mobjeto', ob_comp: 'mobjeto', ob_unidad: 'mobjeto', cm_regla: 'mcm', cm_trampa: 'mcm', cm_um: 'mcm', cm_metro: 'mcm' });
 
 /* respuestas largas: van en columna (clase vopt), para que quepan en el celular de pie */
@@ -671,7 +729,7 @@ const MEDS = [
   { id: 'mobjeto', title: 'Medir con objetos', short: 'Con objetos', isle: 'medir con objetos', c: '#9b6bff', d: '#7447e0', l: '#e0d3ff', chips: ['5 clips', 'Más largo'],
     acts: [{ k: 'lesson', t: 'Aprende', sub: 'Cuántas veces cabe' }, { k: 'g1', t: 'Cuenta clips', sub: 'Mide con clips, gomas y cubos' }, { k: 'g2', t: '¿Cuál es más largo?', sub: 'Compara medidas' }] },
   { id: 'mcm', title: 'Centímetros y metros', short: 'cm y m', isle: 'los centímetros y metros', c: '#22c58b', d: '#14996a', l: '#c9f5e4', chips: ['1 m = 100 cm', 'Regla'],
-    acts: [{ k: 'lesson', t: 'Aprende', sub: 'La regla y el metro' }, { k: 'g1', t: 'Usa la regla', sub: 'Mide en centímetros' }, { k: 'g2', t: '¿cm o m?', sub: 'Elige la unidad' }] },
+    acts: [{ k: 'lesson', t: 'Aprende', sub: 'La regla y el metro' }, { k: 'g1', t: 'Usa la regla', sub: 'Mide en centímetros' }, { k: 'g2', t: '¿cm o m?', sub: 'Elige la unidad y estima' }, { k: 'g3', t: 'Problemas', sub: 'Dos cintas y quién tiene razón', extra: true }] },
 ].map(T => ({ ...T, kind: 'num', name: T.title, ch: 6 }));
 /* íconos: tarjeta del juego, mapa, isla y stickers (white = blanco sobre el color de la burbuja del mapa) */
 const MEICON = {
@@ -683,7 +741,7 @@ const MEICON = {
   mobjeto: w => `<rect x="10" y="26" width="80" height="16" rx="8" fill="${w ? '#fff' : '#9b6bff'}" stroke="${w ? '#fff' : '#7447e0'}" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<rect x="${12 + i * 20}" y="58" width="16" height="10" rx="5" fill="none" stroke="${w ? '#fff' : ['#ff8cbf', '#5fb0ff', '#ffd23c', '#5fd6b0'][i]}" stroke-width="4"/>`).join('') + `<path d="M10 48V74M90 48V74" stroke="${w ? '#fff' : '#ff4d64'}" stroke-width="3" stroke-dasharray="4 3"/>`,
   mcm: w => `<rect x="6" y="34" width="88" height="32" rx="8" fill="${w ? 'rgba(255,255,255,.25)' : '#ffd23c'}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${14 + i * 9} 34v${i % 2 ? 7 : 13}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="3"/>`).join('') + `<text x="50" y="62" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="15" fill="${w ? '#fff' : '#a87200'}">cm</text>`,
 };
-MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
+MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g3: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="5" rx="1.6" fill="#ff6fae"/><rect x="2" y="13" width="12" height="5" rx="1.6" fill="#4ea8ff"/><path d="M14 11.5v8M22 11.5v8" stroke="#8a5a00" stroke-width="1.4" stroke-dasharray="2 1.4"/></svg>`, g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
 const _numIconMed = numIcon;
 numIcon = (id, white) => MEICON[id] ? `<svg viewBox="0 0 100 100">${MEICON[id](white)}</svg>` : _numIconMed(id, white);
 CH[6] = {
@@ -691,7 +749,7 @@ CH[6] = {
   ico: '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#22c58b"/><rect x="4" y="9" width="16" height="7" rx="2" fill="#ffd23c"/><path d="M6 9v3M9 9v2M12 9v3M15 9v2M18 9v3" stroke="#a87200" stroke-width="1.2"/></svg>',
   introLabel: 'Medir', sticker: () => [gx('Medidora', 'Medidor'), 'Qué es medir'], chalTitle: 'Gran Desafío de Medición', champ: () => gx('una campeona', 'un campeón') + ' de la medición',
   hello: n => `¡${gx('Bienvenida', 'Bienvenido')} al capítulo de la medición, ${n}! Toca la isla verde.`,
-  chalN: 10, types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
+  chalN: 10, fin: ['n:cm_cmas', 'n:cm_cjun'], types: ['n:ca_wd', 'n:ca_nth', 'n:fe_sem', 'n:fe_simp', 'n:re_leer', 'n:re_ampm', 'n:ti_mas', 'n:ti_dura', 'n:ti_cuento', 'n:ob_cuenta', 'n:ob_bien', 'n:cm_regla', 'n:cm_trampa', 'n:cm_um', 'n:cm_metro'],
 };
 
 /* ---------- juegos ---------- */
@@ -710,7 +768,7 @@ NUMGAME.mreloj = {
   g2: F => quizGame(F, 'g2', bag([NQ.re_ampm, NQ.re_ampm2, NQ.re_orden, NQ.re_dato]), '¡Ya sabes de la mañana a la noche!'),
 };
 NUMGAME.mtiempo = {
-  g1: F => quizGame(F, 'g1', bag([NQ.ti_mas]), '¡Moviste todos los relojes!'),
+  g1: F => quizGame(F, 'g1', bag([NQ.ti_mas, NQ.ti_mas, NQ.ti_atras]), '¡Moviste todos los relojes!'),
   g2: F => quizGame(F, 'g2', bag([NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra]), '¡Calculaste todo el tiempo!'),
 };
 NUMGAME.mobjeto = {
@@ -719,14 +777,16 @@ NUMGAME.mobjeto = {
 };
 NUMGAME.mcm = {
   g1: F => quizGame(F, 'g1', bag([NQ.cm_regla, NQ.cm_trampa, NQ.cm_rep, NQ.cm_regla]), '¡Mediste con la regla!'),
-  g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima]), '¡Ya sabes cuándo usar cm y m!'),
+  g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima, NQ.cm_aprox]), '¡Ya sabes cuándo usar cm y m!'),
+  /* cierre (dueña, 24-12): un problema con las mismas dos cintas en tres pasos, y lo demás de la isla aplicado */
+  g3: F => { const P = cintasNuevas(); quizGame(F, 'g3', [() => cintaQ('larga', P), () => cintaQ('mas', P), () => cintaQ('juntas', P), NQ.cm_razon, NQ.cm_aprox], '¡Resolviste todos los problemas!'); },
 };
 
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 const MEGEN = {
   mcal: [NQ.ca_wd, NQ.ca_nth, NQ.ca_mes, NQ.ca_dias, NQ.ca_falta, NQ.ca_inicio, NQ.ca_verdad, NQ.ca_efem], mfecha: [NQ.fe_simp, NQ.fe_des, NQ.fe_sem, NQ.fe_mes, NQ.fe_ayer, NQ.fe_hor],
-  mreloj: [NQ.an_leer, NQ.an_pic, NQ.an_pon, NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
-  mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima],
+  mreloj: [NQ.an_leer, NQ.an_pic, NQ.an_pon, NQ.re_leer, NQ.re_pic, NQ.re_ampm, NQ.re_ampm2, NQ.re_dato, NQ.re_orden], mtiempo: [NQ.ti_mas, NQ.ti_atras, NQ.ti_dura, NQ.ti_cuento, NQ.ti_sobra],
+  mobjeto: [NQ.ob_cuenta, NQ.ob_comp, NQ.ob_unidad, NQ.ob_pasos, NQ.ob_bien], mcm: [NQ.cm_regla, NQ.cm_trampa, NQ.cm_um, NQ.cm_metro, NQ.cm_rep, NQ.cm_salto, NQ.cm_estima, NQ.cm_aprox, NQ.cm_razon, NQ.cm_cmas, NQ.cm_cjun],
 };
 for (const T of MEDS) {
   const topic = { id: T.id, ch: 6, name: T.title, learned: () => !!prog(T.id).lesson, gen: () => pick(MEGEN[T.id], 1)[0]() };
@@ -937,6 +997,7 @@ NUMLESSON.mcm = F => {
       render: b => b.innerHTML = `<div class="duo mduo mmet"><div class="panel">${MO.medidor()}</div><div class="col"><div class="mbig mcm">1 metro <i>=</i> 100 centímetros</div><span class="sub">1 m = 100 cm</span></div></div>` },
     { say: 'Lo chico se mide en centímetros, con la regla: el cuaderno mide 28 centímetros. Lo grande se mide en metros, con la huincha: la puerta mide 2 metros.',
       render: b => b.innerHTML = `<div class="duo mduo mcmp"><div class="panel">${MO.escena('cuaderno', 'A', { medida: true })}<p>Centímetros, con la regla</p></div><div class="panel">${MO.huinchaPuerta()}<p>Metros, con la huincha</p></div></div>` },
+    { say: 'Estimar es decir cuánto mide algo, más o menos, sin usar la regla. Una cama mide más o menos 2 metros.', render: b => b.innerHTML = `<div class="col"><h2>Estimar</h2>${MO.cota('cama', '2 metros')}</div>` },
     askStepV('Ahora tú.', NQ.cm_trampa),
     askStepV('', NQ.cm_um),
     doneStep(F.id, '¡Lección completa!', 'La regla y el metro', `¡Muy bien, ${save.name}! Ya sabes medir en centímetros y metros.`),

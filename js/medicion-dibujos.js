@@ -265,7 +265,7 @@ const MO = (() => {
     return g + (vert ? '' : `<text x="${x + L + Wd * .75}" y="${y + Wd * .88}" text-anchor="middle" ${FONT} font-size="${Wd * .42}" fill="${c}">cm</text>`);
   }
   const sz = k => { const o = O[k], s = o.real / o[o.dim]; return { s, wcm: o.w * s, hcm: o.h * s }; }; // cm por unidad, ancho y alto en cm
-  function escena(k, modo = 'A', { tu = 'Tú', medida = false } = {}) {
+  function escena(k, modo = 'C', { tu = 'Tú', medida = false } = {}) {
     const o = O[k], { s, wcm, hcm } = sz(k), chica = CHICAS.includes(k);
     if (modo === 'C') return svg(o.w + 8, o.h + 8, `<g transform="translate(4 4)">${o.d()}</g>`, 'mob esc escC');
     if (chica && modo === 'A') {
@@ -328,10 +328,21 @@ const MO = (() => {
       + tx(X + 64, yb - 66, 17, '2 metros', '#d42645') + tx(X + 64, yb - 50, 10, '(200 centímetros)', '#d42645');
     return svg(X + 108, yb + 8, g, 'mob esc escP', 0, top - 4);
   }
+  /* la cosa SOLA y una línea punteada en lo que se mide (dueña, 02-12 y 24-12: lo que se muestra tiene que coincidir con lo que se
+     pregunta; una niña y un metro al lado son otras dos medidas y confunden). txt: '¿?' al preguntar, la medida al acertar */
+  function cota(k, txt = '¿?') {
+    const o = O[k], f = 130 / Math.max(o.w, o.h), w = o.w * f, h = o.h * f, c = txt === '¿?' ? '#6a45f0' : '#0f776b', ls = txt.split('|');
+    const li = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 4"/>`;
+    const dib = (x, y) => `<g transform="translate(${x} ${y}) scale(${f.toFixed(3)})">${o.d()}</g>`;
+    if (o.dim === 'h') { const x = w + 16;
+      return svg(w + 88, h + 10, dib(4, 5) + li(`M${x - 6} 5H${x + 6}M${x} 5V${h + 5}M${x - 6} ${h + 5}H${x + 6}`) + ls.map((t, i) => tx(x + 40, h / 2 + 11 + (i - (ls.length - 1) / 2) * 17, ls.length > 1 ? 13 : 17, t, c)).join(''), 'mob esc cota'); }
+    const y = h + 18, W = Math.max(w + 8, 138), x0 = (W - w) / 2;
+    return svg(W, h + 32 + ls.length * 16, dib(x0, 5) + li(`M${x0} ${y - 6}V${y + 6}M${x0} ${y}H${x0 + w}M${x0 + w} ${y - 6}V${y + 6}`) + ls.map((t, i) => tx(W / 2, y + 22 + i * 16, 15, t, c)).join(''), 'mob esc cota');
+  }
   /* la referencia sola: tú y el metro (para «¿Qué mide más de 1 metro?») */
   const refMetro = (tu = 'Tú') => { const u = 150 / 120, kw = O.nino.w * u * 120 / O.nino.h, mw = O.metro.w * u * 100 / O.metro.h;
     return svg(kw + mw + 16 + 70, 166, place('nino', 0, 150, 120 / O.nino.h * u) + place('metro', kw + 10, 150, 100 / O.metro.h * u)
       + ln(`M${kw + mw + 14} ${150 - 125}h50`, '#ff4d64', 2, 'stroke-dasharray="4 3"') + tx(kw + mw + 44, 150 - 132, 13, '1 m') + tx(kw / 2, 164, 11, tu) + tx(kw + 10 + mw / 2, 164, 11, '1 m'), 'mob esc escR'); };
 
-  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, refMetro, medidor, huinchaPuerta, LUGAR, gl, ln, uni, at, sombra, svg, one, escala, place };
+  return { O, PX, XDEFS, NAME, CHICAS, GRANDES, escena, cota, refMetro, medidor, huinchaPuerta, LUGAR, gl, ln, uni, at, sombra, svg, one, escala, place };
 })();

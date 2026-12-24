@@ -116,7 +116,7 @@ async function revisarTamano(browser, dn, caps) {
       await p.evaluate(() => { adultUnlocked = true; go('adultos'); }).catch(() => { }); await rec('adultos');
       continue;
     }
-    const C = await p.evaluate(n => ({ intro: CH[n].intro, figs: CH[n].figs.map(F => ({ id: F.id, acts: ACTS[F.kind] || [] })) }), ch);
+    const C = await p.evaluate(n => ({ intro: CH[n].intro, figs: CH[n].figs.map(F => ({ id: F.id, acts: F.acts ? F.acts.map(a => a.k) : ACTS[F.kind] || [] })) }), ch);
     await p.evaluate(n => { save.ch = n; persist(); go('map'); }, ch); await p.waitForTimeout(400); await rec(`mapa-c${ch}`);
     await p.evaluate(n => go('album', { ch: n }), ch); await rec(`c${ch}-stickers`);
     await p.evaluate(n => go('avance', { ch: n }), ch); await p.waitForTimeout(250); await rec(`c${ch}-avance`);
@@ -138,7 +138,7 @@ async function revisarTamano(browser, dn, caps) {
         const orig = freshQ, isla = N_TOPIC[k], orden = [isla, ...ids.filter(i => i !== isla)];
         const prueba = (id, g) => { try { window.freshQ = () => NQ[k](); go('game', { id, k: g }); } catch (e) { return false; } finally { window.freshQ = orig; }
           return cur.name === 'game' && !!document.querySelector('.stepbody .opt, .stepbody .qwrap') && !document.querySelector('.bld'); };
-        for (const id of orden) for (const g of ['g1', 'g2']) if (prueba(id, g)) return `${id} ${g}`;
+        for (const id of orden) for (const g of ['g1', 'g2', 'g3']) if (NUMGAME[id][g] && prueba(id, g)) return `${id} ${g}`;
         go('lesson', { id: isla }); setAction(null);
         const q = NQ[k](); const el = frame('<div class="progress"><i class="now"></i><i></i><i></i><i></i><i></i></div><div class="stepbody"></div>');
         choice(el.querySelector('.stepbody'), { ...qArgs(q), onRight() { } });

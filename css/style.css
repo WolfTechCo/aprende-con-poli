@@ -2233,3 +2233,18 @@ svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
   #app.stage .stepbody .qwrap .opt.rana svg.ana.mgo{height:min(62cqh,27cqw)}
   #app.stage .stepbody .nshape:has(.hpon){flex-direction:row;gap:5cqw}#app.stage .stepbody .nshape:has(.hpon) svg.ana{--H:82cqh;--mw:50cqw}#app.stage .stepbody .hpon{font-size:min(9cqw,20cqh,96px)}
 }
+/* ---------- estimar, quién tiene razón y cintas (3.9.0) ---------- */
+#app.stage .stepbody svg.cota{--k:3;--H:52cqh;--mw:88cqw}
+#app.stage .stepbody svg.cin2{--k:2;--mw:94cqw;--H:46cqh}
+.dice{display:flex;flex-direction:column;gap:1.2cqh;align-items:center}.nshape.razon{gap:2cqh}
+#app.stage .stepbody .nshape.razon svg.cota{--H:36cqh}
+.st .extra{font-style:normal;font-weight:800;font-size:13px;color:#4b4f86;background:#e9ebff;border-radius:99px;padding:3px 10px}.st .extra.ok{background:#128058;color:#fff;font-size:16px}
+@container (orientation:landscape){#app.stage .stepbody svg.cota{--H:80cqh;--mw:48cqw}#app.stage .stepbody svg.cin2{--H:72cqh;--mw:58cqw}
+  #app.stage .stepbody .nshape.razon{gap:1cqh}#app.stage .stepbody .nshape.razon svg.cota{--H:46cqh}.dice{gap:.8cqh}}
+@container (orientation:portrait){#app.stage .stepbody .nshape.razon svg.cota{--H:26cqh}}
+@container (orientation:landscape){
+  #app.stage .stepbody .nshape:has(.mstory) svg.ana{--H:58cqh}
+  #app.stage .stepbody .nshape.razon{flex-direction:row;gap:2cqw}#app.stage .stepbody .nshape.razon svg.cota{--H:64cqh;--mw:27cqw}.razon .mstory{max-width:30cqw!important}}
+/* isla con cuatro actividades (cm y m, con «Problemas»): en pantallas acostadas y bajas van en dos columnas */
+@media (orientation:landscape) and (max-height:820px){.hub:has(.card:nth-child(4)){grid-template-columns:minmax(0,.75fr) minmax(0,1.9fr)}.cards:has(.card:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hub:has(.card:nth-child(4)) .hero{grid-template-columns:1fr;grid-template-areas:"fig" "title" "chips";justify-items:center;text-align:center}.cards .card:nth-child(n):nth-last-child(n+4),.cards .card:nth-child(4){min-width:0}}

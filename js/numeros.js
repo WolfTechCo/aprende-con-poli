@@ -307,7 +307,7 @@ function islandNum(F) {
     <div class="hero">${numIcon(F.id)}<h2 class="${F.title.length > 12 ? 'long' : ''}">${F.title}</h2>
       <div class="chips">${F.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
     <div class="cards">${F.acts.map(a => `<button class="card ${p[a.k] ? 'done' : ''} ${gameLocked(p, a.k) ? 'locked' : ''}" data-k="${a.k}" style="--d:${F.d};--l:${F.l}">
-      <span class="ico">${ico[a.k]}</span><span><b>${a.t}</b><small>${a.sub}</small></span><span class="st">${gameLocked(p, a.k) ? lockSvg : starSvg(p[a.k])}</span></button>`).join('')}</div></div>`);
+      <span class="ico">${ico[a.k]}</span><span><b>${a.t}</b><small>${a.sub}</small></span><span class="st">${gameLocked(p, a.k) ? lockSvg : a.extra ? `<i class="extra${p[a.k] ? ' ok' : ''}">${p[a.k] ? '✓' : 'Extra'}</i>` : starSvg(p[a.k])}</span></button>`).join('')}</div></div>`);
   $$('.card', el).forEach(b => b.onclick = () => b.dataset.k === 'lesson' ? go('lesson', { id: F.id }) : gameLocked(p, b.dataset.k) ? lockedGame() : go('game', { id: F.id, k: b.dataset.k }));
   poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.isle}! Ganaste su sticker.` : `Esta es la isla de ${F.isle}. ¿Qué quieres hacer primero?`.replace('de el ', 'del '));
 }
@@ -316,7 +316,9 @@ function islandNum(F) {
 function viewGame() { const F = FIG[cur.id]; NUMGAME[F.id][cur.k](F); }
 const progressBar = (n, i, res = []) => `<div class="progress">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? (res[k] === false ? 'meh' : 'ok') : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
 function gameDone(F, k, msg) {
-  const fresh = award(k, F.id);
+  /* juego «extra»: no suma estrella ni cambia la isla ya completa (lo ganado nunca se pierde: las 3 estrellas y el sticker siguen) */
+  const extra = F.acts.find(a => a.k === k)?.extra, fresh = extra ? false : award(k, F.id);
+  if (extra && !prog(F.id)[k]) { prog(F.id)[k] = true; persist(); }
   sfx.win(); confetti(120);
   frame(`<div class="stepbody"><div class="col trophy"><h2>¡Juego completo!</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${msg}</span></div></div>`).style.setProperty('--d', F.d);
   setAction('¡Listo!', () => go('island', { id: F.id }), true, 'green');
@@ -365,13 +367,13 @@ function lessonIntroNum() {
           setTimeout(() => {
             if (!b.isConnected) return;
             $('#frames', b).classList.add('on'); sfx.ok();
-            poli.cheer(`¡Mira! ${full} grupos de 10 y ${n % 10} sueltos. ¡Así es mucho más fácil contar!`); c.unlock();
+            poli.cheer(`¡Mira! ${full} grupos de 10 y ${n % 10 === 1 ? 'uno suelto' : `${n % 10} sueltos`}. ¡Así es mucho más fácil contar!`); c.unlock();
           }, 1400);
         };
       } },
     { gate: true, say: 'Cuenta los grupos de 10 y después los sueltos. ¿Cuántos caramelos hay?',
       render: (b, c) => choice(b, { prompt: '¿Cuántos caramelos hay?', shape: `<div class="nshape">${candySvg(n, true)}</div>`,
-        opts: numChoices(n, [rev(n), n + 10, n - 10], `¡Sí! ${full} grupos de 10 y ${n % 10} sueltos: ${n}.`, 'Cuenta los grupos: diez, veinte… y después suma los sueltos.'), onRight: () => c.unlock() }) },
+        opts: numChoices(n, [rev(n), n + 10, n - 10], `¡Sí! ${full} grupos de 10 y ${n % 10 === 1 ? 'uno suelto' : `${n % 10} sueltos`}: ${n}.`, 'Cuenta los grupos: diez, veinte… y después suma los sueltos.'), onRight: () => c.unlock() }) },
     { say: 'Un grupo de 10 se llama decena. Cada uno suelto es una unidad. ¡Con 10 unidades formamos una decena!',
       render: b => b.innerHTML = `<div class="duo">
         <div class="panel"><span class="tagx" style="background:${PV.u.c}">1</span><svg viewBox="0 0 100 100">${bUnit(34, 34, 30)}</svg><p>1 <b style="color:${PV.u.d}">unidad</b></p></div>
