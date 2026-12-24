@@ -69,3 +69,5 @@ node voz.js                             # lo que la voz leería mal + reglas de 
 - `proponer.js` + `boceto-3-1.css`: capturas de la app contra un boceto de estilos (así se compararon las opciones A, B, B2 y B3 de la
   entrega 3.1). Sirve de molde para proponer cambios con capturas antes de construir. Guarda en `./propuesta`.
 - Las carpetas `capturas` y `propuesta` no se suben (están en `.gitignore`).
+
+- `lamina-dibujos.js ojos`: revisa que ningún ojo toque ni cruce el borde del cuerpo. Correrla cada vez que se cambie un dibujo con cara.
