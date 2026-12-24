@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.12.0 — 2026-12-24
+**Auto y bus nuevos, y herramientas ordenadas** (respuestas de la dueña del 24-12, noche).
+- **Auto y bus** (`MG.veh`): desde cero, con los ojos en el parabrisas y sonrisa simple. Vista media en Multiplicación y de lado en Medición y Peso. Las cuatro ruedas apoyan en el mismo piso.
+- **«Construye»** termina con la misma pantalla final que los demás juegos; «Jugar otra vez» entrega la figura girada.
+- **Herramientas:** `partida.js todos` juega los 6 capítulos completos (antes, en 1 y 2 solo las lecciones); `lamina-dibujos.js revisar` busca sola errores de dibujo; `cambios.js` muestra solo lo que cambió entre dos versiones; `repaso.js` junta tres. Las de bocetos ya construidos se archivaron.
+
 ## 3.11.2 — 2026-12-24 (archivos v97)
 - **Patito:** el ojo de atrás se separa del borde de la cabeza.
 - **Revisión nueva:** `node docs/pruebas-pantallas/lamina-dibujos.js ojos` avisa si un ojo toca o cruza el borde del cuerpo en cualquier dibujo de la app.

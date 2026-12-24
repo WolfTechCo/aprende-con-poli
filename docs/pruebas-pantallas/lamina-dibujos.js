@@ -1,5 +1,5 @@
 /* Lámina de dibujos EN GRANDE para revisarlos antes de mostrarlos (dueña, 24-12: bajar lo que ella tiene que revisar).
-   Uso: node lamina-dibujos.js [grupo|todo]   (grupos: medir, cosas, reloj, real1, real2, fichas, cosas5, grupos5, peso, largos, poli, islas)  →  capturas/dibujos-<grupo>.png
+   Uso: node lamina-dibujos.js revisar  (busca errores solo, ≈ 15 s)  ·  node lamina-dibujos.js [grupo|todo]   (grupos: medir, cosas, reloj, real1, real2, fichas, cosas5, grupos5, peso, largos, poli, islas)  →  capturas/dibujos-<grupo>.png
    Mirar cada uno: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?,
    ¿se corta?, ¿la línea mide justo la cosa? */
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), OUT = path.join(__dirname, 'capturas');
@@ -23,8 +23,11 @@ const G = {
 };
 /* catalogo <carpeta>: cada grupo en una hoja sin nombres (6 por fila, 300 px) y catalogo.json con los nombres, para la página donde la
    dueña marca lo que hay que mejorar */
-/* ojos: revisa que ningún ojo toque ni cruce el borde del cuerpo (dueña, 24-12: «ojos desorbitantes y que salen del cuerpo») */
-const OJOS = process.argv[2] === 'ojos';
+/* revisar (dueña, 24-12: «bajar lo que ella tiene que revisar»): además de dibujar, busca solo los errores que ella ha encontrado:
+   ojos que tocan o cruzan el borde · dibujos cortados por su marco · piezas sueltas que flotan · bordes mucho más finos o gruesos que los de su grupo */
+const OJOS = process.argv[2] === 'revisar' || process.argv[2] === 'ojos';
+/* piezas sueltas que son a propósito (rayos, burbujas, migas, letras…) */
+const SUELTAS = /^(sol$|luna$|manos|huincha|Aureola|patito|pajaro|dona|medidor|al acertar|clips|gomas|cubos|pasos|saltos|cometa|la lata)/;
 const CATA = process.argv[2] === 'catalogo' ? process.argv[3] : '';
 (async () => { await require('./servidor')(); fs.mkdirSync(OUT, { recursive: true });
   const q = CATA || OJOS ? 'todo' : process.argv[2] || 'todo', cat = {}, b = await chromium.launch();
@@ -36,7 +39,18 @@ const CATA = process.argv[2] === 'catalogo' ? process.argv[3] : '';
         d.querySelectorAll('ellipse[fill="url(#kg-ojo)"]').forEach(e => { n++; const cx = e.cx.baseVal.value, cy = e.cy.baseVal.value, rx = e.rx.baseVal.value, ry = e.ry.baseVal.value, sv = e.ownerSVGElement, M = e.getScreenCTM();
           const F = [...sv.querySelectorAll('path,rect,circle,ellipse,polygon')].filter(f => f !== e && e.compareDocumentPosition(f) & 2 && !f.closest('defs,clipPath') && !/kg-(ojo|mej|piso)/.test(f.getAttribute('fill') || 'none') && (f.getAttribute('fill') || '') !== 'none' && +(f.getAttribute('opacity') || 1) > .3);
           let fuera = 0; for (let i = 0; i < 24; i++) { const t = i * Math.PI / 12, q = new DOMPoint(cx + Math.cos(t) * rx * 1.1, cy + Math.sin(t) * ry * 1.1).matrixTransform(M); if (!F.some(f => f.isPointInFill(q.matrixTransform(f.getScreenCTM().inverse())))) fuera++; } if (fuera) mal.push(nom + ' (' + Math.round(fuera / 24 * 100) + ' %)'); }); } return { n, mal: [...new Set(mal)] }; });
-      console.log(`${R.mal.length ? 'REVISAR' : 'ok'} ${g}: ${R.n} ojos${R.mal.length ? ' · se salen: ' + R.mal.join(', ') : ''}`); return; }
+      const largo = g === 'largos', uno = !['grupos5', 'escenas', 'numeros', 'relojes', 'reloj', 'medir', 'islas', 'fichas', 'gente'].includes(g); // grupos y escenas tienen muchas piezas a propósito
+      const Q = uno ? await p.evaluate(async ([sue, largo]) => { const out = [], G = [], re = new RegExp(sue); await document.fonts.ready;
+        for (const d of document.querySelectorAll('#g>div')) { const sv = d.querySelector('svg'), nom = d.lastChild.textContent.trim(); if (!sv) continue; const vb = (sv.getAttribute('viewBox') || '0 0 100 100').split(/[ ,]+/).map(Number), lado = Math.max(vb[2], vb[3]);
+          const foto = async (v, W) => { const c = sv.cloneNode(true); c.setAttribute('viewBox', v.join(' ')); c.setAttribute('width', W); c.setAttribute('height', Math.round(W * v[3] / v[2])); c.removeAttribute('class'); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.querySelectorAll('[opacity=".16"],[opacity=".14"],[fill="url(#kg-piso)"]').forEach(e => e.remove()); const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(c.outerHTML); try { await i.decode(); } catch (e) { return null; } const q = document.createElement('canvas'); q.width = W; q.height = Math.round(W * v[3] / v[2]); const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, q.width, q.height); };
+          /* marco un 12 % más grande: lo pintado fuera del marco real se corta en la app */
+          const m = lado * .12, V = [vb[0] - m, vb[1] - m, vb[2] + 2 * m, vb[3] + 2 * m], W = 240, I = await foto(V, W); if (!I) continue; const k = W / V[2], w = I.width, h = I.height, on = new Uint8Array(w * h); let tot = 0, cor = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (I.data[(y * w + x) * 4 + 3] > 110) { on[y * w + x] = 1; tot++; if (x / k < m - lado * .012 || y / k < m - lado * .012 || x / k > m + vb[2] + lado * .012 || y / k > m + vb[3] + lado * .012) cor++; }
+          if (cor > 6 && !largo) out.push(`${nom}: se corta en el borde`);
+          const vis = new Uint8Array(w * h), P = []; for (let s = 0; s < w * h; s++) if (on[s] && !vis[s]) { let n = 0; const st = [s]; vis[s] = 1; while (st.length) { const q = st.pop(), x = q % w; n++; for (const z of [q - w, q + w, x ? q - 1 : -1, x < w - 1 ? q + 1 : -1, x ? q - w - 1 : -1, x < w - 1 ? q - w + 1 : -1, x ? q + w - 1 : -1, x < w - 1 ? q + w + 1 : -1]) if (z >= 0 && z < w * h && on[z] && !vis[z]) { vis[z] = 1; st.push(z); } } P.push(n); } P.sort((a, b) => b - a); const su = P.slice(1).filter(n => n > 5); if (su.length && !re.test(nom)) out.push(`${nom}: ${su.length} pieza${su.length > 1 ? 's' : ''} suelta${su.length > 1 ? 's' : ''}`);
+          /* grosor del borde de la pieza más grande, en % del dibujo */
+          let gr = 0, ar = 0; sv.querySelectorAll('[stroke][stroke-width][fill^="url(#kg-"]').forEach(e => { const b = e.getBBox(), M = e.getCTM(), a = b.width * b.height * M.a * M.a; if (a > ar) { ar = a; gr = +e.getAttribute('stroke-width') * Math.hypot(M.a, M.b) / Math.hypot(sv.getScreenCTM().a, 0) * Math.hypot(sv.getScreenCTM().a, 0) / sv.getBoundingClientRect().width * 100; } }); if (gr && !/^(sol|luna|manos|equilibrada|compara|la cometa de seis lados)$/.test(nom)) G.push([nom, gr]); }
+        const me = G.map(x => x[1]).sort((a, b) => a - b)[G.length >> 1]; for (const [n, v] of G) if (v < me * .5 || v > me * 2) out.push(`${n}: borde ${v < me ? 'fino' : 'grueso'} (${v.toFixed(1)} contra ${me.toFixed(1)} del grupo)`); return out; }, [SUELTAS.source, largo]) : [];
+      const T = [...R.mal.map(x => x + ': ojos que se salen'), ...Q]; console.log(`${T.length ? 'REVISAR' : 'ok'} ${g}: ${R.n} ojos${T.length ? '\n   ' + T.join('\n   ') : ''}`); return; }
     if (CATA) { cat[g] = await p.evaluate(() => [...document.querySelectorAll('#g>div')].map(d => { const n = d.lastChild; const t = n.nodeType === 3 ? n.textContent : d.textContent; if (n.nodeType === 3) n.remove(); return t.trim(); }));
       await p.addStyleTag({ content: '#g{grid-template-columns:repeat(6,300px)!important;background:#e3f4ff!important}#g>div{height:300px!important}#g svg{width:270px!important;height:270px!important}' }); await p.setViewportSize({ width: 1800, height: 900 }); await p.waitForTimeout(300);
       await (await p.$('#g')).screenshot({ path: path.join(CATA, g + '.jpg'), type: 'jpeg', quality: 84 }); return; }

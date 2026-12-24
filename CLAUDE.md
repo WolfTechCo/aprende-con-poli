@@ -48,7 +48,7 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **La misma cosa, del mismo color** en la pregunta y en la respuesta. Lo que se compara va **a escala**.
 - **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. El verde es solo «correcto» y el dorado solo premios.
 - Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
-- **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
+- **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`; con `revisar` busca errores sola) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
 
 ## 5. Cómo funciona
@@ -62,7 +62,8 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 ## 6. Probar
 - Orden: **tablet → celular → PC**, de pie y acostado. Correr las herramientas **y mirar las láminas**, también cada efecto en todos sus estados.
 - `revisar.js rapido todos` para ir probando; `completo todos normas` para cerrar. Según lo que cambie: `partida.js`, `voz.js`, `lenguaje.js`, `preguntas.js`, `colores.js`, `siguiente.js`, `actualizar.js`. Detalle en `docs/pruebas-pantallas/LEEME.md`.
-- Cada error que se escape se agrega como regla a una herramienta.
+- Cada error que se escape se agrega como regla a una herramienta. **La caja de herramientas se mantiene ordenada:** mejorar, juntar o archivar las que ya no se usan, y crear nuevas cuando la app crezca.
+- Antes de mostrar una versión: `cambios.js` (solo lo que cambió) y `partida.js todos`.
 
 ## 7. Publicar
 1. Escribir la versión arriba en `CHANGELOG.md` y correr `node docs/pruebas-pantallas/publicar.js X.Y.Z "qué cambia"`: sube la versión en los tres lugares, revisa y publica en pruebas.

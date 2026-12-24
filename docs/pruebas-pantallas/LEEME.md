@@ -57,17 +57,17 @@ node voz.js                             # lo que la voz leería mal + reglas de 
   y que el respaldo conserve lo nuevo. Correrlo antes de publicar cualquier versión que agregue, renombre, una o elimine islas.
 - `partida.js [capítulo]`: juega un capítulo de punta a punta (por defecto el 5): la lección de inicio, **la lección de cada isla**
   y sus juegos, y el Gran Desafío. Sabe hacer todos los pasos propios (tocar cubitos, dígitos, días, meses, regla y pesas; armar
-  patrones y números; buscar en la tabla). Cada isla va en su pestaña, todas a la vez (≈ 1 min). En los capítulos 1 y 2 juega solo
-  las lecciones. Dice `false` en lo que no se pudo terminar y deja la captura `capturas/partida-pegada-*.jpg`.
-- `temas-repaso.js`: elegir temas del Repaso dentro de Mi avance (candado, encender, apagar, volver).
+  patrones y números; buscar en la tabla). Cada isla va en su pestaña, todas a la vez (≈ 1 min). En los capítulos 1 y 2 también construye, pinta y encuentra. **`partida.js todos`** juega los 6 capítulos y resume uno por línea. Dice `false` en lo que no se pudo terminar y deja la captura `capturas/partida-pegada-*.jpg`.
+- `repaso.js [alto|capturas|temas]`: todo lo del Repaso: si algo se pasa en celulares bajos, capturas para mirarlo y elegir temas.
 - `siguiente.js`: comprueba cuándo aparece «Siguiente», con una voz de mentira.
 - `colores.js`: avisa si la misma cosa sale de un color en el dibujo de la pregunta y de otro en la tarjeta de respuesta (≈ 10 s).
-- `repaso-alto.js`: recorre el Repaso en celulares bajos y acostados y avisa si algo se pasa.
 - `preguntas.js`: genera miles de preguntas al azar por tipo y comprueba que haya una sola respuesta correcta, opciones distintas,
   números de 1 a 100 y que no aparezca la multiplicación dada vuelta como respuesta incorrecta (capítulo 5).
-- `figuras.js` + `boceto-kawaii.js` (estilo `K`, el elegido) y `boceto-figuras.js` (estilos A, B y C de la primera propuesta): capturas de la app con figuras nuevas del capítulo 5, antes de construir. Ejemplo: `node figuras.js tabV,celV,celH hoy,K ms_tot:fruti,m2_bike`. Guarda en `./propuesta-figuras`.
-- `proponer.js` + `boceto-3-1.css`: capturas de la app contra un boceto de estilos (así se compararon las opciones A, B, B2 y B3 de la
-  entrega 3.1). Sirve de molde para proponer cambios con capturas antes de construir. Guarda en `./propuesta`.
 - Las carpetas `capturas` y `propuesta` no se suben (están en `.gitignore`).
 
-- `lamina-dibujos.js ojos`: revisa que ningún ojo toque ni cruce el borde del cuerpo. Correrla cada vez que se cambie un dibujo con cara.
+- `lamina-dibujos.js revisar`: busca sola los errores de dibujo (≈ 3 s): ojos que cruzan el borde, dibujos cortados, piezas sueltas y bordes de
+  distinto grosor. Correrla cada vez que se cambie un dibujo. Lo que es suelto a propósito se anota en `SUELTAS`.
+- `cambios.js [versión] [capítulos]`: **antes y después**. Muestra solo las pantallas y los dibujos que cambiaron entre dos versiones (≈ 12 s para
+  todo), con el azar fijo → `capturas/cambios.jpg` y `capturas/cambios-dibujos.jpg`. Sin nada compara con lo último subido; `v3.10.0`, con esa versión.
+- **Mantener esta caja ordenada** (dueña, 24-12: «Siempre hay que estar mejorando las herramientas, fusionando/eliminando herramientas si aplica»):
+  las de bocetos ya construidos se guardan en el repositorio privado, `planes/herramientas-antiguas/`.

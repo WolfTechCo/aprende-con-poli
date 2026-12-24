@@ -1427,13 +1427,10 @@ function viewBuild() {
       sfx.win(); confetti(70);
       award('build', S.id);
       poli.cheer(`¡Lo construiste! ${cap(S.art)} ${S.name} tiene ${n} lados y ${n} vértices.`);
-      setAction('Otra vez', () => draw(false), true, 'ghost');
-      const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = '¡Listo!'; b2.style.marginTop = '8px';
-      b2.onclick = () => go('island', { id: S.id });
-      $('.side-panel', el).appendChild(b2);
+      setAction('¡Listo!', () => finJuego({ F: S, sub: `${n} lados y ${n} vértices`, otra: () => go('build', { id: S.id, gira: true }) })); // la misma pantalla final de todos los juegos; otra vez: la figura sale girada
     };
   };
-  draw(true);
+  draw(!cur.gira);
 }
 
 /* ---------- Pinta las caras (3D) ---------- */

@@ -156,15 +156,7 @@ const MO = (() => {
       + `<rect x="20" y="20" width="32" height="28" rx="4" fill="#cdeeff" stroke="${PX.naranja[3]}" stroke-width="1"/>` + arc('M23 24Q28 22 34 23', 1.4, .9)
       + gl(C(53, 60, 3.6), 'amarillo', 1) + gl(R(41, 58, 13, 4.4, 2.2), 'amarillo', 1) // manilla
       + arc('M12 12V40', 2, .55) + at(36, 85, 2.4, face(0, 1)) },
-    bus: { w: 170, h: 84, real: 1000, dim: 'w', d: () => sombra(86, 81, 80)
-      + gl(P('M8 18Q8 8 18 8H140Q152 8 158 18L164 34Q166 38 166 44V64Q166 70 160 70H14Q8 70 8 64Z'), 'amarillo', 1.6)
-      + `<rect x="8" y="50" width="158" height="5" fill="${PX.oscuro[1]}" opacity=".75"/>`
-      + [0, 1, 2, 3].map(i => `<rect x="${16 + i * 26}" y="16" width="21" height="22" rx="4" fill="#cdeeff" stroke="${PX.amarillo[3]}" stroke-width="1.2"/>` + arc(`M${19 + i * 26} 20H${28 + i * 26}`, 1.4, .9)).join('')
-      + `<path d="M136 14H148Q153 14 156 20L162 36H136Z" fill="#cdeeff" stroke="${PX.amarillo[3]}" stroke-width="1.2"/>`
-      + gl(R(122, 16, 11, 38, 3), 'naranja', 1) + ln('M127.5 18V52', PX.naranja[3], 1)
-      + gl(C(161, 58, 3.4), 'blanco', 1) + gl(R(4, 56, 8, 6, 2), 'rojo', .8)
-      + [36, 138].map(x => gl(C(x, 70, 12), 'oscuro', 1.4) + gl(C(x, 70, 5), 'plata', 1)).join('')
-      + arc('M14 12Q30 9 60 10', 2.4, .7) + at(146, 46, 1.3, face(0, 1)) },
+    bus: { w: 170, h: 86, real: 1000, dim: 'w', d: () => MG.veh.busL },
     /* cama (dueña, 02-12: eran puras formas encimadas): el marco de madera es UNA pieza (cabecera, baranda, pie y patas) y la
        ropa de cama es otra (colchón, almohada y plumón de un solo contorno, con la almohada pintada adentro) */
     cama: { w: 150, h: 88, real: 200, dim: 'w', d: () => { const marco = 'M4 82V18Q4 8 13 8Q22 8 22 18V54H130V42Q130 36 138 36Q146 36 146 42V82H139V64H29V82Z';
@@ -330,7 +322,7 @@ const MO = (() => {
   /* la cosa SOLA y una línea punteada en lo que se mide (dueña, 02-12 y 24-12: lo que se muestra tiene que coincidir con lo que se
      pregunta; una niña y un metro al lado son otras dos medidas y confunden). txt: '¿?' al preguntar, la medida al acertar */
   /* BORDE: de dónde a dónde llega el dibujo de verdad (sin su sombra ni el margen de la caja): la línea mide la cosa, ni más ni menos */
-  const BORDE = { puerta: [2, 119], cama: [4, 146], pizarra: [4, 156], arbol: [8, 136], bus: [8, 166], cuchara: [2, 101], zapato: [5, 102], platano: [8.4, 97.4], cuaderno: [4, 98], goma: [3, 76.6], lapiz: [0, 130] };
+  const BORDE = { puerta: [2, 119], cama: [4, 146], pizarra: [4, 156], arbol: [8, 136], bus: [2, 168], cuchara: [2, 101], zapato: [5, 102], platano: [8.4, 97.4], cuaderno: [4, 98], goma: [3, 76.6], lapiz: [0, 130] };
   function cota(k, txt = '¿?') {
     /* el lápiz se mide acostado: el inclinado haría que la línea mida su sombra y no su largo */
     const o = k === 'lapiz' ? { w: 130, h: 34, dim: 'w', d: () => sombra(65, 31, 56) + `<g transform="translate(0 15)">${MD.LONG.lapiz(130)}</g>` } : O[k], [b0, b1] = BORDE[k] || [0, o[o.dim]];

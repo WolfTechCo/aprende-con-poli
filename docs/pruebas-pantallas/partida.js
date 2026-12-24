@@ -1,9 +1,14 @@
 /* Juega un capítulo de punta a punta (lección de inicio, los juegos de cada isla y el Gran Desafío) y comprueba que
-   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 1 a 6; en 1 y 2 solo las lecciones)
+   lo ganado no se pierda al llegar el capítulo. Uso (servidor local en 8766): node partida.js [capítulo]   (5 por defecto; 1 a 6, o «todos»)
    Responde también las preguntas que se tocan en el dibujo (calendario y meses del capítulo 6) y arma las rondas de
    «Arma el patrón» y «Arma la secuencia» (capítulo 4). */
 const { chromium } = require('playwright'), fs = require('fs');
 const N = +(process.argv[2] || 5);
+/* todos: los 6 capítulos, de a dos a la vez (≈ 4 min), con un resumen por capítulo */
+if (process.argv[2] === 'todos') { const { spawn } = require('child_process'), cola = [1, 2, 3, 4, 5, 6]; let mal = 0;
+  const uno = () => new Promise(ok => { const n = cola.shift(); if (!n) return ok(); const h = spawn(process.execPath, [__filename, n]); let t = ''; h.stdout.on('data', d => t += d); h.stderr.on('data', d => t += d);
+    h.on('close', c => { const L = t.split('\n').filter(l => /: (true|false)/.test(l)), F = t.split('\n').filter(l => /: false|^ERROR|Error:/.test(l)); if (c || F.length) mal++; console.log(`${c || F.length ? 'NO PASA' : 'PASA'} capítulo ${n}: ${L.length} lecciones y juegos terminados${(t.match(/Gran Desafío.*/) || [''])[0] ? ' · ' + t.match(/Gran Desafío.*/)[0] : ''}${F.length ? '\n  ' + F.join('\n  ') : ''}`); ok(uno()); }); });
+  Promise.all([uno(), uno()]).then(() => { console.log(mal ? 'NO PASA' : 'PASA: los 6 capítulos se juegan de principio a fin'); process.exit(mal ? 1 : 0); }); return; }
 (async () => {
   await require('./servidor')(); // enciende solo el servidor local si no está andando
   const b = await chromium.launch(), out = [];
@@ -97,7 +102,18 @@ const N = +(process.argv[2] || 5);
   await p0.evaluate(n => { save.ch = n; persist(); go('map'); }, N); await p0.waitForTimeout(600);
   const unaIsla = async id => { const p = id === C.intro ? p0 : await abrir(), { play, leccion } = jugar(p), li = [];
     const hecha = await leccion(id); li.push(`${id} lección: ${hecha}` + (hecha ? '' : ` (quedó en un paso que no supo resolver; ${leccion.seg} s; capturas/partida-pegada-${id}.jpg)`));
-    if (id !== C.intro) for (const k of N < 3 ? [] : await p.evaluate(i => FIG[i].acts.map(a => a.k).filter(k => k !== 'lesson'), id)) { // (capítulos 1 y 2: solo lecciones; sus juegos son de armar, pintar y encontrar)
+    /* capítulos 1 y 2: construir (tocar los puntos en orden), pintar (cada cara) y encontrar (cada objeto con esa forma) */
+    if (N < 3 && id !== C.intro) for (const k of [N === 1 ? 'build' : 'paint', 'hunt']) {
+      await p.evaluate(() => { if (!window.__v3) { window.__v3 = view3D; window.view3D = (c, m, o = {}) => { if (o.onTap) window.__pinta = o.onTap; return window.__v3(c, m, o); }; } });
+      await p.evaluate(([i, k]) => go(k, { id: i }), [id, k]); await p.waitForTimeout(350);
+      await p.evaluate(([i, k]) => { const F = FIG[i];
+        if (k === 'build') { const d = [...document.querySelectorAll('.board .dot')]; [...d, d[0]].forEach(e => e.onclick()); }
+        if (k === 'paint') MESH[i].groups.forEach((_, g) => window.__pinta(g));
+        if (k === 'hunt') document.querySelectorAll('.hcard').forEach(c => { if (OBJS[c.dataset.id].shape === i) c.click(); }); }, [id, k]);
+      await p.waitForTimeout(1100); await p.click('#action', { timeout: 2500 }).catch(() => { }); await p.waitForTimeout(250);
+      li.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k] && !!document.querySelector('.finx'), [id, k])}`);
+    }
+    if (N >= 3 && id !== C.intro) for (const k of await p.evaluate(i => FIG[i].acts.map(a => a.k).filter(k => k !== 'lesson'), id)) {
       await p.evaluate(([i, k]) => { prog(i).lesson = true; go('game', { id: i, k }); }, [id, k]); await p.waitForTimeout(400);
       await play(12); await p.waitForTimeout(800); // juega hasta que el juego termina (hay juegos de 5 y de 6 preguntas)
       li.push(`${id} ${k}: ${await p.evaluate(([i, k]) => !!prog(i)[k], [id, k])}`);
@@ -105,7 +121,7 @@ const N = +(process.argv[2] || 5);
     return { id, li, prog: await p.evaluate(i => prog(i), id) }; };
   const hechas = await Promise.all([C.intro, ...C.ids].map(unaIsla)), p = p0, { play } = jugar(p0);
   for (const h of hechas) { out.push(...h.li); await p.evaluate(([i, g]) => { Object.assign(prog(i), g); persist(); }, [h.id, h.prog]); }
-  if (N >= 3) { await p.evaluate(n => go('challenge', { ch: n }), N); await p.waitForTimeout(400);
+  { await p.evaluate(n => go('challenge', { ch: n }), N); await p.waitForTimeout(400);
   await play(await p.evaluate(n => CH[n].chalN || 8, N)); await p.waitForTimeout(900);
   } out.push(`Gran Desafío ${N} estrellas: ` + await p.evaluate(k => save[k], C.chal));
   out.push('estrellas: ' + await p.evaluate(() => totalStars() + ' de ' + maxStars()) + ' · stickers ' + await p.evaluate(() => stickerCount() + ' de ' + stickerMax()) + ' · rango ' + await p.evaluate(() => rankOf()));
