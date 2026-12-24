@@ -174,7 +174,7 @@ const PCREA = [
 ].map(T => ({ ...T, kind: 'num', name: T.title, ch: 4 }));
 const PCICO = {
   pcrea: white => [[18, 0], [50, 1], [82, 1]].map(([x, k]) => `<circle cx="${x}" cy="34" r="14" fill="${white ? '#fff' : PCOL[k][1]}" ${white ? '' : `stroke="${PCOL[k][2]}" stroke-width="3"`}/>`).join('')
-    + [18, 50, 82].map(x => `<rect x="${x - 14}" y="58" width="28" height="28" rx="8" fill="none" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="4" stroke-dasharray="6 4"/>`).join('') + `<path d="M64 80l16 -16" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="6" stroke-linecap="round"/>`,
+    + [18, 50, 82].map(x => `<rect x="${x - 12}" y="60" width="24" height="24" rx="7" fill="none" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="4" stroke-dasharray="6 4"/>`).join('') + `<circle cx="18" cy="72" r="6.5" fill="${white ? '#fff' : PCOL[0][1]}"/>`,
   pnum: white => `<text x="50" y="44" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#2a7fd6'}">10, 15</text><text x="50" y="82" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#ff8a3d'}">+5</text>`,
 };
 PCREA.forEach(T => { FIG[T.id] = T; T.ico = { g1: `<svg viewBox="0 0 100 100">${PCICO[T.id](false)}</svg>` }; PATS.push(T); });

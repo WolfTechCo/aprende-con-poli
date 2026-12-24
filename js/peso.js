@@ -71,15 +71,17 @@ const PE = (() => {
       + gl(P('M10 30Q10 14 26 14H46Q62 14 62 30V76Q62 82 56 82H16Q10 82 10 76Z'), 'azul', 1.5)
       + gl(P('M18 52Q18 48 22 48H50Q54 48 54 52V72Q54 76 50 76H22Q18 76 18 72Z'), 'menta', 1.2) + ln('M18 56H54', PAL.menta[3], 1.2)
       + gl(R(33, 53, 6, 7, 2), 'amarillo', .8) + arc('M16 30Q18 20 28 18', 2.2, .8) + cara(36, 33, 1.95) },
-    pluma: { w: 90, h: 50, d: () => { const d = 'M6 44Q30 40 54 24Q72 12 86 4Q82 18 68 30Q50 44 20 46Q10 47 6 44Z';
-      return sombra(46, 48, 34) + uni('pluma', d, 'rosa', [[PAL.rosa[0], 'M10 44Q40 34 84 6L86 4Q72 20 56 32Q36 44 10 44Z', 'opacity=".55"']], 1.2, PAL.rosa[3])
-        + ln('M2 47Q36 38 84 6', PAL.rosa[3], 1.3) + ln('M30 40L26 32M42 34L38 25M54 26L51 17M64 19L62 11', PAL.rosa[3], .8, 'opacity=".6"') + cara(48, 33.5, 1.2); } },
+    /* pluma con su cañón, barbas a los dos lados y cortes en el borde (antes parecía una vaina; 24-12) */
+    pluma: { w: 90, h: 54, d: () => { const d = 'M20 42Q20 30 32 22L35 25L38 18Q56 5 87 4Q86 20 72 31L67 29L66 35Q56 42 44 44L42 40L38 45Q28 46 20 42Z';
+      const barbas = [[30, 37, 29, 27], [40, 32, 41, 18], [51, 25.5, 55, 11], [62, 18.5, 69, 7], [36, 34, 44, 42], [47, 28, 58, 38], [58, 21, 70, 29], [69, 14, 80, 20]];
+      return sombra(48, 51, 32) + uni('pluma', d, 'rosa', [], 1.3, PAL.rosa[3]) + barbas.map(([a, b, c, e]) => ln(`M${a} ${b}L${c} ${e}`, '#fff', 1.2, 'opacity=".6"')).join('')
+        + ln('M4 50Q20 44 40 32Q62 19 84 6', PAL.rosa[3], 1.6) + cara(44, 31, 1.15); } },
     saco: { w: 70, h: 84, d: () => sombra(35, 82, 30)
       + gl(P('M14 28Q8 50 10 70Q11 81 22 81H48Q59 81 60 70Q62 50 56 28Q50 22 35 22Q20 22 14 28Z'), 'crema', 1.4)
       + gl(P('M20 26Q22 14 18 6Q30 10 35 8Q40 10 52 6Q48 14 50 26Q35 30 20 26Z'), 'crema', 1.2)
       + `<path d="M20 25Q35 30 50 25" fill="none" stroke="${PAL.rojo[2]}" stroke-width="2.4"/>`
       + gl(R(14, 48, 42, 20, 5), 'blanco', 1) + T(35, 62.5, 12, 'azúcar', PAL.azul[3]) + arc('M16 40Q16 32 22 30', 2, .7) + cara(35, 40, 1.05) },
-    naranja: { w: 60, h: 58, d: () => `<g transform="translate(30 30) scale(2.4)">${ITEM.naranja()}</g>` },
+    naranja: { w: 60, h: 68, d: () => `<g transform="translate(30 39) scale(2.4)">${ITEM.naranja()}</g>` },
     mitad: { w: 64, h: 56, d: () => sombra(32, 54, 26) + gel(P('M3 20A29 33 0 0 0 61 20Z'), 'naranja', 1.3)
       + arc('M9 28Q12 40 22 46', 2, .7) + [[44, 40], [50, 30], [38, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#ffd2a0" opacity=".8"/>`).join('')
       + `<ellipse cx="32" cy="20" rx="29" ry="11" fill="#fff3c4" stroke="${PAL.naranja[3]}" stroke-width="1.3"/><ellipse cx="32" cy="20" rx="25" ry="8.6" fill="#ffb54a"/>`

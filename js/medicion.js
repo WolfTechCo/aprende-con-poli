@@ -121,8 +121,9 @@ const MD = (() => {
       return Array.from({ length: n }, (_, i) => gel(C(8 + i * s, 0, i === n - 1 ? 9 : 7.5), i % 2 ? 'hoja' : c, 1)).join('')
         + `<path d="M${L - 10} -8L${L - 13} -15M${L - 4} -8L${L - 2} -15" stroke="#2a7414" stroke-width="1.4" stroke-linecap="round"/><circle cx="${L - 13}" cy="-15" r="1.6" fill="#ff8cbf"/><circle cx="${L - 2}" cy="-15" r="1.6" fill="#ff8cbf"/>`
         + `<g transform="translate(${8 + (n - 1) * s} .5)">${face(0, .78, { sep: 3.2 })}</g>`; },
-    cinta: (L, c = 'rosa') => gel(P(`M4 -6H${L - 4}Q${L} -6 ${L} -2V2Q${L} 6 ${L - 4} 6H4Q0 6 0 2V-2Q0 -6 4 -6Z`), c, 1.2) + arc(`M8 -3H${L - 8}`, 1.4, .7)
-      + `<g transform="translate(${L / 2} 0)">${gel(P('M0 0L-9 -8Q-12 0 -9 8Z'), c, 1)}${gel(P('M0 0L9 -8Q12 0 9 8Z'), c, 1)}${gel(C(0, 0, 3.6), c, 1)}</g>`,
+    /* cinta de tela con puntas en V, igual a la de las dos cintas (antes parecía una barra; 24-12) */
+    cinta: (L, c = 'rosa') => { const d = `M0 -7.5H${L}L${L - 6} 0L${L} 7.5H0L6 0Z`; return P(d)(`fill="${PAL[c][1]}" stroke="${PAL[c][3]}" stroke-width="1.2" stroke-linejoin="round"`)
+      + `<path d="M2 -4.6H${L - 4}M2 4.6H${L - 4}" stroke="#fff" stroke-width="1" stroke-dasharray="4 3" opacity=".85"/><path d="M6 -1.4H${L - 8}" stroke="#fff" stroke-width="2" opacity=".35"/>`; },
     /* tren: vagones y, adelante (a la derecha), la locomotora con chimenea, ventana y cara (antes todos los carros iguales; 30-11) */
     tren: (L, c = 'rojo') => { const n = Math.max(2, Math.round(L / 24)), s = L / n, x0 = (n - 1) * s;
       return Array.from({ length: n - 1 }, (_, i) => gel(R(i * s + 1.5, -7, s - 3, 13, 3.6), ['azul', 'amarillo', 'menta', 'lila'][i % 4], 1.1)
@@ -276,7 +277,7 @@ const MD = (() => {
   /* ---------- íconos de momentos del día (AM o PM) ---------- */
   const MOM = {
     sol: () => Array.from({ length: 8 }, (_, i) => `<path d="M0 -15V-19" transform="rotate(${i * 45})" stroke="#f0a800" stroke-width="3" stroke-linecap="round"/>`).join('') + gel(C(0, 0, 12), 'amarillo') + arc('M-7 -4Q-6 -8 -2 -9', 1.6) + face(1, .62),
-    luna: () => gel(P('M4 -13A13 13 0 1 0 12 7A10 10 0 1 1 4 -13Z'), 'lila') + `<circle cx="11" cy="-10" r="1.6" fill="#ffd23c"/><circle cx="14" cy="-2" r="1.1" fill="#ffd23c"/>` + `<g transform="translate(-3 1)">${face(0, .55)}</g>`,
+    luna: () => gel(P('M4 -13A13 13 0 1 0 12 7A10 10 0 1 1 4 -13Z'), 'lila') + `<circle cx="11" cy="-10" r="1.6" fill="#ffd23c"/><circle cx="14" cy="-2" r="1.1" fill="#ffd23c"/>` + `<g transform="translate(-6.6 1.4)">${face(0, .46, { sep: 3 })}</g>`,
   };
   const mom = k => `<svg class="bf-st" viewBox="-22 -22 44 44" width="1.2em" height="1.2em">${DEFS}${MOM[k]()}</svg>`;
 

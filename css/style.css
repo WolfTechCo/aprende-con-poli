@@ -2248,3 +2248,5 @@ svg.ana .agh.hl,svg.ana .agm.hl{animation:hlpulse .5s 3}
 /* isla con cuatro actividades (cm y m, con «Problemas»): en pantallas acostadas y bajas van en dos columnas */
 @media (orientation:landscape) and (max-height:820px){.hub:has(.card:nth-child(4)){grid-template-columns:minmax(0,.75fr) minmax(0,1.9fr)}.cards:has(.card:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .hub:has(.card:nth-child(4)) .hero{grid-template-columns:1fr;grid-template-areas:"fig" "title" "chips";justify-items:center;text-align:center}.cards .card:nth-child(n):nth-last-child(n+4),.cards .card:nth-child(4){min-width:0}}
+/* celular bajo de pie: «¿Quién tiene razón?» con las tres respuestas en una fila (en columna se pasaba unos píxeles) */
+@container (orientation:portrait) and (max-height:700px){#app.stage .stepbody .qwrap:has(.razon) .opts{display:flex;flex-direction:row;flex-wrap:nowrap;gap:8px;width:94cqw}#app.stage .stepbody .qwrap:has(.razon) .opt{flex:1 1 0;min-width:0;width:auto;padding:6px 4px;font-size:18px;line-height:1.15}}

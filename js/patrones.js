@@ -24,7 +24,7 @@ function tokSvg(t, px = 44) {
   const d = TOKSH[sh] || `M${starPts(20, 21.5, 17).split(' ').join('L')}Z`;
   const fy = { 0: 21, 1: 21, 2: 25, 3: 23, 4: 21 }[sh], fs = { 0: .9, 1: .9, 2: .72, 3: .66, 4: .78 }[sh];
   return `<svg viewBox="0 0 40 41" width="${px}" height="${px}" class="pt" aria-hidden="true">${K.DEFS}<ellipse cx="20" cy="37.5" rx="13" ry="2.6" fill="url(#kg-piso)"/>`
-    + K.gel(K.P(d), col, 1.6) + K.arc(sh === 2 ? 'M14 21Q16 15 18.5 11' : 'M10.5 15Q12.5 9.5 18 8.6', 2.2, .8) + `<g transform="translate(20 ${fy})">${K.face(0, fs)}</g></svg>`;
+    + K.gel(K.P(d), col, 1.6) + K.arc({ 2: 'M14 21Q16 15 18.5 11', 3: 'M18.2 13.4L19.6 9.4', 4: 'M10.8 19.4L18 12.2' }[sh] || 'M10.5 15Q12.5 9.5 18 8.6', sh === 3 ? 1.7 : 2.2, .8) + `<g transform="translate(20 ${fy})">${K.face(0, fs)}</g></svg>`;
 }
 /* dibujos de la lección de inicio (en vez de emojis): collar de cuentas, polera a rayas, baldosas y semana */
 function patWorld() {

@@ -94,7 +94,7 @@ const MG = (() => {
       + `<path d="M-1.4 10.6V9.4M7.4 10.6V9.4" stroke="${PAL[p][3]}" stroke-width=".8" stroke-linecap="round" opacity=".5"/>`
       + arc('M-10.6 -8.4Q-9.6 -10.8 -6.6 -11', 1.3) + arc('M2 -2.6Q5.6 -3.6 8.4 -1.6', 1.2, .6) + `<g transform="translate(-7 -7.2)">${face(0, .58, { sep: 3.2 })}</g>`; },
     pollito: () => piso(11, 9) + `<path d="M-3 9V12.2M3 9V12.2" stroke="#ff8a3d" stroke-width="1.4" stroke-linecap="round"/>` + gel(C(0, 1, 10.2), 'amarillo')
-      + `<path d="M-1.6 -8.8Q0 -14 1.2 -9.2Q3 -13 3.6 -8.6" fill="none" stroke="#f0a800" stroke-width="1.4" stroke-linecap="round"/>` + gel(P('M-9.6 2.4Q-14 0 -12.4 5.4Q-10.4 6.6 -9 4.4Z'), 'amarillo', .9)
+      + `<path d="M-1.6 -8.8Q0 -14 1.2 -9.2Q3 -13 3.6 -8.6" fill="none" stroke="#f0a800" stroke-width="1.4" stroke-linecap="round"/>` + [1, -1].map(s => `<g transform="scale(${s} 1)">${gel(P('M-9.4 -.6Q-14.4 1.4 -12.6 6.2Q-9.6 6.8 -8.2 3.6Z'), 'amarillo', .9)}</g>`).join('')
       + gel(P('M-1.6 2.6L1.6 2.6L0 4.8Z'), 'naranja', .7) + arc('M-6.8 -3.4Q-5.6 -6.6 -2.4 -7.4', 1.6) + face(-.6, .78).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
     /* pez: cuerpo en gota, aletas arriba y abajo, agalla, escamas y cola partida (antes era un óvalo igual al caramelo; 30-11) */
     pez: i => { const p = ['naranja', 'azul', 'rosa', 'amarillo', 'menta', 'lila'][i % 6], dk = PAL[p][3];
@@ -109,7 +109,7 @@ const MG = (() => {
     crayon: i => { const p = VAR[i % 8]; return gel(R(-4.4, -9, 8.8, 20, 2.2), p, 1) + gel(R(-4.6, -3, 9.2, 8, 1.6), 'blanco', .8) + `<path d="M-4.6 -1H4.6M-4.6 3H4.6" stroke="${PAL[p][1]}" stroke-width="1"/>`
       + gel(P('M-4.4 -9L0 -16.4L4.4 -9Z'), p, 1) + arc('M-2.2 -6V8', 1.3, .6) + `<g transform="translate(0 1.2)">${face(0, .46, { sep: 3 })}</g>`; },
     auto: i => { const p = ['rojo', 'menta', 'amarillo', 'lila', 'azul'][i % 5]; return piso(9, 12) + gel(P('M-11.6 3.6Q-12 -.6 -8.2 -1.6L-5.4 -2.2Q-3.8 -8.2 2 -8.6Q7.6 -8.8 9.6 -2.4L10.8 -1.8Q13 -.6 12.6 3.4Q12.4 6.6 9.6 6.6L-9.2 6.6Q-11.4 6.6 -11.6 3.6Z'), p)
-      + gel(P('M-3.6 -2.2Q-2.6 -6.6 1 -7L1 -2.2Z'), 'agua', .7) + gel(P('M2.8 -7Q6.8 -7 8.2 -2.2L2.8 -2.2Z'), 'agua', .7) + arc('M-5.8 -4.4Q-3.6 -8.6 1.6 -8.9', 1.4)
+      + gel(P('M-3.6 -2.2Q-2.6 -6.6 1 -7L1 -2.2Z'), 'agua', .7) + gel(P('M2.8 -7Q6.8 -7 8.2 -2.2L2.8 -2.2Z'), 'agua', .7) + arc('M-9.8 1.8Q-9.4 .2 -6.8 -.2', 1.3)
       + [-6.2, 7.4].map(x => gel(C(x, 6.6, 3.4), 'oscuro', .8) + `<circle cx="${x}" cy="6.6" r="1.4" fill="#e6e2f5"/>`).join('') + `<g transform="translate(5 1.4)">${face(0, .5, { sep: 3 })}</g>`; },
   };
   /* ---------- disposiciones ---------- */
@@ -125,11 +125,11 @@ const MG = (() => {
     pocillo: { lay: spots, back: c => piso(32, 50) + gel(E(0, 0, 54, 33), c || 'rosa', 1.8) + `<ellipse rx="45" ry="25" fill="#fff6fa" opacity=".9"/>` + shine(-40, -10, 20) },
     plato: { lay: spots, back: c => piso(32, 50) + gel(E(0, 0, 54, 33), 'blanco', 1.8) + `<ellipse rx="44" ry="25" fill="none" stroke="${PAL[c || 'azul'][1]}" stroke-width="2.4" stroke-dasharray=".1 6" stroke-linecap="round"/>` + shine(-40, -10, 20) },
     bandeja: { lay: spots, back: c => piso(34, 52) + gel(R(-62, -9, 10, 18, 5), c || 'menta', 1.4) + gel(R(52, -9, 10, 18, 5), c || 'menta', 1.4) + gel(R(-56, -33, 112, 64, 18), c || 'menta', 1.8) + `<rect x="-47" y="-26" width="94" height="50" rx="12" fill="#ffffff" opacity=".5"/>` + shine(-48, -18, 22) },
-    caja: { lay: spots, back: c => piso(34, 52) + gel(R(-55, -33, 110, 66, 12), c || 'rosa', 1.8) + `<rect x="-48" y="-27" width="96" height="54" rx="8" fill="#fff6fa" opacity=".95"/>` + Array.from({ length: 8 }, (_, i) => `<circle cx="${-44 + i * 12.5}" cy="-30" r="1.4" fill="#fff"/>`).join('') },
-    nido: { lay: spots, back: () => piso(33, 52) + gel(E(0, 0, 55, 33), 'cafe', 1.8) + `<ellipse rx="44" ry="23" fill="#b9814c" opacity=".85"/><path d="M-50 -6Q-25 6 0 -2T50 -6M-46 10Q-20 18 6 12T46 10M-40 -18Q-10 -10 20 -18" fill="none" stroke="#f0c48a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>` },
-    pecera: { lay: spots, back: () => piso(35, 48) + gel(E(0, 0, 55, 34), 'agua', 1.8) + `<path d="M-40 26Q-38 16 -34 26M-30 27Q-27 14 -24 27" fill="none" stroke="#39a83a" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="-20" r="3" fill="#fff" opacity=".8"/><circle cx="44" cy="-12" r="2" fill="#fff" opacity=".8"/>` + shine(-44, -6, 22) },
+    caja: { is: n => n <= 3 ? 1.26 : 1.14, lay: spots, back: c => piso(34, 52) + gel(R(-55, -33, 110, 66, 12), c || 'rosa', 1.8) + `<rect x="-48" y="-27" width="96" height="54" rx="8" fill="#fff6fa" opacity=".95"/>` + Array.from({ length: 8 }, (_, i) => `<circle cx="${-44 + i * 12.5}" cy="-30" r="1.4" fill="#fff"/>`).join('') },
+    nido: { is: n => n <= 3 ? 1.26 : 1.14, lay: spots, back: () => piso(33, 52) + gel(E(0, 0, 55, 33), 'cafe', 1.8) + `<ellipse rx="44" ry="23" fill="#b9814c" opacity=".85"/><path d="M-50 -6Q-25 6 0 -2T50 -6M-46 10Q-20 18 6 12T46 10M-40 -18Q-10 -10 20 -18" fill="none" stroke="#f0c48a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>` },
+    pecera: { is: n => n <= 3 ? 1.26 : 1.14, lay: spots, back: () => piso(35, 48) + gel(E(0, 0, 55, 34), 'agua', 1.8) + `<path d="M-40 26Q-38 16 -34 26M-30 27Q-27 14 -24 27" fill="none" stroke="#39a83a" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="-20" r="3" fill="#fff" opacity=".8"/><circle cx="44" cy="-12" r="2" fill="#fff" opacity=".8"/>` + shine(-44, -6, 22) },
     hoja: { lay: spots, back: () => piso(33, 52) + gel(P('M-58 4Q-40 -36 4 -32Q48 -30 58 0Q44 32 0 32Q-42 32 -58 4Z'), 'hoja', 1.8) + `<path d="M-50 3Q0 -2 52 0M-22 2L-30 -18M-22 2L-28 20M10 0L4 -22M10 0L6 22" fill="none" stroke="#237a26" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>` + shine(-42, -8, 24) },
-    isla: { lay: spots, back: () => piso(34, 54) + gel(E(0, 4, 57, 30), 'cafe', 1.6) + gel(E(0, -2, 55, 27), 'hoja', 1.6) + [[-40, -8, '#fff4b0'], [42, 4, '#ffd6e8'], [30, -16, '#e9e0ff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" stroke="#fff" stroke-width="1"/>`).join('') + shine(-40, -12, 22) },
+    isla: { is: n => n <= 3 ? 1.26 : 1.14, lay: spots, back: () => piso(34, 54) + gel(E(0, 4, 57, 30), 'cafe', 1.6) + gel(E(0, -2, 55, 27), 'hoja', 1.6) + [[-40, -8, '#fff4b0'], [42, 4, '#ffd6e8'], [30, -16, '#e9e0ff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" stroke="#fff" stroke-width="1"/>`).join('') + shine(-40, -12, 22) },
     pista: { lay: n => { if (n <= 2) return row(n, 46).map(([x]) => [x, 0]); const t = Math.ceil(n / 2), S = n <= 4 ? 46 : 35; return [...row(t, S).map(([x]) => [x, -15]), ...row(n - t, S).map(([x]) => [x, 16])]; },
       is: n => n <= 4 ? 1.55 : 1.2, back: () => piso(36, 54) + gel(R(-57, -34, 114, 68, 18), 'lila', 1.8) + `<rect x="-50" y="-27" width="100" height="54" rx="12" fill="#f4efff" opacity=".7"/><path d="M-47 2H47" stroke="#fff" stroke-width="3" stroke-dasharray="9 7" stroke-linecap="round"/>` },
     canasto: { is: n => n <= 3 ? 1.6 : 1.3, lay: n => stand(n, n <= 3 ? 36 : 32), back: () => piso(38, 52) + `<path d="M-48 10Q-48 -48 0 -48Q48 -48 48 10" fill="none" stroke="#a86b38" stroke-width="5" stroke-linecap="round"/><path d="M-46 4Q-44 -42 0 -45" fill="none" stroke="#f5d9b8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`,
@@ -138,11 +138,11 @@ const MG = (() => {
       front: () => `<path d="M-50 -26Q-54 -26 -54 -20L-54 30Q-54 36 -48 36L48 36Q54 36 54 30L54 -20Q54 -26 50 -26Z" fill="#cdeeff" opacity=".2"/>` + arc('M-46 -16V26', 4, .8) + arc('M46 18V26', 3, .6) + gel(R(-44, -36, 88, 12, 5), 'rosa', 1.6) },
     tina: { is: n => n <= 3 ? 1.6 : 1.3, lay: n => stand(n, n <= 3 ? 36 : 32), back: () => piso(40, 56),
       front: () => gel(P('M-56 8L56 8Q56 35 30 35L-30 35Q-56 35 -56 8Z'), 'blanco', 1.8) + `<path d="M-38 35L-41 39M38 35L41 39" stroke="#8f97b8" stroke-width="4" stroke-linecap="round"/>` + gel(R(-56, 4, 112, 8, 4), 'agua', 1.2) + [[-42, 6, 5], [-32, 4, 3.5], [38, 7, 4.5], [48, 4, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#bfe3ff" stroke-width="1"/>`).join('') + shine(-48, 22, 18) },
-    juguetes: { is: n => n <= 3 ? 1.6 : 1.3, lay: n => stand(n, n <= 3 ? 36 : 32), back: () => piso(38, 56),
+    juguetes: { is: n => n <= 3 ? 1.6 : 1.2, lay: n => stand(n, n <= 3 ? 36 : 32).map(([x, y]) => [x, y - (n <= 3 ? 8 : 1)]), /* más arriba: la caja tapaba la cara */ back: () => piso(38, 56),
       front: () => gel(R(-56, 8, 112, 30, 10), 'lila', 1.8) + `<text x="0" y="29" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="14" fill="#fff" opacity=".9">★ ★ ★</text>` + gel(R(-58, 5, 116, 8, 4), 'lila', 1.4) + shine(-50, 22, 16) },
     tarro: { is: n => n <= 4 ? 1.55 : 1.3, lay: n => row(n, n > 4 ? 15 : 20).map(([x]) => [x, -14]), back: () => piso(37, 46),
       front: () => gel(P('M-48 2L48 2L44 32Q43.5 36 39 36L-39 36Q-43.5 36 -44 32Z'), 'amarillo', 1.8) + gel(R(-51, -2, 102, 9, 4.5), 'amarillo', 1.4) + [[-26, 19], [0, 23], [26, 19]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="#fff" opacity=".7"/>`).join('') + shine(-42, 24, 16) },
-    soporte: { lay: n => row(n, n > 5 ? 16 : 18).map(([x]) => [x, -8]), back: () => piso(42, 56),
+    soporte: { is: n => n <= 3 ? 1.6 : n <= 5 ? 1.3 : 1.1, lay: n => row(n, n <= 3 ? 32 : n <= 5 ? 21 : 16).map(([x]) => [x, -10]), back: () => piso(42, 56),
       front: () => gel(R(-56, 6, 112, 30, 12), 'rosa', 1.8) + `<path d="M-56 16H56" stroke="#fff" stroke-width="2" opacity=".6"/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${-48 + i * 12}" cy="28" r="2" fill="#fff" opacity=".8"/>`).join('') + shine(-50, 22, 16) },
   };
   /* tarjetas (opción A): color pastel elegido para que la cosa resalte y no se pierda en el cielo celeste */
@@ -210,7 +210,7 @@ const MG = (() => {
   }
   /* ---------- dibujos de los cuentos (gel) ---------- */
   const STORY = {
-    pajaro: () => gel(P('M8 24Q4 12 16 9Q30 6 33 18Q35 30 21 32Q11 32 8 24Z'), 'azul') + gel(P('M12 21Q2 13 3 25Q8 29 13 26Z'), 'agua', 1) + gel(P('M27 20Q37 12 37 24Q32 29 27 25Z'), 'agua', 1)
+    pajaro: () => `<path d="M18.6 8.6Q17.6 4.4 20.6 7.4Q22 3.4 23.4 8.6" fill="none" stroke="${PAL.azul[3]}" stroke-width="1.6" stroke-linecap="round"/>` + gel(P('M10 17Q1.6 20 4 29Q9.6 28.4 12.4 24Z'), 'agua', 1) + gel(P('M32 17Q40.4 20 38 29Q32.4 28.4 29.6 24Z'), 'agua', 1) + gel(P('M9 21Q9 8.4 21 8.4Q33 8.4 33 21Q33 32 21 32Q9 32 9 21Z'), 'azul')
       + gel(P('M18.5 24L21 27L23.5 24Z'), 'amarillo', .8) + `<g transform="translate(21 20)">${face(0, .9)}</g><path d="M17 32V36M25 32V36" stroke="#ff8a3d" stroke-width="1.8" stroke-linecap="round"/>` + arc('M12 15Q14 11 19 10', 1.6),
     calcetin: () => [[6, 'lila'], [21, 'rosa']].map(([x, p]) => gel(P(`M${x} 5Q${x} 3 ${x + 2} 3H${x + 9}Q${x + 11} 3 ${x + 11} 5V23Q${x + 11} 35 ${x} 35Q${x - 5} 35 ${x - 5} 30Q${x - 5} 25 ${x} 25Z`), p) + `<path d="M${x} 8H${x + 11}M${x} 12H${x + 11}" stroke="#fff" stroke-width="1.8" opacity=".8"/><g transform="translate(${x + 3} 27)">${face(0, .6)}</g>`).join(''),
     /* mano: palma redonda con 4 dedos gorditos y pulgar, todos del mismo largo aproximado y redondeados */
