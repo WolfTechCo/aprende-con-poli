@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.9.1 — 2026-12-24
+## 3.9.1 — 2026-12-24 (archivos v90)
 **Revisión de los dibujos nuevos** (dueña: «que revises el diseño de los objetos nuevos y te des cuenta cuales están mal»). Mirados uno por uno en grande:
 - **Cintas** de tela, con puntas en V y borde cosido (parecían barras); lo que sobra se aclara en su color, sin ensuciarse.
 - **Reloj:** las agujas ya no tapan el 12 ni el 6, y la corta se ve aunque queden una sobre otra (12:00).
