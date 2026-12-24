@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.9.0 — 2026-12-24
+## 3.9.0 — 2026-12-24 (archivos v89)
 **Cierre de Medición** (dueña, 24-12: las cintas como cierre, «ya que ayuda a aplicar varios tópicos»).
 - **Juego «Problemas»** (`g3`, `extra: true`) en Centímetros y metros: las mismas dos cintas en tres preguntas (cuál es más larga, cuánto más mide, cuánto miden juntas), «¿Quién tiene razón?» y estimar. Es **extra**: no suma estrella ni cambia las islas ya completas.
 - **Gran Desafío:** la última pregunta siempre es de cintas (`CH[6].fin`).
