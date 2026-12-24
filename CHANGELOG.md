@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.10.0 — 2026-12-24
+## 3.10.0 — 2026-12-24 (archivos v93)
 **Practicar mejor** (bloque 3; ideas de la dueña del 30-11, bocetos aprobados el 24-12).
 - **Pantalla final común** (`finJuego`) en todos los capítulos: «Practicar lo que me costó» (solo si hubo errores: las mismas clases de pregunta, con otros datos), «Jugar otra vez» y «Volver a la isla». La estrella ya ganada no cambia. Sin el verde oscuro («desentona»).
 - **Lecciones de Patrones que se tocan** (`stepPartes`): cada parte que se repite y cada torre que crece.
