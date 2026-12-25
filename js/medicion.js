@@ -745,7 +745,7 @@ const MEICON = {
   mobjeto: w => `<rect x="10" y="26" width="80" height="16" rx="8" fill="${w ? '#fff' : '#9b6bff'}" stroke="${w ? '#fff' : '#7447e0'}" stroke-width="3"/>` + [0, 1, 2, 3].map(i => `<rect x="${12 + i * 20}" y="58" width="16" height="10" rx="5" fill="none" stroke="${w ? '#fff' : ['#ff8cbf', '#5fb0ff', '#ffd23c', '#5fd6b0'][i]}" stroke-width="4"/>`).join('') + `<path d="M10 48V74M90 48V74" stroke="${w ? '#fff' : '#ff4d64'}" stroke-width="3" stroke-dasharray="4 3"/>`,
   mcm: w => `<rect x="6" y="34" width="88" height="32" rx="8" fill="${w ? 'rgba(255,255,255,.25)' : '#ffd23c'}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="4"/>` + Array.from({ length: 9 }, (_, i) => `<path d="M${14 + i * 9} 34v${i % 2 ? 7 : 13}" stroke="${w ? '#fff' : '#a87200'}" stroke-width="3"/>`).join('') + `<text x="50" y="62" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="15" fill="${w ? '#fff' : '#a87200'}">cm</text>`,
 };
-MEDS.forEach(T => { FIG[T.id] = T; T.ico = { g3: `<svg viewBox="0 0 100 100"><path d="M6 20H94L84 34L94 48H6L16 34Z" fill="#ff8dbb" stroke="#c2185b" stroke-width="5" stroke-linejoin="round"/><path d="M6 58H60L50 72L60 86H6L16 72Z" fill="#6cb8ff" stroke="#1f5fc4" stroke-width="5" stroke-linejoin="round"/><text x="79" y="86" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="40" fill="#6a45f0">?</text></svg>`, g1: `<svg viewBox="0 0 100 100">${MEICON[T.id](false)}</svg>` }; });
+MEDS.forEach(T => { FIG[T.id] = T; });
 const _numIconMed = numIcon;
 numIcon = (id, white) => MEICON[id] ? `<svg viewBox="0 0 100 100">${MEICON[id](white)}</svg>` : _numIconMed(id, white);
 CH[6] = {

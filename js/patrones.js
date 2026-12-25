@@ -127,7 +127,7 @@ const PICO = {
   pfigura: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="4.4" fill="#9b6bff"/><polygon points="14,7 19.5,17 8.5,17" fill="#9b6bff" transform="translate(3 0)"/></svg>',
   pcrece: '<svg viewBox="0 0 24 24"><rect x="3" y="15" width="5" height="5" rx="1" fill="#22c58b"/><rect x="9.5" y="10" width="5" height="5" rx="1" fill="#22c58b"/><rect x="9.5" y="15" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="5" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="10" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="15" width="5" height="5" rx="1" fill="#22c58b"/></svg>',
 };
-PATS.forEach(T => { FIG[T.id] = T; T.ico = { g1: PICO[T.id] }; });
+PATS.forEach(T => { FIG[T.id] = T; });
 CH[4] = {
   nodes: ['intro4', ...PATS.map(T => T.id), 'challengePat'], intro: 'intro4', chal: 'challengePat', figs: PATS, label: '<span class="cn">4 · </span>Patrones', nm: 'Patrones',
   ico: '<svg viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="3.6" fill="#ff6b6b"/><circle cx="12" cy="12" r="3.6" fill="#4ea8ff"/><circle cx="19.5" cy="12" r="3.6" fill="#ff6b6b"/></svg>',

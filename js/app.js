@@ -1051,18 +1051,14 @@ function viewIsland() {
   const F = FIG[cur.id], p = prog(F.id), is3 = F.kind === '3d';
   if (F.kind === 'num') return islandNum(F);
   save.ch = is3 ? 2 : 1; persist();
-  const card = (k, t, sub, icon) => `<button class="card ${p[k] ? 'done' : ''} ${gameLocked(p, k) ? 'locked' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
-     <span class="ico">${icon}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${gameLocked(p, k) ? lockSvg : starSvg(p[k])}</span></button>`;
-  const icoLesson = `<svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v11l-9 3-9-3z" fill="${F.c}"/><path d="M12 3v17" stroke="#fff" stroke-width="2"/></svg>`;
-  const icoBuild = `<svg viewBox="0 0 24 24"><polyline points="5,18 12,5 19,18" fill="none" stroke="${F.d}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="5" cy="18" r="2.8" fill="${F.c}"/><circle cx="12" cy="5" r="2.8" fill="${F.c}"/><circle cx="19" cy="18" r="2.8" fill="${F.c}"/></svg>`;
-  const icoPaint = `<svg viewBox="0 0 24 24"><path d="M5 19c0-3 2-4 4-4s3 2 2 3-6 3-6 1z" fill="${F.c}"/><path d="M10 14L19 5l1.5 1.5-9 9z" fill="${F.d}"/></svg>`;
-  const icoHunt = `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="${F.d}" stroke-width="2.6"/><path d="M15 15l6 6" stroke="${F.d}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  const card = (k, t, sub) => `<button class="card ${p[k] ? 'done' : ''} ${gameLocked(p, k) ? 'locked' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
+     <span class="ico">${icoJuego(F, k)}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${gameLocked(p, k) ? lockSvg : starSvg(p[k])}</span></button>`;
   const hero = is3 ? c3(F.id, 'grab big3d') : polySvg(F, { sw: 5 });
   const chips = is3 ? chipsFor(F) : [`${F.n} lados`, `${F.n} vértices`];
   const el = frame(`<div class="hub" style="--d:${F.d}">
     <div class="hero">${hero}<h2 class="${F.name.length > 12 ? 'long' : ''}">${cap(F.name)}</h2>
       <div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
-    <div class="cards">${card('lesson', 'Aprende', is3 ? 'Sus caras, aristas y vértices' : 'Conoce sus lados y vértices', icoLesson)}${is3 ? card('paint', 'Pinta', 'Pinta cada una de sus caras', icoPaint) : card('build', 'Construye', 'Une los puntos y créalo', icoBuild)}${card('hunt', 'Caza', 'Encuéntralo en la vida real', icoHunt)}</div></div>`);
+    <div class="cards">${card('lesson', 'Aprende', is3 ? 'Sus caras, aristas y vértices' : 'Conoce sus lados y vértices')}${is3 ? card('paint', 'Pinta', 'Pinta cada una de sus caras') : card('build', 'Construye', 'Une los puntos y créalo')}${card('hunt', 'Caza', 'Encuéntralo en la vida real')}</div></div>`);
   $$('.card', el).forEach(b => b.onclick = () => gameLocked(p, b.dataset.k) ? lockedGame() : go(b.dataset.k, { id: F.id }));
   poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.art} ${F.name}! Ganaste su sticker.` : `Esta es la isla ${del(F)}.${is3 ? ` ¡Puedes ${F.art === 'la' ? 'girarla' : 'girarlo'} con el dedo!` : ''} ¿Qué quieres hacer primero?`);
 }

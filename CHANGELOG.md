@@ -6,6 +6,12 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.16.0 — 2026-12-26
+**Íconos de los juegos en Gel.**
+- **Cada juego de cada isla tiene su ícono, y muestra lo que se hace ahí** (`icoJuego` en `js/objetos.js`): la figura con sus puntos en «Construye», la figura dentro de la lupa en «Caza», el tren de números, el sol y la luna… Antes eran planos y muchos llevaban solo un «?».
+- El dibujo grande de cada isla (capítulos 3 a 6) es el mismo ícono Gel del resto de la app.
+- La naranja de Peso ya no tiene el borde más grueso que las otras cosas.
+
 ## 3.15.0 — 2026-12-26 (archivos v101)
 **Auto y bus con la perspectiva calculada** (comentarios de la dueña del 25-12).
 - **`vistas.js` (nueva herramienta):** el vehículo se describe una vez como cuerpo 3D y cada pieza se apoya en esa superficie y se proyecta con la misma cámara. Escribe el dibujo al final de `js/objetos.js` (`VISTAS`), y lo usa `MG.veh`.

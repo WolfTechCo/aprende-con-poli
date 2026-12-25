@@ -81,7 +81,7 @@ const PE = (() => {
       + gl(P('M20 26Q22 14 18 6Q30 10 35 8Q40 10 52 6Q48 14 50 26Q35 30 20 26Z'), 'crema', 1.2)
       + `<path d="M20 25Q35 30 50 25" fill="none" stroke="${PAL.rojo[2]}" stroke-width="2.4"/>`
       + gl(R(14, 48, 42, 20, 5), 'blanco', 1) + T(35, 62.5, 12, 'azúcar', PAL.azul[3]) + arc('M16 40Q16 32 22 30', 2, .7) + cara(35, 40, 1.05) },
-    naranja: { w: 60, h: 68, d: () => `<g transform="translate(30 39) scale(2.4)">${ITEM.naranja()}</g>` },
+    naranja: { w: 60, h: 68, d: () => `<g transform="translate(30 39) scale(2.4)">${ITEM.naranja().replace(/stroke-width="1.2"/g, 'stroke-width=".7"')}</g>` },
     mitad: { w: 64, h: 56, d: () => sombra(32, 54, 26) + gel(P('M3 20A29 33 0 0 0 61 20Z'), 'naranja', 1.3)
       + arc('M9 28Q12 40 22 46', 2, .7) + [[44, 40], [50, 30], [38, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#ffd2a0" opacity=".8"/>`).join('')
       + `<ellipse cx="32" cy="20" rx="29" ry="11" fill="#fff3c4" stroke="${PAL.naranja[3]}" stroke-width="1.3"/><ellipse cx="32" cy="20" rx="25" ry="8.6" fill="#ffb54a"/>`
@@ -246,7 +246,7 @@ const PEICO = w => `<path d="M50 20V78" stroke="${w ? '#fff' : '#3b4cc4'}" strok
   + `<path d="M30 84H70" stroke="${w ? '#fff' : '#3b4cc4'}" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="24" r="7" fill="${w ? '#fff' : '#ffd23c'}"/>`
   + `<path d="M14 30L4 56H24Z M86 30L76 56H96Z" fill="none" stroke="${w ? '#fff' : '#8a8fb8'}" stroke-width="2.4" stroke-linejoin="round"/>`
   + `<path d="M2 56Q14 66 26 56Z M74 56Q86 66 98 56Z" fill="${w ? '#fff' : '#5fb0ff'}"/><path d="M8 52H20L18 44H10Z" fill="${w ? 'rgba(255,255,255,.7)' : '#aab3cc'}"/>`;
-FIG.mpeso = MPESO; MPESO.ico = { g1: `<svg viewBox="0 0 100 100">${PEICO(false)}</svg>` };
+FIG.mpeso = MPESO;
 MEDS.push(MPESO);
 CH[6].nodes = ['intro6', ...MEDS.map(T => T.id), 'challengeMed'];
 CH[6].types = [...CH[6].types, 'n:pe_mira', 'n:pe_fila', 'n:pe_kg', 'n:pe_balanza', 'n:pe_con'];

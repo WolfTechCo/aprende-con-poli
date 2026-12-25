@@ -177,7 +177,7 @@ const PCICO = {
     + [18, 50, 82].map(x => `<rect x="${x - 12}" y="60" width="24" height="24" rx="7" fill="none" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="4" stroke-dasharray="6 4"/>`).join('') + `<circle cx="18" cy="72" r="6.5" fill="${white ? '#fff' : PCOL[0][1]}"/>`,
   pnum: white => `<text x="50" y="44" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#2a7fd6'}">10, 15</text><text x="50" y="82" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#ff8a3d'}">+5</text>`,
 };
-PCREA.forEach(T => { FIG[T.id] = T; T.ico = { g1: `<svg viewBox="0 0 100 100">${PCICO[T.id](false)}</svg>` }; PATS.push(T); });
+PCREA.forEach(T => { FIG[T.id] = T; PATS.push(T); });
 CH[4].nodes = ['intro4', ...PATS.map(T => T.id), 'challengePat'];
 CH[4].types = [...CH[4].types, 'n:pk_fila', 'n:pk_malo', 'n:pn_elige', 'n:pn_regla', 'n:pn_error', 'n:pn_combi', 'n:pn_fosf'];
 const _numIconCrea = numIcon;

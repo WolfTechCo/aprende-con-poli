@@ -427,7 +427,7 @@ const MICO = {
   mtabla2: '<svg viewBox="0 0 24 24"><circle cx="6" cy="15" r="4.2" fill="none" stroke="#2b2d6e" stroke-width="1.8"/><circle cx="18" cy="15" r="4.2" fill="none" stroke="#2b2d6e" stroke-width="1.8"/><path d="M6 15l4.5-6h6L18 15M10.5 9l2.5 6H6" fill="none" stroke="#2ec4b6" stroke-width="2" stroke-linejoin="round"/></svg>',
   mtabla510: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3" fill="#e0d3ff" stroke="#9b6bff" stroke-width="1.5"/>' + Array.from({ length: 10 }, (_, i) => `<rect x="${4 + (i % 5) * 3.4}" y="${8 + Math.floor(i / 5) * 4.4}" width="2.6" height="3.4" rx=".6" fill="#ffc233"/>`).join('') + '</svg>',
 };
-MULS.forEach(T => { FIG[T.id] = T; T.ico = { g1: MICO[T.id] }; });
+MULS.forEach(T => { FIG[T.id] = T; });
 /* dibujo de cada isla (mapa, isla y stickers); white = blanco sobre el color de la burbuja del mapa */
 const MICON = {
   msuma: w => [[25, 34], [75, 34], [50, 74]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="23" ry="15" fill="${w ? '#fff' : '#fff'}" ${w ? '' : 'stroke="#9fc3ff" stroke-width="3"'}/>` + [-7, 7].map(d => `<circle cx="${x + d}" cy="${y}" r="5.5" fill="${w ? 'rgba(43,45,110,.35)' : '#f2b14c'}" ${w ? '' : 'stroke="#c9822a" stroke-width="1.5"'}/>`).join('')).join(''),

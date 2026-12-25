@@ -6,7 +6,7 @@ const { chromium } = require('playwright'), path = require('path'), fs = require
 const G = {
   medir: `['puerta','cama','pizarra','arbol','bus','lapiz','cuchara','zapato','platano','cuaderno','goma'].map(k=>[k,MO.cota(k)]).concat([['al acertar',MO.cota('puerta','2 m|= 200 cm')]])`,
   cosas: `Object.keys(MO.NAME).map(k=>[k,MO.one(k)]).concat([['huincha',MO.huinchaPuerta()],['medidor',MO.medidor()]])`,
-  reloj: `[['10:30',MD.ana(10,30)],['12:00',MD.ana(12,0,{col:'azul'})],['6:30',MD.ana(6,30,{col:'rosa'})],['cintas',MD.cintas([9,'rosa'],[6,'azul'])],['sobra',MD.cintas([5,'menta'],[7,'lila'],{sobra:'¿?'})],['juntas',MD.cintas([9,'naranja'],[5,'rosa'],{junta:true})],['digital',MD.clock(9,30,{col:'azul'})],['calendario',MD.cal(11,2026)],['problemas',FIG.mcm.ico.g3]]`,
+  reloj: `[['10:30',MD.ana(10,30)],['12:00',MD.ana(12,0,{col:'azul'})],['6:30',MD.ana(6,30,{col:'rosa'})],['cintas',MD.cintas([9,'rosa'],[6,'azul'])],['sobra',MD.cintas([5,'menta'],[7,'lila'],{sobra:'¿?'})],['juntas',MD.cintas([9,'naranja'],[5,'rosa'],{junta:true})],['digital',MD.clock(9,30,{col:'azul'})],['calendario',MD.cal(11,2026)]]`,
   /* capítulos 1 y 2: cosas de la vida real */
   real1: `OBJ.map(o=>[o.n,objSvg(o)])`, real2: `OBJ3.map(o=>[o.n,objSvg(o)])`,
   fichas: `[...[0,1,2,3,4,5].map(i=>['ficha '+i,tokSvg({k:'c',i})]),...[0,1,2,3,4].map(i=>['figura '+i,tokSvg({k:'f',i})]),['torres',towerSvg([1,2,3,4])]]`,
@@ -16,6 +16,7 @@ const G = {
   peso: `[...Object.keys(PE.COSA).filter(k=>PE.COSA[k][0]==='n').map(k=>[k,PE.one(k)]),['equilibrada',PE.equilibrada('sandia',5,'i')],['compara',PE.compara('sandia','pluma','balanza')],['manos',PE.manos('sandia','pluma','i')]]`,
   largos: `[...Object.keys(MD.LONG_NAME).map(k=>[k,V('-6 -26 172 52',MG.KIT.DEFS+MD.LONG[k](160))]),['clips',MD.measure('lapiz',5,'clip')],['gomas',MD.measure('tren',5,'goma')],['cubos',MD.measure('cinta',5,'cubo')],['pasos',MD.measure('cinta',4,'paso',{u:46})],['saltos',MD.saltos(4)],['sol',MD.mom('sol')],['luna',MD.mom('luna')]]`,
   medallas: `MEDALS.map(m=>[m.name,m.ico])`,
+  juegos: `Object.values(CH).flatMap(C=>C.figs).flatMap(F=>(F.acts?F.acts.map(a=>a.k):['lesson',F.kind==='3d'?'paint':'build','hunt']).filter((k,i)=>i||F.id==='tri').map(k=>[F.id+' '+k,icoJuego(F,k)]))`,
   poli: `[['Poli',poliSvg('')],...ACCS.map(a=>[a.name,poliSvg(a.id)]),['islita',isleSvg()],['trofeo',TROPHY_ICO()],['estrella',STAR_ICO('#34d399')]]`,
   numeros: `[['centena',V('0 0 100 100',BLO('c'))],['decena',V('0 0 100 100',BLO('d'))],['unidad',V('0 0 100 100',BLO('u'))],['caramelos sueltos',candySvg(23,false)],['caramelos de 10 en 10',candySvg(23,true)],['locomotora',locoSvg()]].filter(x=>x[1])`,
   relojes: `[...['gato','oso','conejo','antena','boton'].map(t=>['digital '+t,MD.clock(7,30,{col:'menta',top:t})]),['AM',MD.clock(8,0,{ap:'AM',col:'amarillo'})],['PM',MD.clock(8,0,{ap:'PM',col:'lila'})],['semana',MD.week({})]]`,
@@ -28,7 +29,8 @@ const G = {
    ojos que tocan o cruzan el borde · dibujos cortados por su marco · piezas sueltas que flotan · bordes mucho más finos o gruesos que los de su grupo */
 const OJOS = process.argv[2] === 'revisar' || process.argv[2] === 'ojos';
 /* piezas sueltas que son a propósito (rayos, burbujas, migas, letras…) */
-const SUELTAS = /^(50 estrellas|Mente brillante|sol$|luna$|manos|huincha|Aureola|patito|pajaro|dona|medidor|al acertar|clips|gomas|cubos|pasos|saltos|cometa|la lata)/;
+    /* en los íconos de juegos («udc g1») las fichas y cubos van separados a propósito */
+const SUELTAS = /^(50 estrellas|Mente brillante|sol$|luna$|manos|huincha|Aureola|patito|pajaro|dona|medidor|al acertar|clips|gomas|cubos|pasos|saltos|cometa|la lata|m?[a-z0-9]+ g[1-3]$)/;
 const CATA = process.argv[2] === 'catalogo' ? process.argv[3] : '';
 (async () => { await require('./servidor')(); fs.mkdirSync(OUT, { recursive: true });
   const q = CATA || OJOS ? 'todo' : process.argv[2] || 'todo', cat = {}, b = await chromium.launch();
