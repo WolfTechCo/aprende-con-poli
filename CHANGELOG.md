@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.13.0 — 2026-12-25
+## 3.13.0 — 2026-12-25 (archivos v99)
 **Animales, íconos de las islas y lugares** (bloque 2; bases aprobadas por la dueña el 24-12).
 - **Animales de lado con un solo ojo** (`MG.perfil`, `MG.bicho`): chinita, pez, dinosaurio, serpiente, cuncuna con patitas y la ranita de los saltos, que ya no es un círculo.
 - **21 íconos de islas en Gel** (`icoGel` en `js/objetos.js`): también en Mis stickers y Mi avance. El mapa sigue con su versión blanca.
