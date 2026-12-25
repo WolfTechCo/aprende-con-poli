@@ -6,6 +6,9 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.16.1 — 2026-12-26
+- El ícono de «Cuenta clips» muestra clips (antes, cubos).
+
 ## 3.16.0 — 2026-12-26 (archivos v102)
 **Íconos de los juegos en Gel.**
 - **Cada juego de cada isla tiene su ícono, y muestra lo que se hace ahí** (`icoJuego` en `js/objetos.js`): la figura con sus puntos en «Construye», la figura dentro de la lupa en «Caza», el tren de números, el sol y la luna… Antes eran planos y muchos llevaban solo un «?».
