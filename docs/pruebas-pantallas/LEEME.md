@@ -65,6 +65,7 @@ node voz.js                             # lo que la voz leería mal + reglas de 
   números de 1 a 100 y que no aparezca la multiplicación dada vuelta como respuesta incorrecta (capítulo 5).
 - Las carpetas `capturas` y `propuesta` no se suben (están en `.gitignore`).
 
+- `vistas.js [app]`: calcula el auto y el bus en vista media desde un cuerpo 3D (ruedas, parachoques, parabrisas y espejos con la misma perspectiva). Con `app` lo escribe al final de `js/objetos.js`. Para otro vehículo u otro ángulo, se agrega ahí; no se retoca a mano.
 - `lamina-dibujos.js revisar`: busca sola los errores de dibujo (≈ 3 s): ojos que cruzan el borde, dibujos cortados, piezas sueltas y bordes de
   distinto grosor. Correrla cada vez que se cambie un dibujo. Lo que es suelto a propósito se anota en `SUELTAS`.
 - `cambios.js [versión] [capítulos]`: **antes y después**. Muestra solo las pantallas y los dibujos que cambiaron entre dos versiones (≈ 12 s para
