@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.14.0 — 2026-12-25
+## 3.14.0 — 2026-12-25 (archivos v100)
 **Figuras, bloques, medallas y estrellas con el mismo estilo** (bloque 2).
 - **Gel para cualquier color** (`gelHex` y `engel` en `js/app.js`): figuras de los capítulos 1 y 2, opciones, bloques de U, D y C y estrellas. Cada degradado tiene un nombre único: si el primero quedaba oculto, los demás salían sin color.
 - **Cuerpos geométricos, trofeo y 9 medallas** dibujados (`icoGel`); las medallas eran emojis. «Mente brillante» es una ampolleta y «50 respuestas», una pesa.
