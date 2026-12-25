@@ -1,4 +1,0 @@
-# Fallas conocidas de revisar.js que publicar.js deja pasar (ya están anotadas como pendientes y no se arreglan ahora).
-# Una por línea: <tamaño> <pantalla>  # por qué. Cualquier falla que NO esté aquí detiene la publicación.
-# Al arreglar una, borrarla de esta lista.
-# (Lista vacía desde el 23-12-2026: las 11 lecciones de los capítulos 1 y 2 en celular acostado se arreglaron en la 3.6.18, pendiente 11.)

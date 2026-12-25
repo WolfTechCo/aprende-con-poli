@@ -1,6 +1,5 @@
 .claude/
 .DS_Store
 Thumbs.db
-docs/pruebas-pantallas/capturas/
-docs/pruebas-pantallas/propuesta/
-docs/pruebas-pantallas/propuesta-figuras/
+# los documentos y las herramientas viven en aprende-con-poli-pruebas
+docs/
