@@ -66,6 +66,9 @@ node voz.js                             # lo que la voz leería mal + reglas de 
 - Las carpetas `capturas` y `propuesta` no se suben (están en `.gitignore`).
 
 - `vistas.js [app]`: calcula el auto y el bus en vista media desde un cuerpo 3D (ruedas, parachoques, parabrisas y espejos con la misma perspectiva). Con `app` lo escribe al final de `js/objetos.js`. Para otro vehículo u otro ángulo, se agrega ahí; no se retoca a mano.
+- `lamina-dibujos.js mirar [grupo]`: **el armado de los cuerpos** (`armado.js`, ≈ 4 s): piezas que se topan, pegadas o apenas unidas. Deja en `capturas/mirar-*.png` solo
+  lo marcado, con un aro, la silueta y el dibujo a 48 px. Marca dónde mirar, no decide: lo revisado y correcto se anota en `BIEN`.
+- `revision-ver.js <archivo>`: muestra las notas del **modo revisión** de la app de pruebas (`js/pruebas-revision.js`): rearma la pantalla exacta y pone el aro.
 - `lamina-dibujos.js revisar`: busca sola los errores de dibujo (≈ 3 s): ojos que cruzan el borde, dibujos cortados, piezas sueltas y bordes de
   distinto grosor. Correrla cada vez que se cambie un dibujo. Lo que es suelto a propósito se anota en `SUELTAS`.
 - `cambios.js [versión] [capítulos]`: **antes y después**. Muestra solo las pantallas y los dibujos que cambiaron entre dos versiones (≈ 12 s para

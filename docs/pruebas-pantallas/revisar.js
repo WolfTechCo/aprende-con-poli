@@ -91,7 +91,7 @@ async function revisarTamano(browser, dn, caps) {
     await p.waitForTimeout(160);
     const m = await p.evaluate(metric), rc = await p.evaluate(recortes);
     const kind = name.startsWith('q-') ? 'pregunta' : name.startsWith('lec-') ? 'leccion' : name.startsWith('juego-') ? 'juego' : 'pantalla';
-    const normas = NORMAS ? await p.evaluate(N.normasDentro, true) : [];
+    const normas = NORMAS ? await p.evaluate(N.normasDentro, true) : []; if (NORMAS) { await N.fotoFondo(p); normas.push(...await p.evaluate(N.fondoDentro)); }
     res[name] = { ...m, rc, kind, ...extra, normas, err: errores.splice(0) };
     await p.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 55 });
   };

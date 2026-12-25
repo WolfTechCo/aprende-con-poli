@@ -49,6 +49,7 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. El verde es solo «correcto» y el dorado solo premios.
 - Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
 - **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`; con `revisar` busca errores sola) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
+- **Orden para dibujar:** 1) la silueta del cuerpo, con las proporciones del objeto real; 2) cada parte por separado; 3) armar, sin que se topen; 4) al final las uniones (una sola silueta donde se tocan), la luz y los detalles. Después, `lamina-dibujos.js mirar`.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
 
 ## 5. Cómo funciona

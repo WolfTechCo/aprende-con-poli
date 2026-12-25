@@ -5,6 +5,9 @@
      [Apple 44]    lo que se toca mide 44 × 44 px o más (Apple 44 pt, WCAG 2.5.5 AAA; Google pide 48)
      [letra]       letras de 12 px o más en las pantallas de los niños, también las de adentro de los dibujos (criterio nuestro:
                    ninguna norma da un número; ver poli-referencias/referencias/normas/normas.md)
+     [fondo]       letras sin tarjeta detrás, medidas contra el fondo REAL: el punto más difícil de toda la franja por donde pasan las nubes y el sol.
+                   Basta con que se lea la letra (3 a 1) o que su sombra la separe del fondo. axe-core no ve esto (dueña, 25-12: «el borde verde se pierde»)
+     [título]      el mismo título dos veces en la pantalla (dueña, 25-12)
      [WCAG …]      lo que encuentra axe-core: contraste de las letras (1.4.3), nombres para lectores de pantalla (4.1.2), etc.
    axe-core no se guarda en el repositorio: se baja solo la primera vez a capturas/normas (carpeta que no se sube). */
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
@@ -50,6 +53,17 @@ const normasDentro = async conAxe => {
       out.push({ norma: 'WCAG ' + sc, falla: false, que: `${v.id} ${cls(el)}`, valor: d.contrastRatio || 0, texto: d.contrastRatio ? `${(el.textContent || '').trim().slice(0, 24)} (${d.fgColor} sobre ${d.bgColor}, pide ${d.expectedContrastRatio})` : (el.outerHTML || '').slice(0, 90) }); } }
   return out;
 };
+/* foto del fondo solo (nubes, sol y figuras) y qué colores hay en cada fila; se guarda en la página para no repetirla */
+async function fotoFondo(p) {
+  if (await p.evaluate(() => !!window.__filas)) return; await p.evaluate(() => { const s = document.createElement('style'); s.id = '__solo'; s.textContent = '#app>*:not(#bg),body>*:not(#app){visibility:hidden!important}#app>*:not(#bg) *{visibility:hidden!important}'; document.head.append(s); });
+  const b = (await p.screenshot()).toString('base64'); await p.evaluate(async b => { document.querySelector('#__solo').remove(); const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const D = x.getImageData(0, 0, c.width, c.height).data; window.__filas = Array.from({ length: c.height }, (_, y) => { const f = []; for (let k = 0; k < c.width; k += 5) { const q = (y * c.width + k) * 4; f.push([D[q], D[q + 1], D[q + 2]]); } return f; }); }, b); }
+const fondoDentro = () => { const out = [], lum = c => { const f = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }, con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }, rgb = s => (s.match(/[\d.]+/g) || []).map(Number), nor = t => t.toLowerCase().replace(/[^\p{L}\d]+/gu, ' ').trim();
+  const T = document.querySelector('#title'), tt = T && !T.hidden ? nor(T.textContent) : ''; const L = [...document.querySelectorAll('h1,h2,h3,p,span,b,small,div')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && /[\p{L}\d]/u.test(n.textContent)) && !e.closest('svg,[hidden],#confetti,#dock,.modal'));
+  for (const e of L) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (r.width < 6 || r.height < 6 || r.top < 0 || r.bottom > innerHeight || s.visibility === 'hidden' || +s.opacity < .3) continue; const t = nor(e.textContent); if (tt.length > 3 && e !== T && !T.contains(e) && !e.contains(T) && t === tt && parseFloat(s.fontSize) > 15) out.push({ norma: 'título', falla: false, que: `repetido ${cur.name}`, valor: 2, texto: e.textContent.trim().slice(0, 40) });
+    let tapa = false; for (let a = e; a && a.id !== 'app' && a !== document.body; a = a.parentElement) { const q = getComputedStyle(a), k = rgb(q.backgroundColor); if (q.backgroundImage !== 'none' || k.length && (k[3] ?? 1) > .55) { tapa = true; break; } } if (tapa) continue;
+    const F = window.__filas.slice(Math.round(r.top + r.height * .2), Math.round(r.bottom - r.height * .1)).flat(), c = rgb(s.color), sh = s.textShadow === 'none' ? null : rgb(s.textShadow.match(/rgba?\([^)]+\)/)[0]), p5 = z => z.sort((a, b) => a - b)[z.length * .03 | 0], v = p5(F.map(f => Math.max(con(c, f), sh && (sh[3] ?? 1) > .6 && con(c, sh) >= 3 ? con(sh, f) : 0)));
+    if (v < 3) out.push({ norma: 'fondo', falla: false, que: `${cur.name} ${e.id ? '#' + e.id : e.className ? '.' + String(e.className).split(' ')[0] : e.tagName.toLowerCase()}`, valor: Math.round(v * 10) / 10, texto: e.textContent.trim().slice(0, 30) }); }
+  return out; };
 /* junta lo repetido: una línea por cosa, con el peor valor, en cuántas pantallas sale y un ejemplo */
 function resumen(todo) {
   const g = {};
@@ -60,4 +74,4 @@ function resumen(todo) {
   return Object.values(g).sort((a, b) => a.norma.localeCompare(b.norma) || b.pant.size - a.pant.size)
     .map(e => `${e.falla ? 'FALLA ' : 'norma '} [${e.norma}] ${e.que.padEnd(34)} peor ${String(e.valor).padEnd(5)} ${String(e.pant.size).padStart(4)} pantallas (${[...e.tam].join(', ')}) · ej. ${e.ej} «${e.texto}»`);
 }
-module.exports = { axeCodigo, normasDentro, resumen };
+module.exports = { fotoFondo, fondoDentro, axeCodigo, normasDentro, resumen };
