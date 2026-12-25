@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.17.1 — 2026-12-26
+## 3.17.1 — 2026-12-26 (archivos v105)
 - **Bus de lado:** la puerta va entre las dos ruedas (lo encontró la herramienta nueva).
 - **Herramientas:** `armado.js` (piezas que se topan, pegadas o apenas unidas), letras medidas contra el fondo real y títulos repetidos (`revisar.js … normas`), y `revision-ver.js`.
 - **Solo en pruebas, modo revisión:** se toca la etiqueta «🧪 ✏️», se marca lo que se ve mal y se escribe una frase.
