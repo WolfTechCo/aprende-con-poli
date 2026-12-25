@@ -47,54 +47,16 @@ const MO = (() => {
   /* término medio (dueña, 02-12): ni la cabeza original (≈ 46 % del alto) ni la «real» (≈ 27 %, se veía chica): ≈ 36 % */
   const HS = .8, K1 = 1.12, K2 = 1.4, Yr = y => y <= 57 ? y : y <= 88 ? 57 + (y - 57) * K1 : y <= 110 ? 57 + 31 * K1 + (y - 88) * K2 : 57 + 31 * K1 + 22 * K2 + (y - 110);
   const ALTO = { top: real => real ? 57 - 53 * HS : 4, pie: real => real ? Yr(118.5) : 118.5 }; // del pelo a la suela
-  function ninoD(g, vol = false, real = false) {
-    const Y = real ? Yr : y => y, hs = real ? HS : 1, HT = real ? `translate(35 57) scale(${HS}) translate(-35 -57)` : '';
-    const Pt = (x, y) => y <= 57 ? [35 + (x - 35) * hs, 57 - (57 - y) * hs] : [x, Y(y)];
-    const id = `nD${g}${vol ? 'v' : ''}${real ? 'r' : ''}`, ro = COL[g], OUT = '#7a4a3a';
-    /* contorno: el mismo de siempre, con cada punto llevado a la proporción pedida */
-    const S0 = Pt(35, 4), m = q => [Pt(q[0], q[1]), Pt(q[2], q[3]), Pt(q[4], q[5])].flat();
-    const L = IZQ.map(m), f2 = v => +v.toFixed(2);
-    let d = `M${S0.map(f2).join(' ')}`; L.forEach(q => d += `C${q.map(f2).join(' ')}`);
-    const ends = [S0, ...L.map(q => [q[4], q[5]])];
-    for (let i = L.length - 1; i >= 0; i--) { const q = L[i], p0 = ends[i]; d += `C${f2(70 - q[2])} ${f2(q[3])} ${f2(70 - q[0])} ${f2(q[1])} ${f2(70 - p0[0])} ${f2(p0[1])}`; }
-    d += 'Z';
-    const lg = (k, [a, b]) => `<linearGradient id="${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
-    let s = `<defs>${lg('p', COL.piel)}${lg('h', COL.pelo)}${lg('r', ro)}${lg('s', COL.short)}${lg('z', COL.zap)}${lg('m', COL.medias)}`
-      + `<linearGradient id="${id}L" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="${vol ? .35 : .18}"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a2a5a" stop-opacity="${vol ? .22 : .12}"/></linearGradient>`
-      + `<clipPath id="${id}c"><path d="${d}"/></clipPath></defs>`;
-    s += `<ellipse cx="35" cy="${Y(118.5)}" rx="20" ry="2.6" fill="#3a2a5a" opacity=".16"/>`;
-    const z = (fill, path, extra = '') => `<path d="${path}" fill="${fill}" ${extra}/>`;
-    const pelo = g === 'a' ? 'M0 0H70V54Q63 50 59 42Q60 28 54 24Q49 17 42 22Q35 15 28 22Q21 17 16 24Q10 28 11 42Q7 50 0 54Z' : 'M0 0H70V40Q65 37 61 37Q60 25 54 22Q49 15 42 20Q36 13 30 20Q23 15 17 22Q10 25 9 37Q5 37 0 40Z'; // el pelo enmarca la cara (lados), con flequillo de mechones
-    let head = '';
-    if (g === 'a') head += [[5, 30, -1], [65, 30, 1]].map(([x, y, k]) => `<path d="M${x} ${y - 9}Q${x - 8 * k} ${y - 4} ${x - 6 * k} ${y + 8}Q${x - 4 * k} ${y + 14} ${x + 2 * k} ${y + 10}Z" fill="url(#${id}h)" stroke="${OUT}" stroke-width="${1.6 / hs}" stroke-linejoin="round"/>`).join('');
-    s += `<g transform="${HT}">${head}</g>`;
-    const H = (x1, y1, x2) => `M${x1} ${Y(y1)}H${x2}`;
-    s += `<g clip-path="url(#${id}c)">` + z(`url(#${id}p)`, 'M0 0H70V160H0Z')
-      + z(`url(#${id}r)`, `M0 ${Y(57)}H70V${Y(73)}H49.2V${Y(g === 'a' ? 93 : 88)}H20.8V${Y(73)}H0Z`)
-      + (g === 'a' ? '' : z(`url(#${id}s)`, `M20.8 ${Y(87)}H49.2V${Y(97)}H20.8Z`))
-      + z(`url(#${id}m)`, `M0 ${Y(107)}H70V${Y(111.5)}H0Z`) + z(`url(#${id}z)`, `M0 ${Y(111.5)}H70V160H0Z`)
-      + `<g transform="${HT}">${z(`url(#${id}h)`, pelo)}<ellipse cx="35" cy="56" rx="9" ry="3" fill="${COL.piel[2]}" opacity=".35"/></g>` // pelo y sombra bajo la barbilla
-      + `<path d="M28.5 ${Y(57.5)}Q35 ${Y(62)} 41.5 ${Y(57.5)}" fill="none" stroke="${ro[2]}" stroke-width="1.3"/>` // cuello de la polera
-      + `<path d="${H(12, 73, 20.6)}${H(49.4, 73, 58)}" stroke="${ro[2]}" stroke-width="1.3"/>` // borde de las mangas
-      + `<path d="M20.4 ${Y(75)}Q20.8 ${Y(84)} 21.4 ${Y(92)}M49.6 ${Y(75)}Q49.2 ${Y(84)} 48.6 ${Y(92)}" fill="none" stroke="#3a2a5a" stroke-width="1.6" opacity=".14"/>` // sombra entre brazo y cuerpo
-      + (g === 'a' ? `<path d="${H(21, 93, 49)}" stroke="${ro[2]}" stroke-width="1.2"/>` + [74, 79].map(y => `<path d="${H(22, y, 48)}" stroke="#fff" stroke-width="1.6" opacity=".45"/>`).join('')
-        : `<path d="${H(21, 88, 49)}M35 ${Y(88)}V${Y(95)}" stroke="${COL.short[2]}" stroke-width="1.1"/>` + [76, 82].map(y => `<path d="${H(22, y, 48)}" stroke="#fff" stroke-width="1.8" opacity=".5"/>`).join(''))
-      + `<path d="${H(18, 111.5, 34)}${H(36, 111.5, 52)}" stroke="#fff" stroke-width="1.2" opacity=".8"/>` + `<path d="M28 ${Y(98)}Q28.6 ${Y(102)} 28.2 ${Y(105)}M42 ${Y(98)}Q41.4 ${Y(102)} 41.8 ${Y(105)}" fill="none" stroke="${COL.piel[2]}" stroke-width=".8" opacity=".5"/>` + `<path d="${H(18, 115.5, 33)}${H(37, 115.5, 52)}" stroke="#fff" stroke-width="1.6" opacity=".7"/>` // rodillas y suela
-      + `<path d="M15.5 ${Y(91.5)}Q17 ${Y(90)} 18.4 ${Y(91)}M54.5 ${Y(91.5)}Q53 ${Y(90)} 51.6 ${Y(91)}" fill="none" stroke="${COL.piel[2]}" stroke-width=".9" opacity=".7"/>` // pulgar de la manito
-      + z(`url(#${id}L)`, 'M0 0H70V160H0Z') // volumen: luz a la izquierda, sombra a la derecha
-      + (vol ? `<g transform="${HT}"><ellipse cx="25" cy="14" rx="10" ry="4" fill="#fff" opacity=".28" transform="rotate(-20 25 14)"/></g><ellipse cx="27" cy="${Y(64)}" rx="5" ry="2" fill="#fff" opacity=".35"/>` : '')
-      + '</g>' + `<path d="${d}" fill="none" stroke="${OUT}" stroke-width="1.7" stroke-linejoin="round"/>`;
-    let cara = '';
-    if (g === 'a') cara += [[19, 19, -20], [51, 19, 20]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})"><path d="M${x - 6} ${y - 4}L${x} ${y}L${x - 6} ${y + 4}ZM${x + 6} ${y - 4}L${x} ${y}L${x + 6} ${y + 4}Z" fill="#ff6bb0" stroke="#c94f86" stroke-width="1" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="1.8" fill="#ffd166"/></g>`).join('');
-    /* cara: ojos grandes y bajos con iris café y varios brillos, nariz mínima, mejillas y boca chica */
-    cara += [-1, 1].map(k => { const x = 35 + k * 9.5, y = 36;
-      return `<ellipse cx="${x}" cy="${y}" rx="4.6" ry="5.6" fill="#3a2214"/><ellipse cx="${x}" cy="${y + 1}" rx="3.6" ry="4.4" fill="#8a5232"/><ellipse cx="${x}" cy="${y + 1.6}" rx="2" ry="2.6" fill="#2a160c"/>`
-        + `<circle cx="${x + 1.4}" cy="${y - 2}" r="1.7" fill="#fff"/><circle cx="${x - 1.6}" cy="${y + 2.6}" r=".8" fill="#fff"/><circle cx="${x + 2}" cy="${y + 1.4}" r=".5" fill="#fff" opacity=".9"/>`
-        + (g === 'a' ? `<path d="M${x - 4.6 * k} ${y - 3}l${-2 * k} -1.6M${x - 3.4 * k} ${y - 4.6}l${-1.4 * k} -1.8" stroke="#3a2214" stroke-width="1" stroke-linecap="round"/>` : '')
-        + `<path d="M${x - 3} ${y - 8.5}Q${x} ${y - 10} ${x + 3} ${y - 8.5}" fill="none" stroke="#5c3820" stroke-width="1.1" stroke-linecap="round"/>`
-        + `<ellipse cx="${35 + k * 15}" cy="${y + 7}" rx="3.6" ry="2.2" fill="#ff8fab" opacity=".55"/>`; }).join('')
-      + `<ellipse cx="35" cy="41.5" rx=".9" ry=".6" fill="${COL.piel[2]}"/><path d="M32 45Q35 48 38 45" fill="none" stroke="#7a2a44" stroke-width="1.3" stroke-linecap="round"/>`;
-    return s + `<g transform="${HT}">${cara}</g>`; }
+  /* niña y niño genéricos (dueña, 24-12: «debe usar el nuevo diseño 2d que has hecho de poli, es decir el diseño pero que no sea poli (genérico)»), con la cabeza
+     en ≈ 38 % del alto (02-12: término medio). Ocupan el mismo lugar que antes: 70 de ancho, del pelo (ALTO.top) a la suela (ALTO.pie) */
+  function ninoD(g) { const nena = g === 'a', c = nena ? { p: '#f0c09a', ps: '#b9805a', h: '#2f2530', hs: '#1c1620', a: '#8fd8c2', as: '#3d9a80', pi: '#ff9d93' } : { p: '#ffdcc2', ps: '#d69474', h: '#c98a4a', hs: '#8f5a26', a: '#ffc56b', as: '#cf8a1e', pi: '#7cc3f7', sh: '#7a68c9' };
+    const L = (d, f, s, w = 3.6) => `<path d="${d}" fill="${f}" ${s ? `stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`, dos = f => [-1, 1].map(q => `<g transform="translate(100 0) scale(${q} 1)">${f(q)}</g>`).join('');
+    const cuerpo = dos(() => L(nena ? 'M7 258V328H25V258Z' : 'M5 262V328H27V262Z', c.p, c.ps, 3) + L('M3 342Q1 321 15 321Q36 321 38 342Z', c.pi, nena ? '#c4605a' : '#3f7fb8', 3) + L('M24 184Q45 200 49 246Q51 260 42 262Q33 261 33 248Q31 218 18 206Z', c.p, c.ps, 3) + L('M18 169Q38 170 42 192L24 206Z', c.a, c.as, 3))
+      + (nena ? L('M76 170Q100 162 124 170Q131 214 147 268Q100 281 53 268Q69 214 76 170Z', c.a, c.as) + L('M80 170Q92 184 100 172Q108 184 120 170Q100 160 80 170Z', '#fff', c.as, 2.6) : L('M69 236H131V278H104V262H96V278H69Z', c.sh, '#4c3f94') + L('M74 170Q100 162 126 170Q132 205 131 240Q100 247 69 240Q68 205 74 170Z', c.a, c.as) + '<path d="M71.500 194Q100 200 128.500 194M69.500 218Q100 224 130.500 218" stroke="#fff" stroke-width="8" fill="none"/>');
+    const cabeza = (nena ? dos(() => L('M58 60C88 44 100 78 92 108C88 124 78 134 70 136C74 122 56 118 54 92Z', c.h, c.hs)) : '') + dos(() => `<ellipse cx="65" cy="112" rx="10" ry="13" fill="${c.p}" stroke="${c.ps}" stroke-width="3"/>`) + L('M36 100C36 58 62 38 100 38C138 38 164 58 164 100C164 142 138 168 100 168C62 168 36 142 36 100Z', c.p, c.ps)
+      + [-1, 1].map(q => `<ellipse cx="${100 + q * 27}" cy="114" rx="10" ry="13.500" fill="#3a2430"/><circle cx="${103 + q * 27}" cy="108" r="4.300" fill="#fff"/><circle cx="${97 + q * 27}" cy="120" r="2" fill="#fff"/><ellipse cx="${100 + q * 45}" cy="133" rx="10" ry="6" fill="#ff8f8f" opacity=".6"/><path d="M${92 + q * 27} 92q8 -5 16 0" stroke="${c.hs}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('') + '<path d="M90 137Q100 147 110 137" stroke="#a3485a" stroke-width="3.800" fill="none" stroke-linecap="round"/>'
+      + (nena ? L('M33 108C24 54 60 24 100 24C140 24 176 54 167 108C158 96 154 84 150 74C138 84 124 84 112 72C104 84 80 90 54 76C48 88 42 98 33 108Z', c.h, c.hs) + [-1, 1].map(q => `<g transform="translate(${100 + q * 62} 62)">${L('M0 0L-12 -9V9ZM0 0L12 -9V9Z', '#ffd166', '#d99a1e', 2.6)}<circle r="4.500" fill="#ffd166" stroke="#d99a1e" stroke-width="2.600"/></g>`).join('') : L('M33 102C26 52 58 26 92 26C96 24 108 24 112 27C146 30 174 58 167 102C160 94 156 86 153 76C140 84 128 80 120 70C108 84 90 82 82 72C72 84 58 84 48 78C44 88 40 96 33 102Z', c.h, c.hs));
+    const k = (ALTO.pie(true) - ALTO.top(true)) / 281; return `<g transform="translate(${(35 - 100 * k).toFixed(2)} ${(ALTO.pie(true) - 343 * k).toFixed(2)}) scale(${k.toFixed(4)})">${cuerpo}<g transform="translate(100 172) scale(.74) translate(-100 -168)">${cabeza}</g></g>`.replace(/(\d\.\d)00(?=\D)/g, '$1'); }
   const platano1 = (cara) => { // grosor intermedio; el tallo nace del mismo cuerpo (dueña, 24-12)
     const d = 'M15 9Q14 5 18 4L23 3Q26 3 26 7Q26 19 32 28Q45 47 72 48Q81 48 87 43Q92 40 94 45Q97 60 76 70Q46 80 25 59Q8 41 17 22Q18 16 15 9Z';
     return `<ellipse cx="56" cy="79" rx="34" ry="3.6" fill="#3a2a5a" opacity=".14"/><g transform="translate(-4.6 -1) scale(1.08)">` + gel(P(d), 'amarillo', 2) + `<clipPath id="plcl"><path d="${d}"/></clipPath><linearGradient id="plve" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#7cc142"/><stop offset=".45" stop-color="#7cc142" stop-opacity=".75"/><stop offset="1" stop-color="#7cc142" stop-opacity="0"/></linearGradient>`
@@ -194,26 +156,20 @@ const MO = (() => {
       + ln('M24 50L30 70H44L38 50M156 50L150 70H136L142 50', '#fff', 1.4)
       + gl(P('M14 44V60L22 64V48Z'), 'blanco', 1) + gl(P('M166 44V60L158 64V48Z'), 'blanco', 1)
       + gl(C(100, 66, 4), 'blanco', 1) + `<path d="M98 64l2-1 2 1-.6 2h-2.8z" fill="#4a4060"/>` },
-    pasillo: { w: 130, h: 110, real: 1500, dim: 'w', d: () => gl(R(2, 2, 126, 106, 6), 'crema', 1.2)
-      + `<path d="M2 108L48 62H82L128 108Z" fill="url(#kg-azul)" stroke="${PX.azul[3]}" stroke-width="1.2"/>`
-      + ln('M65 62V108M56 62L36 108M74 62L94 108M30 80H100M17 93H113', PX.azul[0], 1, 'opacity=".7"')
-      + `<path d="M2 2L48 40H82L128 2Z" fill="#fffef6" stroke="${PX.crema[2]}" stroke-width="1"/>`
-      + gl(R(48, 40, 34, 22, 1.5), 'vainilla', 1) + `<rect x="56" y="43" width="18" height="12" rx="2" fill="#cdeeff" stroke="${PX.vainilla[3]}" stroke-width="1"/>`
-      + gl(P('M12 30L28 40V86L12 96Z'), 'naranja', 1) + gl(C(25, 64, 1.6), 'amarillo', .6) + gl(P('M118 30L102 40V86L118 96Z'), 'verde', 1) + gl(C(105, 64, 1.6), 'amarillo', .6)
-      + gl(P('M34 46L42 51V74L34 79Z'), 'rosa', .9) + gl(P('M96 46L88 51V74L96 79Z'), 'lila', .9)
-      + [[65, 12, 14], [65, 28, 8]].map(([x, y, w]) => `<rect x="${x - w}" y="${y}" width="${w * 2}" height="3" rx="1.5" fill="#fff6b8" stroke="${PX.vainilla[3]}" stroke-width=".6"/>`).join('') },
-    piscina: { w: 180, h: 100, real: 2500, dim: 'w', d: () => `<rect x="0" y="0" width="180" height="36" rx="10" fill="url(#mo-cielo)"/>`
-      + gl(P('M2 98L24 26H156L178 98Z'), 'blanco', 1.4) + gl(P('M14 90L32 32H148L166 90Z'), 'agua', 1.4)
-      + [0, 1, 2].map(i => { const t = (i + 1) / 4, xl = 32 - 18 * 0, y0 = 32, y1 = 90;
-        return ln(`M${32 + 116 * t} ${y0}L${14 + 152 * t} ${y1}`, '#ff4d64', 1.8, 'stroke-dasharray="3 3"'); }).join('')
-      + [44, 60, 76].map(y => ln(`M${30 - (y - 32) * .3} ${y}q6 -3 12 0t12 0`, '#fff', 1.2, 'opacity=".8"')).join('')
-      + ln('M150 26V12M162 26V12M150 16H162M150 21H162', PX.plata[3], 2.2) + ln('M150 26V12M162 26V12', PX.plata[0], 1)
-      + `<g transform="translate(124 70)"><ellipse rx="10" ry="5" fill="url(#kg-rosa)" stroke="${PX.rosa[3]}" stroke-width="1"/><ellipse rx="4.4" ry="2.2" fill="url(#kg-agua)"/></g>` },
+    /* pasillo y piscina (dueña, 24-12: puertas descuadradas, escalera mal puesta y un círculo que no se entendía): todo se va al mismo punto de fuga (65, 45) */
+    pasillo: { w: 130, h: 110, real: 1500, dim: 'w', d: () => { const pi = x => 110 - x, te = x => 2 + (x - 2) * .683, pu = (a, b, q, c, w) => { const X = x => q ? 130 - x : x, al = x => (pi(x) - (pi(x) - te(x)) * .7).toFixed(1); return gl(P(`M${X(a)} ${al(a)}L${X(b)} ${al(b)}V${pi(b)}L${X(a)} ${pi(a)}Z`), c, w) + gl(C(X(b - (b - a) * .2), pi(b) - (pi(b) - te(b)) * .34, w * 1.5), 'amarillo', .6); };
+      return gl(R(2, 2, 126, 106, 6), 'crema', 1.2) + `<path d="M2 108L48 62H82L128 108Z" fill="url(#kg-azul)" stroke="${PX.azul[3]}" stroke-width="1.2"/>` + ln('M65 62V108M56.5 62L33 108M73.500 62L97 108M37.500 72.500H92.500M22 88H108', PX.azul[0], 1, 'opacity=".7"') + `<path d="M2 2L48 33.400H82L128 2Z" fill="#fffef6" stroke="${PX.crema[2]}" stroke-width="1"/>`
+        + gl(R(48, 33.4, 34, 28.6, 1), 'vainilla', 1) + `<rect x="55" y="38" width="20" height="13" rx="2" fill="#cdeeff" stroke="${PX.vainilla[3]}" stroke-width="1"/><path d="M65 38V51" stroke="${PX.vainilla[3]}" stroke-width=".8"/>` + pu(10, 25, 0, 'naranja', 1.1) + pu(34, 41.5, 0, 'rosa', .9) + pu(10, 25, 1, 'verde', 1.1) + pu(34, 41.5, 1, 'lila', .9)
+        + [[65, 9, 14], [65, 23, 8]].map(([x, y, w]) => `<rect x="${x - w}" y="${y}" width="${w * 2}" height="3" rx="1.5" fill="#fff6b8" stroke="${PX.vainilla[3]}" stroke-width=".6"/>`).join(''); } },
+    piscina: { w: 180, h: 100, real: 2500, dim: 'w', d: () => `<rect x="0" y="0" width="180" height="36" rx="10" fill="url(#mo-cielo)"/>` + gl(P('M2 98L24 26H156L178 98Z'), 'blanco', 1.4) + gl(P('M14 90L32 32H148L166 90Z'), 'agua', 1.4)
+      + [1, 2, 3].map(i => ln(`M${32 + 29 * i} 32L${14 + 38 * i} 90`, '#ff4d64', 1.8, 'stroke-dasharray="3 3"')).join('') + [[40, 44], [74, 58], [112, 50], [34, 76], [98, 78]].map(([x, y]) => ln(`M${x} ${y}q5 -3 10 0t10 0`, '#fff', 1.3, 'opacity=".8"')).join('')
+      /* escalera en el borde del fondo: los dos pasamanos salen del piso y entran al agua, con sus peldaños abajo */
+      + ln('M135 46H145M136 40H144.500', PX.plata[3], 2.2) + [134, 144].map(x => ln(`M${x} 51V22Q${x} 16 ${x + 4} 16Q${x + 8} 16 ${x + 8} 22V28`, PX.plata[3], 3.2) + ln(`M${x} 51V22Q${x} 16 ${x + 4} 16Q${x + 8} 16 ${x + 8} 22V28`, '#fff', 1.4)).join('') },
 
     /* ---------- referencias de tamaño ---------- */
     /* niña o niño de 2° básico (más o menos 1 m 20): UNA sola silueta (cabeza, cuerpo, brazos y piernas juntos) */
     /* niña o niño de referencia (1 m 20): el D elegido, de cabeza a pies */
-    nino: { w: 70, h: ALTO.pie(true) - ALTO.top(true) + 6, real: 120, dim: 'h', d: () => `<g transform="translate(0 ${-(ALTO.top(true) - 2)})">${ninoD(nGx(), false, true)}</g>` },
+    nino: { w: 70, h: ALTO.pie(true) - ALTO.top(true) + 6, real: 120, dim: 'h', d: () => `<g transform="translate(0 ${-(ALTO.top(true) - 2)})">${ninoD(nGx())}</g>` },
     /* el metro: una vara de 1 m con sus rayas (cada 10 cm) */
     metro: { w: 22, h: 106, real: 100, dim: 'h', d: () => sombra(11, 104, 10) + gl(R(4, 2, 14, 102, 3), 'amarillo', 1.3)
       + Array.from({ length: 11 }, (_, i) => ln(`M4 ${104 - i * 10.2}h${i % 5 ? 5 : 8}`, PX.amarillo[3], 1.2)).join('') + arc('M8 6V50', 1.6, .7) },
@@ -302,7 +258,7 @@ const MO = (() => {
     let g = `<rect x="${X - 2}" y="${yb - 150 * U - 2}" width="38" height="${150 * U + 2}" rx="4" fill="#fff" stroke="#c7c9f0" stroke-width="1.4"/>`;
     for (let i = 0; i < 15; i++) g += `<rect x="${X}" y="${yb - (i + 1) * 10 * U}" width="34" height="${10 * U}" fill="${cols[i % 5]}" stroke="#fff" stroke-width=".6"/>` + `<text x="${X + 30}" y="${yb - i * 10 * U - 2}" text-anchor="end" ${FONT} font-size="6.4" fill="#8f97b8">${(i + 1) * 10}</text>`;
     g += `<rect x="${X}" y="${yb - 100 * U - 1.6}" width="34" height="3.2" fill="#ff4d64"/>` + tx(X + 40, yb - 100 * U + 5, 13, '1 m', '#d42645', 'start');
-    g += `<g transform="translate(-4 ${yb - b * sc}) scale(${sc.toFixed(3)})">${ninoD(nGx(), false, true)}</g>`;
+    g += `<g transform="translate(-4 ${yb - b * sc}) scale(${sc.toFixed(3)})">${ninoD(nGx())}</g>`;
     g += ln(`M8 ${yb - alto * U}H${X + 36}`, '#45a826', 1.8, 'stroke-dasharray="4 3"') + tx(X + 40, yb - alto * U + 5, 13, 'tú', '#2a7414', 'start');
     return svg(X + 64, yb + 6, g, 'mob esc escM', 0, yb - 150 * U - 8);
   }

@@ -6,6 +6,15 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.13.0 — 2026-12-25
+**Animales, íconos de las islas y lugares** (bloque 2; bases aprobadas por la dueña el 24-12).
+- **Animales de lado con un solo ojo** (`MG.perfil`, `MG.bicho`): chinita, pez, dinosaurio, serpiente, cuncuna con patitas y la ranita de los saltos, que ya no es un círculo.
+- **21 íconos de islas en Gel** (`icoGel` en `js/objetos.js`): también en Mis stickers y Mi avance. El mapa sigue con su versión blanca.
+- **Niña y niño genéricos** en el medidor de estatura, con el diseño 2D nuevo.
+- **Pasillo** con las puertas alineadas al mismo punto de fuga, **piscina** con la escalera en el borde, zanahoria más gruesa y relojes AM y PM centrados, con un sol de verdad.
+- **Auto en vista media:** cada rueda tiene su sombra y ninguna se ve en el aire.
+- **Herramienta nueva:** `velocidad.js` compara qué tan fluido es algo en 3D.
+
 ## 3.12.0 — 2026-12-24 (archivos v98)
 **Auto y bus nuevos, y herramientas ordenadas** (respuestas de la dueña del 24-12, noche).
 - **Auto y bus** (`MG.veh`): desde cero, con los ojos en el parabrisas y sonrisa simple. Vista media en Multiplicación y de lado en Medición y Peso (con la guía de la dueña: cara en el tercio de adelante, los dos ojos en el parabrisas y la boca en la parrilla). Las cuatro ruedas apoyan en el mismo piso.

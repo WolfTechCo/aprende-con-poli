@@ -9,7 +9,7 @@ const NEWS = [
   /* entrega «normas de diseño» (parte 2): se actualiza esta misma tarjeta mientras dure. La fecha se ajusta al día en que llega a las familias */
   { v: '3.7.0', date: '2026-12-23', items: [
     ['⏰', 'Reloj de agujas', 'La isla del reloj ahora enseña los dos: <b>de agujas</b> y digital. Se aprende el horario y el minutero, y se ponen las agujas tocando los números. ¡Y el botón del despertador se aprieta!'],
-    ['🎨', 'Dibujos nuevos', 'Las cosas de la vida real de Polígonos y Figuras 3D tienen <b>dibujos nuevos</b>, con más color y relieve.'],
+    ['🎨', 'Dibujos nuevos', 'Objetos, animales, autos e íconos de las islas tienen <b>dibujos nuevos</b>, con más color y relieve.'],
     ['🎯', 'Practicar lo que me costó', 'Al terminar un juego se puede repetir <b>solo lo que costó</b>, con otros números. Y hay nuevas formas de responder tocando el dibujo.'],
     ['🎀', 'Problemas con cintas', 'En Centímetros y metros hay un juego extra: comparar dos cintas, unirlas y descubrir <b>quién tiene razón</b>. También se aprende a estimar.'],
     ['🔍', 'Todo más grande', 'Los dibujos y las letras ahora llenan la pantalla en todos los capítulos, sobre todo en tablet.'],

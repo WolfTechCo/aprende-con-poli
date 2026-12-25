@@ -171,7 +171,7 @@ function solidArt(id, c, l, d) {
   }[id]();
 }
 const solidSvg = (F, white) => `<svg viewBox="0 0 100 100">${white ? solidArt(F.id, '#ffffffee', '#ffffff', '#ffffffb0') : solidArt(F.id, F.c, F.l, F.d)}</svg>`;
-const figSvg = (F, white) => F.kind === 'num' ? numIcon(F.id, white) : F.kind === '3d' ? solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
+const figSvg = (F, white) => F.kind === 'num' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || numIcon(F.id, white) : F.kind === '3d' ? solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
 
 /* ---------- objetos de la vida real (2D) ---------- */
 const rs = (n, s, r, cx = 50, cy = 50) => ps(reg(n, s, r, cx, cy));

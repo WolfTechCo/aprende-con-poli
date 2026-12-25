@@ -69,5 +69,7 @@ node voz.js                             # lo que la voz leería mal + reglas de 
   distinto grosor. Correrla cada vez que se cambie un dibujo. Lo que es suelto a propósito se anota en `SUELTAS`.
 - `cambios.js [versión] [capítulos]`: **antes y después**. Muestra solo las pantallas y los dibujos que cambiaron entre dos versiones (≈ 12 s para
   todo), con el azar fijo → `capturas/cambios.jpg` y `capturas/cambios-dibujos.jpg`. Sin nada compara con lo último subido; `v3.10.0`, con esa versión.
+- `velocidad.js <selector> <carpeta>`: compara qué tan fluido y pesado es algo en 3D (cuadros, peor pausa, imagen que se repinta). Correrla antes
+  de llevar 3D a la app. Reglas aprendidas: repintar solo la cara, 30 cuadros por segundo, pausa al escribir y fuera de la vista.
 - **Mantener esta caja ordenada** (dueña, 24-12: «Siempre hay que estar mejorando las herramientas, fusionando/eliminando herramientas si aplica»):
   las de bocetos ya construidos se guardan en el repositorio privado, `planes/herramientas-antiguas/`.

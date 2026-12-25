@@ -51,6 +51,14 @@ const MG = (() => {
     + (boca === 'abierta' ? `<path d="M-1.3 1.9Q0 4.2 1.3 1.9Z" fill="#7a2a44"/><path d="M-.7 2.9Q0 3.8 .7 2.9" fill="#ff8fab"/>` : `<path d="M-1.2 2.1Q0 3.4 1.2 2.1" fill="none" stroke="#5a2a44" stroke-width=".9" stroke-linecap="round"/>`)
     + `<ellipse cx="${-sep - 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/><ellipse cx="${sep + 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/></g>`;
   const leaf = (x, y, r = -30, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${gel(P('M0 0Q4.5 -5.5 10 -1Q5 3.5 0 0Z'), 'hoja', .9)}${arc('M2.5 -1.4Q5 -3 7.5 -1.6', .9, .7)}</g>`;
+  /* cara de perfil: un solo ojo hacia adelante, sonrisa corta pegada al hocico y mejilla (regla de la dueña, 24-12). q: 1 mira a la derecha, -1 a la izquierda */
+  const perfil = (x, y, k = 1, q = 1, bx = 5.4, by = 4.6) => `<g transform="translate(${x} ${y}) scale(${k * q} ${k})"><ellipse cx="-1.6" cy="5" rx="2.6" ry="1.6" fill="#ff5c8a" opacity=".45"/><ellipse cx="0" cy="0" rx="2.4" ry="3" fill="url(#kg-ojo)"/><circle cx=".9" cy="-1.1" r="1" fill="#fff"/><circle cx="-.7" cy="1.2" r=".5" fill="#fff"/><path d="M${bx - 2.2} ${by}Q${bx} ${by + 1.5} ${bx + 1.8} ${by - 1}" fill="none" stroke="#5a2a44" stroke-width="1" stroke-linecap="round"/></g>`;
+  /* bichitos en 100 × 100 (piloto del 24-12): chinita y ranita de lado */
+  const bicho = (() => { const li = (d, c, w = 3, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`, g = (d, c, w = 3.6) => gel(P(d), c, w);
+    const oj = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-ojo)"/><circle cx="${x + a * .35}" cy="${y - b * .38}" r="${a * .42}" fill="#fff"/><circle cx="${x - a * .3}" cy="${y + b * .4}" r="${a * .2}" fill="#fff"/>`;
+    return { chinita: () => li('M26 74L20 86M45 77L43 88M62 75L67 86', '#2a2238', 5) + li('M84 48Q83 34 92 31M77 49Q72 36 78 29', '#2a2238', 3.4) + `<circle cx="93" cy="30" r="3.6" fill="#2a2238"/><circle cx="78.5" cy="27.500" r="3.600" fill="#2a2238"/>` + g('M68 77Q64 47 81 45Q98 47 97 63Q96 77 84 77Z', 'oscuro', 2.6) + g('M8 77Q8 31 45 26Q77 28 80 77Z', 'rojo') + li('M46 26Q62 48 60 77', PAL.rojo[3], 3)
+        + [[30, 46, 7.5], [22, 65, 6], [44, 63, 7.5], [70, 62, 4.6], [60, 41, 4.4]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#3a2f4e"/>`).join('') + arc('M17 52Q21 40 32 33', 4, .75) + `<ellipse cx="87" cy="59" rx="6.6" ry="7.6" fill="#fff"/>` + oj(88, 59.5, 4, 5.2) + li('M87 70.5Q91 72 94.500 68', '#fff', 2.4),
+      rana: () => g('M11 72Q11 47 37 42Q45 37 50 31Q48 17 61 16Q72 16 73 27Q92 32 92 48Q91 59 77 62Q76 70 80 78Q82 84 75 84H62Q57 84 57 78L56 70Q51 72 45 72Q48 76 53 78Q57 84 50 84H22Q11 84 11 72Z', 'verde') + `<path d="M52 61Q72 66 88 54Q83 62 71 64Q58 68 52 61Z" fill="#f3ffe0" opacity=".9"/>` + g('M14 74Q12 55 28 52Q45 52 45 66Q45 74 37 76Q47 78 52 80Q54 84 48 84H22Q14 84 14 74Z', 'verde', 2.8) + li('M67 48Q82 53 91 45', PAL.verde[3], 3) + `<circle cx="61.500" cy="27.500" r="8" fill="#fff"/>` + oj(63.500, 28, 4.600, 6) + `<ellipse cx="75" cy="42" rx="5" ry="3" fill="#ff5c8a" opacity=".45"/>` + arc('M26 49Q33 46 39 45', 4, .7) }; })();
   /* auto y bus (dueña, 24-12: «Ambos diseños están geniales!»): el frente ocupa la mitad, todo redondo, ojos en el parabrisas y sonrisa simple. Vista media en
      120 × 100 y de lado (mirando a la derecha) en 170 × 84 */
   const veh = (() => { const S = g => g, g = (d, c, w = 2.2) => gel(P(d), c, w);
@@ -65,7 +73,7 @@ const MG = (() => {
     const luz = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-vainilla)" stroke="#a87200" stroke-width="1.800"/><ellipse cx="${x - a * .3}" cy="${y - b * .35}" rx="${a * .32}" ry="${b * .26}" fill="#fff"/>`;
     /* bus */
     const bB = 'M9 40Q10 21 30 17Q60 11 90 19Q109 23 111 36L112 68Q112 76 104 77L66 83Q38 87 17 82Q9 80 9 70Z', vid = 'M16 47Q15 31 22 28.500Q42 24 61 26.500Q65 27.500 65.500 32L66.500 50Q42 54 19 51.500Q16 51 16 47Z';
-    const bus = S(som(62, 88, 54, 5) + goma(14, 74, 12, 14.500) + goma(64, 74, 12, 15.500) + g('M40 16Q42 8 52 8H76Q85 9 88 19Z', 'amarillo') + g(bB, 'amarillo', 2.600) + clip('bB', bB, fo('M69 0Q75 40 72 100H130V0Z', '#c97b00', .2) + fo('M72 60Q92 59 114 56V62Q92 65.500 72 67Z', '#ff8a2e'))
+    const bus = S(`<path d="M10 86Q36 92 84 91.500L112 84.500Q113 81 100 80.500H20Q8 82 10 86Z" fill="#2b2d6e" opacity=".16"/><ellipse cx="81" cy="89.500" rx="9" ry="2.200" fill="#2b2d6e" opacity=".4"/><ellipse cx="104" cy="83.600" rx="8" ry="1.900" fill="#2b2d6e" opacity=".4"/><ellipse cx="20" cy="88.300" rx="8" ry="1.800" fill="#2b2d6e" opacity=".4"/>` + goma(14, 74, 12, 14.500) + goma(64, 74, 12, 15.500) + g('M40 16Q42 8 52 8H76Q85 9 88 19Z', 'amarillo') + g(bB, 'amarillo', 2.600) + clip('bB', bB, fo('M69 0Q75 40 72 100H130V0Z', '#c97b00', .2) + fo('M72 60Q92 59 114 56V62Q92 65.500 72 67Z', '#ff8a2e'))
       + [[76.500, 85.500, 30, 51.500], [89, 97.500, 31, 50.500], [101, 108, 32.500, 49.500]].map(([a, b, y, m]) => g(`M${a} ${y + 2}Q${a} ${y} ${a + 2} ${y}L${b - 2} ${y + .6}Q${b} ${y + .8} ${b} ${y + 3}V${m - 2}Q${b} ${m} ${b - 2} ${m}L${a + 2} ${m + .5}Q${a} ${m + .5} ${a} ${m - 2}Z`, 'agua', 1.700) + arc(`M${a + 2.600} ${y + 9}L${a + 5} ${y + 4.500}`, 1.600, .9)).join('')
       + g('M29 17.500Q42 15 54 16.500Q56 17 56 19V21Q56 23 54 23Q42 22 30 24Q28 24 28 22V19.500Q28 18 29 17.500Z', 'blanco', 1.500) + `<circle cx="35" cy="20.300" r="1.700" fill="#ff4d64"/><circle cx="41.500" cy="19.700" r="1.700" fill="#ffc233"/><circle cx="48" cy="19.700" r="1.700" fill="#45a826"/>`
       + g(vid, 'blanco', 2.200) + fo('M17 45Q16 32 22 29.500Q34 27 42 26.800L30 51.800Q18 52 17 45Z', '#9fdcff', .35) + oj(32, 39.500, 6, 7.600) + oj(52, 39.500, 6, 7.600)
@@ -73,7 +81,7 @@ const MG = (() => {
       + rue(80.500, 79.500, 8, 10) + rue(103, 75, 6.500, 8.600) + g('M4 33Q4 30 7 30Q10 30 10 33V43Q10 46 7 46Q4 46 4 43Z', 'naranja', 1.700) + g('M68 31Q68 28 71 28Q74 28 74 31V41Q74 44 71 44Q68 44 68 41Z', 'naranja', 1.700) + arc('M15 26Q22 21 27 20', 2.600, .8) + arc('M60 15.500Q76 16 88 20.500', 2.600, .6));
     /* auto */
     const cB = 'M7 66Q6 51 26 47Q58 41 92 47Q113 50 114 64V69Q114 76 107 77L68 83Q38 87 16 83Q7 81 7 72Z', cC = 'M23 50Q27 18 60 16Q92 15 101 49Q62 54 23 50Z';
-    const auto = c => S(som(61, 88, 54, 5) + goma(13, 74, 12, 14.500) + goma(65, 74, 12, 15.500) + g(cC, c, 2.600) + clip('cC', cC, fo('M76 0Q80 30 80 60H120V0Z', PAL[c][3], .2)) + g('M28 48Q31 24 52 21.500Q67 20 71 24Q74 34 75 48Q50 51 28 48Z', 'blanco', 2) + fo('M29.500 47Q32 26 48 23L38 48.500Q30 48.500 29.500 47Z', '#9fdcff', .4) + g('M78 23.500Q92 27 96 46.500Q88 48 81 48Q80 34 78 23.500Z', 'agua', 1.800) + arc('M84 32Q88 36 90 42', 2, .9)
+    const auto = c => S(`<path d="M10 86Q36 92 84 91.500L112 84.500Q113 81 100 80.500H20Q8 82 10 86Z" fill="#2b2d6e" opacity=".16"/><ellipse cx="81" cy="89.500" rx="9" ry="2.200" fill="#2b2d6e" opacity=".4"/><ellipse cx="104" cy="83.600" rx="8" ry="1.900" fill="#2b2d6e" opacity=".4"/><ellipse cx="20" cy="88.300" rx="8" ry="1.800" fill="#2b2d6e" opacity=".4"/>` + goma(13, 74, 12, 14.500) + goma(65, 74, 12, 15.500) + g(cC, c, 2.600) + clip('cC', cC, fo('M76 0Q80 30 80 60H120V0Z', PAL[c][3], .2)) + g('M28 48Q31 24 52 21.500Q67 20 71 24Q74 34 75 48Q50 51 28 48Z', 'blanco', 2) + fo('M29.500 47Q32 26 48 23L38 48.500Q30 48.500 29.500 47Z', '#9fdcff', .4) + g('M78 23.500Q92 27 96 46.500Q88 48 81 48Q80 34 78 23.500Z', 'agua', 1.800) + arc('M84 32Q88 36 90 42', 2, .9)
       + oj(43.500, 34.500, 6, 7.600) + oj(61.500, 33.800, 6, 7.600) + g(cB, c, 2.600) + clip('cB', cB, fo('M75 30Q79 60 74 100H130V30Z', PAL[c][3], .22)) + li('M14 57Q40 47 74 52', PAL[c][3], 1.700, .45) + arc('M22 53Q36 48 52 47.800', 2.800, .8) + li('M100 49Q102 60 100 68M89 56H94', PAL[c][3], 1.700, .6)
       + luz(17.500, 66, 6, 6.600) + luz(65, 67, 6, 6.600) + mej(29.500, 67) + mej(53.500, 67.500) + boca(41.500, 62.500, 7.500) + g('M5 74.500Q5 72 8 72.200Q40 76 70 73.800Q73 73.600 73 76.500V80Q73 83 70 83.300Q40 85.500 9 82.200Q5 81.800 5 78.500Z', 'blanco', 2) + rue(82, 79.500, 8, 10) + rue(104, 74.500, 6.300, 8.600) + g('M74 47Q74 42 79 42Q84 43 83 47Q81 50 77 50Q74 50 74 47Z', c, 1.700));
     /* de lado (guía de la dueña, 24-12): la cara va en el tercio de adelante; los dos ojos en el parabrisas, el lejano al 70 %; la boca en la parrilla, separada del
@@ -138,9 +146,8 @@ const MG = (() => {
     dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11.6, 12)
       + [[1.6, -5.2, 0], [5.6, -4.6, .2], [9.2, -2.6, .6], [12, -.2, 1]].map(([x, y, k]) => gel(P(`M${x - 2.4} ${y + 2.4}L${x - .2} ${y - 3 + k}L${x + 2.2} ${y + 2.4}Z`), 'amarillo', .7)).join('')
       + gel(P('M-12.6 -6.8Q-12.6 -12.2 -6.8 -12.2Q-1.4 -12.2 -1.2 -7.4Q-1 -4.4 1 -4Q6.6 -5.4 10.6 -1.6Q12.6 .6 14.6 2Q14.8 2.8 14 3.1Q11.8 4.6 9.8 6L9.4 10.8Q9.4 11.8 8.4 11.8L6.4 11.8Q5.4 11.8 5.4 10.8L5.4 8.4Q2.6 9.2 -.2 8.4L-.2 10.8Q-.2 11.8 -1.2 11.8L-3.2 11.8Q-4.2 11.8 -4.2 10.8L-4.4 6.6Q-6.8 4.4 -6.9 .4Q-7 -2 -8.6 -2.4Q-12.6 -2.8 -12.6 -6.8Z'), p)
-      + gel(P('M-2.6 4.6Q1.4 2.4 6 4.2Q5.2 7.4 1.4 7.6Q-1.8 7.4 -2.6 4.6Z'), 'vainilla', .6)
       + `<path d="M-1.4 10.6V9.4M7.4 10.6V9.4" stroke="${PAL[p][3]}" stroke-width=".8" stroke-linecap="round" opacity=".5"/>`
-      + arc('M-10.6 -8.4Q-9.6 -10.8 -6.6 -11', 1.3) + arc('M2 -2.6Q5.6 -3.6 8.4 -1.6', 1.2, .6) + `<g transform="translate(-7 -7.2)">${face(0, .58, { sep: 3.2 })}</g>`; },
+      + arc('M-10.6 -8.4Q-9.6 -10.8 -6.6 -11', 1.3) + arc('M2 -2.6Q5.6 -3.6 8.4 -1.6', 1.2, .6) + perfil(-7.2, -8, .78, -1, 3.8, 3.8); },
     pollito: () => piso(11.4, 9) + ave.pollo(),
     /* pez: cuerpo en gota, aletas arriba y abajo, agalla, escamas y cola partida (antes era un óvalo igual al caramelo; 30-11) */
     pez: i => { const p = ['naranja', 'azul', 'rosa', 'amarillo', 'menta', 'lila'][i % 6], dk = PAL[p][3];
@@ -148,10 +155,8 @@ const MG = (() => {
         + gel(P('M-11 0Q-10.4 -7.8 -1 -8Q6.4 -7.8 8.8 0Q6.4 7.8 -1 8Q-10.4 7.8 -11 0Z'), p)
         + `<path d="M-2.6 -5.4Q-.2 0 -2.6 5.4" fill="none" stroke="${dk}" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>`
         + [[2.4, -2.6], [5, .4], [2.4, 3.2]].map(([x, y]) => `<path d="M${x} ${y - 1.8}Q${x + 2} ${y} ${x} ${y + 1.8}" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>`).join('')
-        + arc('M-8 -3.4Q-6.6 -6.2 -3.4 -6.6', 1.4) + `<g transform="translate(-6.4 .4)">${face(0, .52, { sep: 3 })}</g>`; },
-    chinita: () => piso(10, 9) + gel(E(0, -6.6, 4.8, 4), 'oscuro') + gel(P('M-10.2 4A10.2 10.2 0 0 1 10.2 4Q10.2 10.2 0 10.2Q-10.2 10.2 -10.2 4Z'), 'rojo')
-      + `<path d="M0 -3.6V10" stroke="#9c1532" stroke-width="1"/>` + [[-5.2, 1, 1.9], [5.2, 1, 1.9], [-6.2, 6.6, 1.5], [6.2, 6.6, 1.5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#3a2f4e"/>`).join('')
-      + arc('M-7 0Q-6 -3 -2.8 -3.8', 1.6) + `<g transform="translate(0 -6.6) scale(.55)">${[-3.2, 3.2].map(x => `<ellipse cx="${x}" cy="-.6" rx="2.2" ry="2.6" fill="#fff"/><circle cx="${x + .3}" cy="-.3" r="1.3" fill="#22121f"/><circle cx="${x + .8}" cy="-1" r=".5" fill="#fff"/>`).join('')}<path d="M-1.4 2.2Q0 3.4 1.4 2.2" fill="none" stroke="#fff" stroke-width="1"/></g>`,
+        + arc('M-8 -3.4Q-6.6 -6.2 -3.4 -6.6', 1.4) + perfil(-5.6, -1, .8, -1, 3.2, 4); },
+    chinita: () => piso(9.6, 11) + `<g transform="translate(-13.4 -13.4) scale(.255)">${bicho.chinita()}</g>`,
     crayon: i => { const p = VAR[i % 8]; return gel(R(-4.4, -9, 8.8, 20, 2.2), p, 1) + gel(R(-4.6, -3, 9.2, 8, 1.6), 'blanco', .8) + `<path d="M-4.6 -1H4.6M-4.6 3H4.6" stroke="${PAL[p][1]}" stroke-width="1"/>`
       + gel(P('M-4.4 -9L0 -16.4L4.4 -9Z'), p, 1) + arc('M-2.2 -6V8', 1.3, .6) + `<g transform="translate(0 1.2)">${face(0, .46, { sep: 3 })}</g>`; },
     auto: i => { const c = VAR.filter(x => x !== 'amarillo')[i % 7]; return `<g transform="translate(-15.2 -13.6) scale(.25)">${veh.auto(c).replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(w * 1.6).toFixed(1)}"`)}</g>`; },
@@ -266,7 +271,7 @@ const MG = (() => {
   const STORY_KEYS = ['pajaro', 'calcetin', 'mano', 'estrella', 'caja', 'canasto'];
   const storyIco = k => `<svg class="bf-st" viewBox="0 0 40 40" width="1.15em" height="1.15em">${DEFS}${STORY[k]()}</svg>`;
   /* KIT: las piezas del estilo Gel para otros capítulos (capítulo 6 Medición, js/medicion.js) */
-  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS, ave, veh, KIT: { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face, leaf, ITEM, CARD } };
+  return { THEMES, grp, bikes, sobres, filas, storyIco, STORY_KEYS, ave, veh, bicho, perfil, KIT: { PAL, DEFS, P, C, E, R, gel, arc, dot, piso, face, leaf, ITEM, CARD } };
 })();
 /* cosas que se agrupan, cada una con su recipiente y tarjeta; se sortean (ver msQ y meQ) */
 const MTH = MG.THEMES;

@@ -75,8 +75,8 @@ const MD = (() => {
       + arc('M22 26Q30 15 50 14', 3, .75) + dot(18, 36, 1.4)
       + `<rect class="scr" x="22" y="20" width="${W - 44}" height="52" rx="14" fill="#2a2238" stroke="${PAL[col][3]}" stroke-width="2"/><rect x="26" y="24" width="${W - 52}" height="18" rx="9" fill="#fff" opacity=".07"/>`
       /* con AM o PM la hora usa el espacio de la izquierda (de 22 a W-58) y se achica si tiene dos cifras: así no se sale de la pantalla */
-      + T(ap ? 22 + (W - 80) / 2 : W / 2, 63, ap ? (txt.length > 4 ? 33 : 38) : (txt.length > 4 ? 40 : 44), txtH, '#8dffc4', 'class="scrt" letter-spacing="1"')
-      + (ap ? T(W - 42, 44, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<circle cx="${W - 42}" cy="58" r="5" fill="#ffd23c"/>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
+      + T(ap ? 68 : W / 2, ap ? 58 : 61, ap ? (txt.length > 4 ? 31 : 36) : (txt.length > 4 ? 40 : 44), txtH, '#8dffc4', 'class="scrt" letter-spacing="1"')
+      + (ap ? T(W - 42, 42, 15, ap, ap === 'AM' ? '#ffe28a' : '#b9c8ff') + (ap === '?' ? '' : ap === 'AM' ? `<g transform="translate(${W - 42} 58)"><circle r="4.4" fill="#ffd23c"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M0 -6.4V-8.6" stroke="#ffd23c" stroke-width="1.8" stroke-linecap="round" transform="rotate(${i * 45})"/>`).join('')}</g>` : `<path d="M${W - 40} 52a6 6 0 1 0 4 10a5 5 0 1 1 -4 -10Z" fill="#b9c8ff"/>`) : '')
       + `<g transform="translate(${W / 2} 84)">${face(0, 1.9, { sep: 4 })}</g>`;
     return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
   }
@@ -117,10 +117,9 @@ const MD = (() => {
         + `<path d="M17 -7.5H${b}V7.5H17Z" fill="url(#kg-amarillo)" stroke="${PAL.amarillo[3]}" stroke-width="1.1"/><path d="M17 -2.5H${b}V2.5H17Z" fill="#ffe27a"/><path d="M17 2.5H${b}V7.5H17Z" fill="${PAL.amarillo[2]}" opacity=".55"/>`
         + `<path d="M${b} -7.5L${L} 0L${b} 7.5Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M${L - 6} -2.1L${L} 0L${L - 6} 2.1Z" fill="#3a3248"/>`
         + arc(`M21 -5.6H${b - 6}`, 1.3, .8) + `<g transform="translate(${(17 + b) / 2} 0)">${face(0, .95, { sep: 3.6 })}</g>`; },
-    cuncuna: (L, c = 'verde') => { const n = Math.max(3, Math.round(L / 13)), s = (L - 16) / (n - 1);
-      return Array.from({ length: n }, (_, i) => gel(C(8 + i * s, 0, i === n - 1 ? 9 : 7.5), i % 2 ? 'hoja' : c, 1)).join('')
-        + `<path d="M${L - 10} -8L${L - 13} -15M${L - 4} -8L${L - 2} -15" stroke="#2a7414" stroke-width="1.4" stroke-linecap="round"/><circle cx="${L - 13}" cy="-15" r="1.6" fill="#ff8cbf"/><circle cx="${L - 2}" cy="-15" r="1.6" fill="#ff8cbf"/>`
-        + `<g transform="translate(${8 + (n - 1) * s} .5)">${face(0, .78, { sep: 3.2 })}</g>`; },
+    cuncuna: (L, c = 'verde') => { const n = Math.max(3, Math.round(L / 13)), H = 11, s = (L - H - 7.5) / (n - 1), hx = L - H; // de lado: patitas, cuerpo por partes y la cabeza grande adelante
+      return Array.from({ length: n - 1 }, (_, i) => `<path d="M${7.5 + i * s - 2.4} 6V10M${7.5 + i * s + 2.4} 6V10" stroke="#2a7414" stroke-width="2" stroke-linecap="round"/>`).join('') + Array.from({ length: n - 1 }, (_, i) => gel(C(7.5 + i * s, Math.sin(i * 1.3) * .8, 7.3), i % 2 && c === 'verde' ? 'hoja' : c, 1.1) + arc(`M${3.6 + i * s} -2.6Q${4.8 + i * s} -5 ${7.6 + i * s} -5.2`, 1, .6)).join('')
+        + `<path d="M${hx - 3} -9Q${hx - 5} -14 ${hx - 7} -15M${hx + 4} -9Q${hx + 5} -14 ${hx + 7} -15" fill="none" stroke="#2a7414" stroke-width="1.5" stroke-linecap="round"/><circle cx="${hx - 7}" cy="-15.4" r="1.9" fill="#ff8cbf"/><circle cx="${hx + 7}" cy="-15.4" r="1.9" fill="#ff8cbf"/>` + gel(P(`M${hx - 10.500} 0Q${hx - 10.500} -10.500 ${hx} -10.500Q${L - .8} -10 ${L - .6} -.500Q${L - 1.500} 9.500 ${hx} 9.500Q${hx - 10} 9.500 ${hx - 10.500} 0Z`), c, 1.2) + arc(`M${hx - 7} -4Q${hx - 5.500} -7.600 ${hx - 1.500} -8.200`, 1.4, .8) + MG.perfil(hx + 2.4, -1.4, 1.05, 1, 4.6, 4.8); },
     /* cinta de tela con puntas en V, igual a la de las dos cintas (antes parecía una barra; 24-12) */
     cinta: (L, c = 'rosa') => { const d = `M0 -7.5H${L}L${L - 6} 0L${L} 7.5H0L6 0Z`; return P(d)(`fill="${PAL[c][1]}" stroke="${PAL[c][3]}" stroke-width="1.2" stroke-linejoin="round"`)
       + `<path d="M2 -4.6H${L - 4}M2 4.6H${L - 4}" stroke="#fff" stroke-width="1" stroke-dasharray="4 3" opacity=".85"/><path d="M6 -1.4H${L - 8}" stroke="#fff" stroke-width="2" opacity=".35"/>`; },
@@ -134,8 +133,8 @@ const MD = (() => {
         + `<g transform="translate(${x0 + s * .66} -.6)">${face(0, .72, { sep: 3.2 })}</g>`; },
   };
   Object.assign(LONG, {
-    zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M4 -9Q${L * .3} -8.5 ${L - 2} -1Q${L} 0 ${L - 2} 1Q${L * .3} 8.5 4 9Q0 9 0 0Q0 -9 4 -9Z`), 'naranja', 1.2)
-      + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -5H${L * .45}`, 1.6, .6) + `<g transform="translate(${Math.min(22, L * .3)} 1)">${face(0, .8, { sep: 3.4 })}</g>`,
+    zanahoria: L => [-28, 0, 28].map(r => `<g transform="rotate(${r} 4 0)">${gel(E(-4, 0, 9, 3.4), 'hoja', 1)}</g>`).join('') + gel(P(`M5 -11.5Q${L * .5} -11 ${L - 4} -3.4Q${L} 0 ${L - 4} 3.4Q${L * .5} 11 5 11.5Q0 11 0 0Q0 -11 5 -11.5Z`), 'naranja', 1.2)
+      + [.35, .55, .75].map(f => `<path d="M${L * f} -5.5q3 2 0 4" fill="none" stroke="#a84f05" stroke-width="1" opacity=".6"/>`).join('') + arc(`M8 -7H${L * .42}`, 1.8, .6) + `<g transform="translate(${Math.min(24, L * .32)} 1)">${face(0, 1, { sep: 3.4 })}</g>`,
     pincel: (L, c = 'lila') => gel(P(`M0 -4H${L * .62}V4H0Q-1 0 0 -4Z`), c, 1.1) + gel(R(L * .62, -5.5, L * .14, 11, 2), 'blanco', 1)
       + gel(P(`M${L * .76} -6Q${L * .97} -5 ${L} 0Q${L * .97} 5 ${L * .76} 6Z`), 'cafe', 1) + `<path d="M${L * .93} -2.6Q${L} 0 ${L * .93} 2.6" fill="#ff4d64"/>` + arc(`M4 -2H${L * .5}`, 1.2, .6) + `<g transform="translate(${L * .34} .2)">${face(0, .62, { sep: 3 })}</g>`,
     /* serpiente: UNA sola pieza (dueña, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
@@ -156,7 +155,7 @@ const MD = (() => {
       body += 'Z';
       const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
       return gel(P(body), c, 1.2) + spots + arc(`M${BL + 3} ${-WH / 2 + 3.4}Q${L - HL * .45} ${-WH / 2 + .8} ${L - 4} ${-WH / 2 + 4.4}`, 1.4, .8)
-        + `<g transform="translate(${L - HL * .45} -1)">${face(0, .82, { sep: 3.8 })}</g>`; },
+        + MG.perfil(L - HL * .5, -1.6, .95, 1, 6.4, 4.4); },
     /* chocolate (dueña, 01-12: «que se reconozca al tiro»): la tableta café con sus cuadritos en relieve (borde claro arriba
        y oscuro abajo), una mordida en la punta, el papel plateado arrugado que asoma y el envoltorio rojo abierto con su
        franja dorada. La mordida es una máscara: se ve el fondo, sea cual sea */
@@ -268,9 +267,9 @@ const MD = (() => {
   function saltos(n) {
     const S = 64, W = n * S + 40, H = 92;
     let g = gel(R(4, 70, W - 8, 14, 7), 'hoja', 1.4);
-    for (let i = 0; i < n; i++) g += `<path d="M${20 + i * S} 70Q${20 + i * S + S / 2} 14 ${20 + (i + 1) * S} 70" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.4" stroke-dasharray="5 4"/>` + T(20 + i * S + S / 2, 52, 14, '1 m', PAL.azul[3]);
+    for (let i = 0; i < n; i++) g += `<path d="M${20 + i * S} 70Q${20 + i * S + S / 2} 14 ${20 + (i + 1) * S} 70" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.4" stroke-dasharray="5 4"/>` + T(20 + i * S + S / 2, 64, 14, '1 m', PAL.azul[3]);
     for (let i = 0; i <= n; i++) g += `<circle cx="${20 + i * S}" cy="72" r="3.4" fill="#fff" stroke="${PAL.hoja[3]}" stroke-width="1.4"/>`;
-    g += `<g transform="translate(${20 + n * S} 58)">${gel(C(0, 0, 12), 'verde')}${gel(C(-7, -10, 4.4), 'verde', 1)}${gel(C(7, -10, 4.4), 'verde', 1)}${face(1, .7)}</g>`;
+    g += `<g transform="translate(${20 + n * S - 22} 34) scale(.43)">${MG.bicho.rana()}</g>`; // la ranita, sentada donde terminó el último salto
     return svg(W, H, g, 'salt');
   }
 
