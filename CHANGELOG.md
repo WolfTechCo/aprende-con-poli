@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.17.3 — 2026-12-26
+## 3.17.3 — 2026-12-26 (archivos v107)
 - **Solo en pruebas:** tutorial del modo revisión, con capturas. Se abre solo la primera vez y queda en «¿Cómo se usa?».
 
 ## 3.17.2 — 2026-12-26 (archivos v106)
