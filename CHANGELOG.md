@@ -6,6 +6,11 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.17.0 — 2026-12-26
+- **Bus en vista media:** la puerta va entre las dos ruedas y ya no las topa; los retrovisores son una sola pieza con su brazo, que nace de la carrocería.
+- **El capítulo 3 se llama «Números hasta 1000»**, como la unidad 7 del libro SM (en las pestañas, «Hasta 1000»).
+- **Ícono de «¿cm o m?»:** la misma regla, chica para «cm» y larga para «m».
+
 ## 3.16.1 — 2026-12-26 (archivos v103)
 - El ícono de «Cuenta clips» muestra clips (antes, cubos).
 
