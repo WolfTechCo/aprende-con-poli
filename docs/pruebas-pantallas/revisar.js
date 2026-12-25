@@ -129,7 +129,7 @@ async function revisarTamano(browser, dn, caps) {
     }
     // cada tipo de pregunta del capítulo (motor de números: capítulos 3, 4 y 5)
     const ks = await p.evaluate(f => typeof N_TOPIC === 'undefined' ? [] : Object.keys(N_TOPIC).filter(k => f.includes(N_TOPIC[k]) && NQ[k]), C.figs.map(F => F.id));
-    /* dentro del juego real (dueña, 02-12: las capturas armadas aparte no se parecían a lo que ve el niño): se abre un juego
+    /* dentro del juego real (dueño, 02-12: las capturas armadas aparte no se parecían a lo que ve el niño): se abre un juego
        de la isla del tema con todas sus preguntas de ese tipo (freshQ forzado), con su escenario, cabecera y barra de avance.
        Si ningún juego de la isla es de preguntas (por ejemplo «Arma el patrón»), se prueba en los juegos de las otras islas
        del capítulo y, si tampoco, se dibuja como antes (marco armado aparte) y se marca con «armada: sí» */
@@ -165,7 +165,7 @@ function juzgar(dn, name, m, antes) {
     if (m.alto < 70) avisos.push(`usa solo ${m.alto} % del alto`);
     if (m.zona && m.resp && (m.resp > m.zona * 1.6 || m.zona > m.resp * 4)) avisos.push(`respuestas ${m.resp}px y contenido ${m.zona}px de alto: no se ven parejos`);
   }
-  // el dibujo se ve chico para el espacio que sobra (dueña: portada y «Arma el patrón» en tablet de pie)
+  // el dibujo se ve chico para el espacio que sobra (dueño: portada y «Arma el patrón» en tablet de pie)
   if (m.kind !== 'pantalla' && m.crece >= 1.6 && m.libre >= 30) avisos.push(`se ve chico: el dibujo podría crecer ×${m.crece} (sobra ${m.libre} % del alto)`);
   if (m.armada) avisos.push('dibujada fuera del juego (ningún juego del capítulo la usa con opciones)');
   if (m.kind === 'leccion' && m.alto < 55) avisos.push(`lección usa solo ${m.alto} % del alto`);

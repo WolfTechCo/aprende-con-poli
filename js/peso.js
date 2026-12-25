@@ -10,7 +10,7 @@
    Se enchufa al motor de los capítulos 3 a 6 (islas tipo 'num', NQ, NUMLESSON, NUMGAME, quizGame, runSteps) y se agrega al
    final del capítulo 6, como «Crea patrones» en el capítulo 4. Quien ya jugaba la ve con «¡Nuevo!» y no pierde nada.
    Siempre UNA sola respuesta correcta: solo se comparan cosas de pesos muy distintos (clases de peso).
-   Boceto aprobado por la dueña (01-12-2026): docs/pruebas-pantallas/boceto-peso.js (pesa A con asa, cosas con cara,
+   Boceto aprobado por el dueño (01-12-2026): docs/pruebas-pantallas/boceto-peso.js (pesa A con asa, cosas con cara,
    manos y balanza).
    ========================================================= */
 
@@ -27,7 +27,7 @@ const PE = (() => {
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="${PX.plata[3]}" stroke-width="3.4"/>`
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>`
     + gl(P(`M${x - 10} ${y - 22}H${x + 10}Q${x + 13} ${y - 22} ${x + 14} ${y - 18}L${x + 16} ${y - 4}Q${x + 16} ${y} ${x + 12} ${y}H${x - 12}Q${x - 16} ${y} ${x - 16} ${y - 4}L${x - 14} ${y - 18}Q${x - 13} ${y - 22} ${x - 10} ${y - 22}Z`), 'plata', 1.3)
-    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 4.5, 12.5, '1 kg', '#2b2d6e') + '</g>'; // texto oscuro y grande: se lee en la balanza (dueña, 01-12)
+    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 4.5, 12.5, '1 kg', '#2b2d6e') + '</g>'; // texto oscuro y grande: se lee en la balanza (dueño, 01-12)
   /* pila de n pesas (de 1 a 7): filas de 3 como máximo, la de abajo más larga; con 4, dos y dos */
   const pila = (cx, y, n) => { const rows = n <= 3 ? [n] : n === 4 ? [2, 2] : n <= 6 ? [3, n - 3] : [3, 3, n - 6]; let i = 0;
     return rows.map((k, r) => Array.from({ length: k }, (_, j) => pesa(cx + (j - (k - 1) / 2) * 30, y - r * 27, i++)).join('')).join(''); };
@@ -40,7 +40,7 @@ const PE = (() => {
       + gel(P(`M${cx - 40} ${H - 8}Q${cx - 40} ${H - 24} ${cx - 18} ${H - 24}H${cx + 18}Q${cx + 40} ${H - 24} ${cx + 40} ${H - 8}Z`), col, 1.4)
       + gel(R(cx - 7, py, 14, H - 24 - py, 6), col, 1.2);
     g += `<g transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${cx} ${py})">` + gel(R(cx - arm - 7, py - 6, 2 * arm + 14, 12, 6), col, 1.2) + arc(`M${cx - arm} ${py - 3}H${cx - 24}`, 1.6, .7) + '</g>'
-      + gel(C(cx, py, 12), 'amarillo', 1.2) + gel(C(cx, py, 4.4), 'naranja', 1) + arc(`M${cx - 7.5} ${py - 3}Q${cx - 6} ${py - 7} ${cx - 2} ${py - 8}`, 1.8, .8); // sin cara (dueña, 23-12: ahí no aporta, las cosas que se pesan ya tienen)
+      + gel(C(cx, py, 12), 'amarillo', 1.2) + gel(C(cx, py, 4.4), 'naranja', 1) + arc(`M${cx - 7.5} ${py - 3}Q${cx - 6} ${py - 7} ${cx - 2} ${py - 8}`, 1.8, .8); // sin cara (dueño, 23-12: ahí no aporta, las cosas que se pesan ya tienen)
     ends.forEach(([x, y], i) => {
       const by = y + 58;
       g += `<path d="M${x} ${y}L${x - 46} ${by - 2}M${x} ${y}L${x + 46} ${by - 2}" stroke="#8a8fb8" stroke-width="1.8"/>` + gel(C(x, y, 4), 'oscuro', .8)
@@ -108,7 +108,7 @@ const PE = (() => {
   };
   const art = k => k === 'nino' ? gx('una niña', 'un niño') : COSA[k][1], nom = k => k === 'nino' ? gx('niña', 'niño') : COSA[k][2];
   /* el color de las cosas del capítulo 5 (pelota, dulce) se sortea UNA vez por pregunta (nuevo()): así la pelota de la balanza
-     y la de la tarjeta son del mismo color (dueña, 01-12) */
+     y la de la tarjeta son del mismo color (dueño, 01-12) */
   let VI = 0; const nuevo = () => { VI = rnd(0, 7); };
   /* el dibujo de una cosa: { w, h, d } */
   const dib = k => { const t = COSA[k] ? COSA[k][0] : 'n'; // la mitad y el gajo solo están en O
@@ -117,12 +117,12 @@ const PE = (() => {
     return { w: 30, h: 30, d: () => `<g transform="translate(15 15)">${ITEM[k](VI)}</g>` }; };
   const one = (k, cls = 'mopt') => { const o = dib(k); return svg(o.w + 6, o.h + 6, `<g transform="translate(3 3)">${o.d()}</g>`, 'mob ' + cls); };
   /* a escala: todas en una caja de 100 × 100, del tamaño z. Se compara por SUPERFICIE (no por el lado más largo): así el bus,
-     largo y bajito, no queda más chico que la mochila, que es alta (dueña, 01-12). Lo que no cabe se achica a la caja */
+     largo y bajito, no queda más chico que la mochila, que es alta (dueño, 01-12). Lo que no cabe se achica a la caja */
   const escala = (k, cls = 'mopt', set = false) => { const o = dib(k), z = set ? { naranja: .9, mitad: .82, gajo: .5 }[k] : .3 + .7 * COSA[k][4];
     const s = Math.min(94 / o.w, 94 / o.h, 66 * z / Math.sqrt(o.w * o.h));
     return svg(100, 100, `<g transform="translate(${50 - o.w * s / 2} ${97 - o.h * s}) scale(${s.toFixed(3)})">${o.d()}</g>`, 'mob ' + cls); };
   /* tamaño de una cosa en la balanza o en la mano: cabe en una caja de ancho W y de alto según su tamaño (z). Antes se medía solo
-     por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueña, 01-12) */
+     por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueño, 01-12) */
   const escalaCaja = (k, W = 96) => { const o = dib(k), z = COSA[k] ? COSA[k][4] : .6; return Math.min(W / o.w, (30 + 52 * z) / o.h); };
   /* una cosa sobre el platillo (base en y) */
   const enPlato = k => (x, y) => { const o = dib(k), s = escalaCaja(k); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
@@ -130,7 +130,7 @@ const PE = (() => {
   const harinas = n => (x, y) => { const o = O.harina, s = 46 / o.h, w = o.w * s; return Array.from({ length: n }, (_, i) => `<g transform="translate(${x - n * w / 2 + i * w} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`).join(''); };
 
   /* ---------- las dos manos: una cosa en cada mano; la mano con lo más pesado baja ----------
-     Vistas DE LADO (dueña, 01-12): la palma estirada hacia arriba, los dedos juntos hacia el centro, el pulgar arriba cerca de la
+     Vistas DE LADO (dueño, 01-12): la palma estirada hacia arriba, los dedos juntos hacia el centro, el pulgar arriba cerca de la
      muñeca y el puño de la manga afuera; la cosa va apoyada encima de la palma. Una sola silueta. y = arriba de la palma */
   function mano(x, y, flip = false) {
     const d = 'M-50 26L-50 4Q-44 1 -38 0Q-37 -9 -30 -9Q-22 -9 -24 -1L22 -1Q34 -2 40 -6Q46 -9 47 -3Q47 4 40 7Q24 11 8 13Q-14 16 -26 20Q-38 24 -50 26Z';
@@ -189,7 +189,7 @@ function pesoFilaQ() {
     opts: shuffle(ks).map(k => pesOpt(k, k === right, say, mas ? 'Piensa: ¿cuál te costaría más levantar?' : 'Piensa: ¿cuál levantarías con un dedo?', PE.escala)) };
 }
 /* kilo: ¿pesa más o menos que 1 kg? Junto al paquete de harina de 1 kg (libro p258-259). La pregunta nombra la cosa y
-   compara con «que» (dueña, 01-12: antes decía solo «¿Más o menos de 1 kg?») */
+   compara con «que» (dueño, 01-12: antes decía solo «¿Más o menos de 1 kg?») */
 function pesoKgQ() {
   PE.nuevo();
   const mas = Math.random() < .5, k = pick(Object.keys(PE.COSA).filter(x => mas ? PE.COSA[x][3] >= 3 : PE.COSA[x][3] <= 2), 1)[0];

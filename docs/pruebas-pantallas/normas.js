@@ -6,8 +6,8 @@
      [letra]       letras de 12 px o más en las pantallas de los niños, también las de adentro de los dibujos (criterio nuestro:
                    ninguna norma da un número; ver poli-referencias/referencias/normas/normas.md)
      [fondo]       letras sin tarjeta detrás, medidas contra el fondo REAL: el punto más difícil de toda la franja por donde pasan las nubes y el sol.
-                   Basta con que se lea la letra (3 a 1) o que su sombra la separe del fondo. axe-core no ve esto (dueña, 25-12: «el borde verde se pierde»)
-     [título]      el mismo título dos veces en la pantalla (dueña, 25-12)
+                   Basta con que se lea la letra (3 a 1) o que su sombra la separe del fondo. axe-core no ve esto (dueño, 25-12: «el borde verde se pierde»)
+     [título]      el mismo título dos veces en la pantalla (dueño, 25-12)
      [WCAG …]      lo que encuentra axe-core: contraste de las letras (1.4.3), nombres para lectores de pantalla (4.1.2), etc.
    axe-core no se guarda en el repositorio: se baja solo la primera vez a capturas/normas (carpeta que no se sube). */
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');

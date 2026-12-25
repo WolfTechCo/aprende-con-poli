@@ -1,4 +1,4 @@
-/* Cosas de la vida real de los capítulos 1 y 2 en Gel (24-12; piloto aprobado por la dueña). Reemplaza los dibujos planos de OBJ y OBJ3 (js/app.js).
+/* Cosas de la vida real de los capítulos 1 y 2 en Gel (24-12; piloto aprobado por el dueño). Reemplaza los dibujos planos de OBJ y OBJ3 (js/app.js).
    Reglas: la figura que se enseña se ve exacta (de frente en 2D, en vista media en 3D), sin cara, y cada línea o color tiene un porqué. */
 (() => {
   const { PAL, DEFS, P, C, E, R, gel, arc, dot } = MG.KIT, S = g => DEFS + g, f1 = v => +v.toFixed(1);
@@ -225,7 +225,7 @@
     mobjeto1: () => `<g transform="translate(5 22)">${MD.LONG.lapiz(90)}</g>` + ['rosa', 'azul', 'naranja'].map((c, i) => { const d = 'M25 -5H6Q1.500 -5 1.500 0Q1.500 5 6 5H21Q25 5 25 2Q25 -1 21 -1H9'; return `<g transform="translate(${6 + i * 30} 66) scale(1.040 1.500)">${li(d, osc(c), 4.800)}${li(d, PAL[c][1], 2.600)}</g>`; }).join('') + li('M5 38V84M95 38V84', '#ff4d64', 2.200).replace('<path', '<path stroke-dasharray="1 5"'),
     mobjeto2: () => `<g transform="translate(3 14)">${MD.LONG.lapiz(94)}</g><g transform="translate(3 56)">${MD.LONG.lapiz(58)}</g>` + li('M3 6V92', '#ff4d64', 2.8).replace('<path', '<path stroke-dasharray="1 6"'),
     mcm1: () => `<g transform="translate(9 14)">${MD.LONG.lapiz(74)}</g>` + ro(2, 50, 96, 38, 7, 'amarillo') + li(Array.from({ length: 9 }, (_, i) => `M${10 + i * 10} 51.500V${i % 2 ? 60 : 66}`).join(''), osc('amarillo'), 2.4) + num(50, 83, 16, 'cm', '#6e4a00'),
-    /* la misma regla: chica para cm, la misma alargada para m (dueña, 25-12) */
+    /* la misma regla: chica para cm, la misma alargada para m (dueño, 25-12) */
     mcm2: () => { const re = (x, y, w, t, n) => ro(x, y, w, 36, 8, 'amarillo') + li(Array.from({ length: n }, (_, i) => `M${f1(x + w * (i + 1) / (n + 1))} ${y + 1.5}v${i % 2 ? 7 : 10}`).join(''), osc('amarillo'), 2.4) + num(x + w / 2, y + 30, 19, t, '#6e4a00'); return re(1, 8, 34, 'cm', 3) + re(1, 56, 98, 'm', 9); },
     mcm3: () => g('M2 14H90L80 29L90 44H2L12 29Z', 'rosa') + g('M2 56H60L50 71L60 86H2L12 71Z', 'azul') + arc('M12 21H70', 2.8, .7) + arc('M12 63H42', 2.8, .7) + hue(65, 56, 30, 30, 'rosa'),
     mpeso1: () => mini('mpeso', 0, 0, 1),

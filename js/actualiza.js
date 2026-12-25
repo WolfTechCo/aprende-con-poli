@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Actualizarse sola (dueña, 02-12-2026): al abrir, la app revisa por detrás si hay una versión nueva.
+   Actualizarse sola (dueño, 02-12-2026): al abrir, la app revisa por detrás si hay una versión nueva.
    - Si no hay (o no hay internet), sigue como si nada.
    - Si hay, se actualiza sola en un momento seguro: en la portada, el mapa o al entrar a una isla; nunca dentro de una
      lección, un juego, el Gran Desafío o el Repaso (espera a que el niño o la niña salga). Muestra «Actualizando Poli…»
@@ -13,7 +13,7 @@
    ========================================================= */
 const APP_VER = '3.17.3';
 const APP_FILES = ((document.querySelector('script[src*="js/app.js"]') || {}).src || '').match(/v=(\d+)/)?.[1] || '';
-let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por la dueña, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
+let ACT_ESTILO = 'A'; // aviso: 'A' tarjeta blanca (elegida por el dueño, 02-12) · 'B' sin tarjeta, sobre violeta · 'C' tarjeta de color
 const ACT = { reg: null, pend: false, yendo: false };
 const ACTKEY = 'poli-actualizado';
 /* lo que dice Poli después de actualizarse: algo entretenido, sorteado */
@@ -41,7 +41,7 @@ const actBuscar = () => ACT.reg ? ACT.reg.update().catch(() => { }) : Promise.re
 
 function actIniciar() {
   /* al recargar, el navegador no debe recordar el desplazamiento ni el zoom de antes (en Android la app quedaba agrandada y
-     corrida, con la franja de Poli fuera de la pantalla; dueña, 02-12): siempre parte desde arriba */
+     corrida, con la franja de Poli fuera de la pantalla; dueño, 02-12): siempre parte desde arriba */
   try { history.scrollRestoration = 'manual'; } catch (e) { }
   scrollTo(0, 0); document.scrollingElement && (document.scrollingElement.scrollTop = 0);
   /* después de recargar por una actualización: vuelve a la misma pantalla y Poli lo cuenta */
@@ -50,7 +50,7 @@ function actIniciar() {
   if (vuelta) setTimeout(() => {
     if (vuelta.name === 'island' && vuelta.id && FIG[vuelta.id] && root.cur) go('island', { id: vuelta.id });
     else if (vuelta.name === 'map' && root.cur && save.g && cur.name !== 'map') go('map');
-    poli.cheer(pick(ACT_FRASES, 1)[0]); // sin la versión: no le dice nada a un niño (dueña, 02-12); la versión queda en la portada y en el Rincón
+    poli.cheer(pick(ACT_FRASES, 1)[0]); // sin la versión: no le dice nada a un niño (dueño, 02-12); la versión queda en la portada y en el Rincón
   }, 400);
   if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
   let primera = !navigator.serviceWorker.controller; // la primera vez que se abre, el service worker se instala: no es una actualización
@@ -60,9 +60,9 @@ function actIniciar() {
 }
 /* cada vez que se cambia de pantalla, si hay una versión esperando y es un momento seguro, se aplica */
 { const goSinAct = go; go = function (name, params) { goSinAct(name, params); if (ACT.pend) setTimeout(actAplicar, 350); }; }
-/* la versión, chica y tenue, en un rincón de la portada (dueña, 02-12) */
+/* la versión, chica y tenue, en un rincón de la portada (dueño, 02-12) */
 { const vistaSinVer = viewWelcome; viewWelcome = function () { vistaSinVer(); const sc = $('#screen'); if (sc && !$('.vertag', sc)) sc.insertAdjacentHTML('beforeend', `<span class="vertag" aria-hidden="true">v${APP_VER}</span>`); }; }
-/* alto de la app = alto real de la pantalla, medido con JavaScript (dueña, 02-12: en la app instalada en Android, después de
+/* alto de la app = alto real de la pantalla, medido con JavaScript (dueño, 02-12: en la app instalada en Android, después de
    recargarse por una actualización, la app quedaba más alta que el teléfono y la franja de Poli se cortaba abajo; 100dvh
    no siempre se recalcula bien al recargar). Se mide al abrir, unos instantes después (cuando Android termina de acomodar
    sus barras) y cada vez que cambia el tamaño o se gira el teléfono */

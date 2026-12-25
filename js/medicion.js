@@ -36,7 +36,7 @@ const MD = (() => {
     let g = `<rect x="2" y="6" width="${W - 4}" height="${H - 4}" rx="18" fill="${PAL[col][3]}" opacity=".35"/>` + gel(R(2, 2, W - 4, H - 4, 18), 'blanco', 1.6);
     if (title) g += gel(R(2, 2, W - 4, HEAD, 18), col, 1.6) + `<rect x="3" y="${HEAD - 14}" width="${W - 6}" height="14" fill="url(#kg-${col})"/>`
       + T(W / 2, 44, 23, cap(MESES[m]), '#fff', `stroke="${PAL[col][3]}" stroke-width="3" paint-order="stroke"`)
-      + `<g transform="translate(${W / 2} 15)">${face(0, 1.5)}</g>` // la cara, sobre el nombre del mes (dueña, 23-12)
+      + `<g transform="translate(${W / 2} 15)">${face(0, 1.5)}</g>` // la cara, sobre el nombre del mes (dueño, 23-12)
       + arc(`M16 14Q24 8 40 8`, 2.4, .7)
       + [W * .3, W * .7].map(x => `<rect x="${x - 4}" y="-5" width="8" height="16" rx="4" fill="url(#kg-oscuro)" stroke="${PAL.oscuro[3]}" stroke-width="1"/>`).join('');
     g += ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l, i) => `<g class="cw" data-w="${i}"><rect x="${PX + i * CW + 3}" y="${HEAD + 4}" width="${CW - 6}" height="22" rx="8" fill="transparent"/>${T(PX + i * CW + CW / 2, HEAD + 20, 15, l, i === 6 ? PAL.rojo[2] : PAL[col][3])}</g>`).join('');
@@ -81,9 +81,9 @@ const MD = (() => {
     return svg(W, H + 34, g, 'clk' + (small ? ' clks' : ''), 0, -32);
   }
 
-  /* ---------- reloj de agujas (despertador; dueña, 23-12) ----------
+  /* ---------- reloj de agujas (despertador; dueño, 23-12) ----------
      La cara va en el botón que apaga la alarma (idea suya: tiene un lugar natural y se aprieta: ver «.btnal» al final del archivo).
-     Proporción medida en relojes reales y animados (dueña, 23-12): campanas grandes (35 %) y botón chico (25 %, algo más que el
+     Proporción medida en relojes reales y animados (dueño, 23-12): campanas grandes (35 %) y botón chico (25 %, algo más que el
      real para que la cara se vea en celular).
      Aguja corta (horario) siempre morada y larga (minutero) naranja, iguales a cuando Poli las nombra (.nc2 y .nc1). En y media el
      horario queda entre dos números, como en un reloj de verdad.
@@ -111,14 +111,14 @@ const MD = (() => {
 
   /* ---------- objetos largos (para medir): centrados en el largo L (en unidades del dibujo), alto ~ 24 ---------- */
   const LONG = {
-    /* lápiz (dueña, 02-12): de lado, con las caras del hexágono (3 franjas), la virola metálica y la goma vista de un solo lado */
+    /* lápiz (dueño, 02-12): de lado, con las caras del hexágono (3 franjas), la virola metálica y la goma vista de un solo lado */
     lapiz: L => { const b = L - 18;
       return gel(P('M3 -7H11V7H3Q0 7 0 4V-4Q0 -7 3 -7Z'), 'rosa', 1.1) + gel(R(10, -7.5, 7, 15, 1), 'blanco', 1) + `<path d="M12.6 -7.5V7.5M14.6 -7.5V7.5" stroke="#8f97b8" stroke-width=".7"/>`
         + `<path d="M17 -7.5H${b}V7.5H17Z" fill="url(#kg-amarillo)" stroke="${PAL.amarillo[3]}" stroke-width="1.1"/><path d="M17 -2.5H${b}V2.5H17Z" fill="#ffe27a"/><path d="M17 2.5H${b}V7.5H17Z" fill="${PAL.amarillo[2]}" opacity=".55"/>`
         + `<path d="M${b} -7.5L${L} 0L${b} 7.5Z" fill="url(#kg-crema)" stroke="${PAL.crema[3]}" stroke-width="1"/><path d="M${L - 6} -2.1L${L} 0L${L - 6} 2.1Z" fill="#3a3248"/>`
         + arc(`M21 -5.6H${b - 6}`, 1.3, .8) + `<g transform="translate(${(17 + b) / 2} 0)">${face(0, .95, { sep: 3.6 })}</g>`; },
     cuncuna: (L, c = 'verde') => { const n = Math.max(4, Math.round(L / 11.5)), H = 12.5, s = (L - H - 7.5) / (n - 1), hx = L - H, on = i => Math.sin(i * .95) * 2.6; // de lado: patitas, cuerpo por partes y la cabeza grande adelante
-      return /* guía de la dueña (25-12): el cuerpo sube y baja en onda, cada parte muerde a la siguiente y las patitas son gotas cortas */ Array.from({ length: n - 1 }, (_, i) => gel(E(7.5 + i * s, on(i) + 8, 2.2, 2.8), c, .9)).join('') + Array.from({ length: n - 1 }, (_, i) => gel(C(7.5 + i * s, on(i), 7.3), i % 2 && c === 'verde' ? 'hoja' : c, 1.1) + arc(`M${3.6 + i * s} ${on(i) - 2.6}Q${4.8 + i * s} ${on(i) - 5} ${7.6 + i * s} ${on(i) - 5.2}`, 1, .6)).join('')
+      return /* guía del dueño (25-12): el cuerpo sube y baja en onda, cada parte muerde a la siguiente y las patitas son gotas cortas */ Array.from({ length: n - 1 }, (_, i) => gel(E(7.5 + i * s, on(i) + 8, 2.2, 2.8), c, .9)).join('') + Array.from({ length: n - 1 }, (_, i) => gel(C(7.5 + i * s, on(i), 7.3), i % 2 && c === 'verde' ? 'hoja' : c, 1.1) + arc(`M${3.6 + i * s} ${on(i) - 2.6}Q${4.8 + i * s} ${on(i) - 5} ${7.6 + i * s} ${on(i) - 5.2}`, 1, .6)).join('')
         + `<path d="M${hx - 3} -9Q${hx - 5} -14 ${hx - 7} -15M${hx + 4} -9Q${hx + 5} -14 ${hx + 7} -15" fill="none" stroke="#2a7414" stroke-width="1.5" stroke-linecap="round"/><circle cx="${hx - 7}" cy="-15.4" r="1.9" fill="#ff8cbf"/><circle cx="${hx + 7}" cy="-15.4" r="1.9" fill="#ff8cbf"/>` + gel(P(`M${hx - 11.800} -.5Q${hx - 11.800} -11.800 ${hx} -11.800Q${L - .8} -11.200 ${L - .6} -.500Q${L - 1.200} 10.600 ${hx} 10.600Q${hx - 11.500} 10.600 ${hx - 11.800} -.5Z`), c, 1.2) + arc(`M${hx - 7} -4Q${hx - 5.500} -7.600 ${hx - 1.500} -8.200`, 1.4, .8) + MG.perfil(hx + 2.6, -1.4, 1.2, 1, 4.6, 4.8); },
     /* cinta de tela con puntas en V, igual a la de las dos cintas (antes parecía una barra; 24-12) */
     cinta: (L, c = 'rosa') => { const d = `M0 -7.5H${L}L${L - 6} 0L${L} 7.5H0L6 0Z`; return P(d)(`fill="${PAL[c][1]}" stroke="${PAL[c][3]}" stroke-width="1.2" stroke-linejoin="round"`)
@@ -138,7 +138,7 @@ const MD = (() => {
     pincel: (L, c = 'lila') => { const a = L * .6, b = a + Math.min(20, L * .14); // mango que se angosta atrás, virola de metal con sus dos marcas y cerdas con pintura
       return gel(P(`M4 -2.6Q${L * .3} -7 ${a} -4.4V4.4Q${L * .3} 7 4 2.6Q0 0 4 -2.6Z`), c, 1.1) + gel(P(`M${a} -5L${b} -6.4V6.4L${a} 5Z`), 'blanco', 1.1) + `<path d="M${a + (b - a) * .35} -5.4V5.4M${a + (b - a) * .65} -5.900V5.900" stroke="#8f97b8" stroke-width=".9"/>`
         + gel(P(`M${b} -6.600Q${(b + L) / 2} -9.500 ${L} 0Q${(b + L) / 2} 9.500 ${b} 6.600Z`), 'cafe', 1.1) + gel(P(`M${b + (L - b) * .42} -7.400Q${b + (L - b) * .8} -5.600 ${L} 0Q${b + (L - b) * .8} 5.600 ${b + (L - b) * .42} 7.400Q${b + (L - b) * .56} 3.500 ${b + (L - b) * .46} 0Q${b + (L - b) * .58} -3.500 ${b + (L - b) * .42} -7.400Z`), 'rojo', .9) + arc(`M10 -2.400Q${L * .28} -4.800 ${a - 8} -2.800`, 1.200, .6) + `<g transform="translate(${L * .33} .2)">${face(0, .74, { sep: 3 })}</g>`; },
-    /* serpiente: UNA sola pieza (dueña, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
+    /* serpiente: UNA sola pieza (dueño, 30-11): el contorno sigue el cuerpo ondulado, nace fino en la cola, engorda y se
        ensancha suave en la cabeza, como las mascotas. Se calcula punto a punto a lo largo de la línea del centro. */
     serpiente: (L, c = 'menta') => { const HL = Math.min(26, L * .3), BL = L - HL, A = 5, lam = Math.max(34, BL / Math.max(1.5, Math.round(BL / 40))), WB = 9.5, WH = 17;
       const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
@@ -148,7 +148,7 @@ const MD = (() => {
       const N = 160, top = [], bot = [];
       for (let k = 0; k <= N; k++) { const x = L * (1 - Math.cos(Math.PI * k / N)) / 2 * .25 + L * k / N * .75, /* más puntos en la cola y la cabeza */ d = .5, sl = (cy(x + d) - cy(x - d)) / (2 * d), nl = Math.hypot(1, sl), nx = -sl / nl, ny = 1 / nl, h = half(x), y = cy(x);
         top.push([x - nx * h, y - ny * h]); bot.push([x + nx * h, y + ny * h]); }
-      /* contorno con curvas suaves (Catmull-Rom → Bézier), no con tramos rectos: la cabeza se veía con líneas rectas (dueña, 30-11) */
+      /* contorno con curvas suaves (Catmull-Rom → Bézier), no con tramos rectos: la cabeza se veía con líneas rectas (dueño, 30-11) */
       const ring = [...top, ...bot.reverse()], n2 = ring.length, f = ([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`;
       let body = `M${f(ring[0])}`;
       for (let k = 0; k < n2; k++) { const p0 = ring[(k - 1 + n2) % n2], p1 = ring[k], p2 = ring[(k + 1) % n2], p3 = ring[(k + 2) % n2];
@@ -157,7 +157,7 @@ const MD = (() => {
       const spots = Array.from({ length: Math.floor(BL / 16) }, (_, k) => { const x = 14 + k * 16; return x < BL - 6 ? `<ellipse cx="${x}" cy="${(cy(x) - 1).toFixed(1)}" rx="3" ry="1.8" fill="${PAL[c][0]}" opacity=".8"/>` : ''; }).join('');
       return gel(P(body), c, 1.2) + spots + arc(`M${BL + 3} ${-WH / 2 + 3.4}Q${L - HL * .45} ${-WH / 2 + .8} ${L - 4} ${-WH / 2 + 4.4}`, 1.4, .8)
         + MG.perfil(L - HL * .5, -1.6, .95, 1, 6.4, 4.4); },
-    /* chocolate (dueña, 01-12: «que se reconozca al tiro»): la tableta café con sus cuadritos en relieve (borde claro arriba
+    /* chocolate (dueño, 01-12: «que se reconozca al tiro»): la tableta café con sus cuadritos en relieve (borde claro arriba
        y oscuro abajo), una mordida en la punta, el papel plateado arrugado que asoma y el envoltorio rojo abierto con su
        franja dorada. La mordida es una máscara: se ve el fondo, sea cual sea */
     chocolate: L => { const W0 = L - Math.min(L * .4, 44), H = 11, n = Math.max(2, Math.round((W0 - 4) / 11)), s = (W0 - 4) / n, id = `mo-mord-${Math.round(L)}`;
@@ -197,7 +197,7 @@ const MD = (() => {
     return svg(W, Y + 52, g, 'rul');
   }
 
-  /* ---------- dos cintas sobre la regla (cierre de Medición; dueña, 24-12) ----------
+  /* ---------- dos cintas sobre la regla (cierre de Medición; dueño, 24-12) ----------
      a y b: [largo, color]. Cada una con su raya hasta la regla. sobra: marca lo que la larga mide de más · junta: una a continuación de la otra */
   function cintas(a, b, { sobra = '', junta = false } = {}) {
     const [la, ca] = a, [lb, cb] = b, n = junta ? la + lb + 1 : Math.max(la, lb) + 2, U = junta ? 22 : 34, W = n * U + (n > 9 ? 56 : 50), X = 14, H = junta ? 62 : 122, V = H + 58;
@@ -307,7 +307,7 @@ function nOpts(right, cands, say, hint, max = 100) {
   for (const v of [...shuffle(cands), right + 1, right - 1, right + 2, right - 2]) if (v !== right && v > 0 && v <= max && !w.includes(v) && w.length < 2) w.push(v);
   return shuffle([right, ...w]).map(v => ({ html: v, ok: v === right, say, hint }));
 }
-/* pistas que se ven y respuestas que aparecen en el dibujo (dueña, 30-11): iluminar una columna del calendario, cambiar el
+/* pistas que se ven y respuestas que aparecen en el dibujo (dueño, 30-11): iluminar una columna del calendario, cambiar el
    dibujo por uno con la respuesta puesta, y las preguntas que se responden tocando el calendario o la lista de meses */
 const colHl = w => body => { $$('.hl', body).forEach(e => e.classList.toggle('hl', false)); $$(`svg.cal [data-w="${w}"]`, body).forEach(e => e.classList.add('hl')); };
 const swapSvg = (sel, html) => body => { const v = $(sel, body); if (v) v.outerHTML = html; };
@@ -348,7 +348,7 @@ function calQ(type) {
     opts: shuffle([n, ...pick([28, 29, 30, 31].filter(v => v !== n && !(v === 29 && n === 28) && !(v === 28 && n === 29)), 2)])
       .map(v => ({ html: v, ok: v === n, say: `¡Sí! ${cap(MES[m])} tiene ${n} días.`, hint: 'Mira el último número del mes.' })) };
 }
-/* los 12 meses: número y nombre (así no hay que saberse el número de cada mes; dueña, 30-11).
+/* los 12 meses: número y nombre (así no hay que saberse el número de cada mes; dueño, 30-11).
    mk: el mes de la pregunta (pintado) · got: el mes encontrado (verde) · cada mes se puede tocar (data-m) */
 function monthsStrip(mk, { got = -1, done = 0, dim = false } = {}) {
   const NC = innerWidth > innerHeight ? 4 : 3, CWm = 80, CHm = 46, W = NC * CWm + 8, H = (12 / NC) * CHm + 8; // de pie: 3 columnas (más grande)
@@ -473,7 +473,7 @@ function tiempoQ(type) {
     return { prompt: `¿Qué hora es ${txt}?`, voice: `El reloj marca ${horaW(h, mi)}. ¿Qué hora es ${txt}?`, cls: 'txt', shape: shp(Math.random() < .5 && col !== 'amarillo' ? MD.ana(h, mi, { col }) : MD.clock(h, mi, { col })),
       opts: tOpts(dt(rh, rm), wr.map(([a, b]) => dt(a, b)), `¡Sí! ${cap(txt)} ${rh === 1 ? 'es' : 'son'} ${horaW(rh, rm)}.`, d === 30 || d === -30 ? `Media hora son 30 minutos. Mira el reloj y ${d > 0 ? 'avanza' : 'retrocede'} media hora.` : `${d > 0 ? 'Avanza' : 'Retrocede'} ${durF(Math.abs(d))} desde ${horaW(h, mi)}.`), hintFx: pulse('svg.clk .scrt') };
   }
-  /* hacia atrás, siempre con un cuento que da el motivo (dueña, 24-12: «se lee mejor la nueva que la actual») */
+  /* hacia atrás, siempre con un cuento que da el motivo (dueño, 24-12: «se lee mejor la nueva que la actual») */
   if (type === 'atras') {
     const [q, fin, dur, ini] = pick([['El bus', 'llegó', 'demoró', 'partió'], ['El tren', 'llegó', 'demoró', 'partió'], ['La película', 'terminó', 'duró', 'empezó'], ['El partido', 'terminó', 'duró', 'empezó'], ['El cumpleaños', 'terminó', 'duró', 'empezó']], 1)[0];
     const h = rnd(1, 12), mi = pick([0, 30], 1)[0], d = pick([60, 120, 180], 1)[0], [rh, rm] = addMin(h, mi, -d), cc = pick(CCOL.filter(c => c !== 'amarillo'), 1)[0], A = h === 1 ? 'la' : 'las';
@@ -498,7 +498,7 @@ function tiempoQ(type) {
     opts: tOpts(dt(eh, em), wr.map(([a, b]) => dt(a, b)), `¡Sí! Termina a ${horaW(eh, em)}.`, `Suma ${durF(d)} a ${h === 1 ? 'la' : 'las'} ${hora(h, mi)}.`) };
 }
 
-/* cada dibujo con su etiqueta debajo; la conclusión va aparte, en una línea propia (dueña, 02-12) */
+/* cada dibujo con su etiqueta debajo; la conclusión va aparte, en una línea propia (dueño, 02-12) */
 /* ---------- estimar, «¿Quién tiene razón?» y las dos cintas (24-12) ----------
    Se ve SOLO lo que se mide, con una línea punteada en la parte que se mide (MO.cota) */
 const EST = { puerta: [2, 'm'], cama: [2, 'm'], pizarra: [3, 'm'], arbol: [5, 'm'], bus: [10, 'm'], lapiz: [15, 'cm'], cuchara: [15, 'cm'], zapato: [20, 'cm'], platano: [20, 'cm'], cuaderno: [30, 'cm'], goma: [5, 'cm'] };
@@ -550,7 +550,7 @@ function objetoQ(type) {
       shape: `<div class="nshape mcomp">${MD.measure(k1, a, u, { u: 26 })}${MD.measure(k2, b, u, { u: 26, cc: 'rosa' })}</div>`,
       opts: [k1, k2].map(x => ({ html: cap(MD.LONG_NAME[x][1]), ok: x === big, say: `¡Sí! ${cap(MD.LONG_NAME[big][0])} mide ${Math.max(a, b)} ${uN} y ${MD.LONG_NAME[big === k1 ? k2 : k1][0]}, ${Math.min(a, b)}.`, hint: `Cuenta ${u === 'goma' ? 'las' : 'los'} ${uN} de cada uno. Más ${uN}, más largo.` })) };
   }
-  /* unidad: medir con otra unidad, en los dos sentidos (dueña 30-11, B8): con algo más chico salen MÁS veces y con algo más
+  /* unidad: medir con otra unidad, en los dos sentidos (dueño 30-11, B8): con algo más chico salen MÁS veces y con algo más
      grande salen MENOS. Abajo se ven las dos unidades juntas (1 grande = 2 o 3 chicas), para no depender de la memoria */
   return unidadQ(k);
 }
@@ -570,7 +570,7 @@ function unidadQ(k, haciaMenos = Math.random() < .5) {
 
 /* ---------- isla 6: centímetros y metros ---------- */
 /* modo de las escenas de cm y m (MO.escena): 'C' (la cosa sola) desde el 02-12; 'A' y 'B' quedan para comparar */
-let MO_MODO = 'C'; // dueña, 02-12: «¿Con qué medirías…?» va sin regla ni niño, con el dibujo solo y bien definido
+let MO_MODO = 'C'; // dueño, 02-12: «¿Con qué medirías…?» va sin regla ni niño, con el dibujo solo y bien definido
 function cmQ(type) {
   const k = pick(MD.LONG_K, 1)[0], [art] = MD.LONG_NAME[k];
   if (type === 'regla' || type === 'trampa') {
@@ -782,7 +782,7 @@ NUMGAME.mobjeto = {
 NUMGAME.mcm = {
   g1: F => quizGame(F, 'g1', bag([NQ.cm_regla, NQ.cm_trampa, NQ.cm_rep, NQ.cm_regla]), '¡Mediste con la regla!'),
   g2: F => quizGame(F, 'g2', bag([NQ.cm_um, NQ.cm_metro, NQ.cm_salto, NQ.cm_estima, NQ.cm_aprox]), '¡Ya sabes cuándo usar cm y m!'),
-  /* cierre (dueña, 24-12): un problema con las mismas dos cintas en tres pasos, y lo demás de la isla aplicado */
+  /* cierre (dueño, 24-12): un problema con las mismas dos cintas en tres pasos, y lo demás de la isla aplicado */
   g3: F => { const P = cintasNuevas(); quizGame(F, 'g3', [...[['larga', 'cm_clar'], ['mas', 'cm_cmas'], ['juntas', 'cm_cjun']].map(([t, k]) => Object.assign(() => cintaQ(t, P), { otra: NQ[k] })), NQ.cm_razon, NQ.cm_aprox], '¡Resolviste todos los problemas!'); },
 };
 
@@ -839,7 +839,7 @@ function stepTapWeek(b, ctx) {
   });
   bind();
 }
-/* tocar los 12 meses en orden: Poli dice cada uno y al final muestra en qué mes estamos (dueña, 30-11) */
+/* tocar los 12 meses en orden: Poli dice cada uno y al final muestra en qué mes estamos (dueño, 30-11) */
 function stepTapMonths(b, ctx, now) {
   b.innerHTML = `<div class="col">${monthsStrip(-1)}<div class="counter"><b class="cnt">0</b> meses</div></div>`;
   let c = 0;
@@ -848,7 +848,7 @@ function stepTapMonths(b, ctx, now) {
     if (i > c) { sfx.bad(); g.classList.remove('bad'); void g.getBoundingClientRect(); g.classList.add('bad'); poli.oops(`Toca primero ${MES[c]}, el mes ${c + 1}.`); return; }
     c++; $('.cnt', b).textContent = c; sfx.tap(c % 8); speak(cap(MES[i]));
     $('svg.mstrip', b).outerHTML = monthsStrip(-1, { done: c }); bind();
-    /* pausa: primero se celebra que son 12 y, un momento después, aparece el marco del mes en que estamos (dueña, 30-11: era muy rápido) */
+    /* pausa: primero se celebra que son 12 y, un momento después, aparece el marco del mes en que estamos (dueño, 30-11: era muy rápido) */
     if (c === 12) setTimeout(() => { if (!b.isConnected) return;
       $('.counter', b).classList.add('full'); sfx.ok(); poli.cheer('¡Muy bien! Un año tiene 12 meses.');
       setTimeout(() => { if (!b.isConnected) return;
@@ -921,7 +921,7 @@ NUMLESSON.mfecha = F => {
 };
 const relojL = (t, dib, abajo) => `<div class="col reloj"><h2>${t}</h2>${dib}${abajo}</div>`;
 NUMLESSON.mreloj = F => runSteps([
-  /* una idea por pantalla (dueña, 23-12): aguja corta, aguja larga, en punto, y media, y los dos relojes con la misma hora */
+  /* una idea por pantalla (dueño, 23-12): aguja corta, aguja larga, en punto, y media, y los dos relojes con la misma hora */
   { gate: true, say: '', render: (b, c) => { b.innerHTML = relojL('La aguja corta', MD.ana(3, 0, { sin: 'm' }), '<span class="etq nc2">Horario</span>');
     miraAqui(b, [{ el: '.agh', label: 'horario', say: 'Este es un reloj de agujas. La aguja corta dice la hora: tócala.', ok: 'Se llama {2|horario}. Aquí apunta al 3: son las 3.' }], { done: () => { $('.etq', b)?.classList.add('on'); c.unlock(); } }); } },
   { gate: true, say: '', render: (b, c) => { b.innerHTML = relojL('La aguja larga', MD.ana(3, 0, { sin: 'h' }), '<span class="etq nc1">Minutero</span>');
@@ -1009,7 +1009,7 @@ NUMLESSON.mcm = F => {
 };
 const mBig6 = (html, sub) => `<div class="col"><div class="mbig">${html}</div>${sub ? `<span class="sub">${sub}</span>` : ''}</div>`;
 
-/* el botón del despertador se aprieta: baja, suenan las campanas y no cuenta como respuesta (dueña, 23-12: que tenga una forma que se
+/* el botón del despertador se aprieta: baja, suenan las campanas y no cuenta como respuesta (dueño, 23-12: que tenga una forma que se
    apriete). Dentro de una tarjeta de respuesta no hace nada: ahí el toque elige */
 document.addEventListener('click', e => { const b = e.target.closest?.('.btnal'); if (!b || b.closest('.opt')) return;
   const s = b.closest('svg'); s.classList.remove('riing'); void s.getBoundingClientRect(); s.classList.add('riing'); [0, 90, 180, 270].forEach((t, i) => setTimeout(() => sfx.tap(5 + i % 2 * 2), t)); });

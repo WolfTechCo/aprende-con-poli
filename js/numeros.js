@@ -316,7 +316,7 @@ function islandNum(F) {
 /* ---------- motor de juegos ---------- */
 function viewGame() { const F = FIG[cur.id]; NUMGAME[F.id][cur.k](F); }
 const progressBar = (n, i, res = []) => `<div class="progress">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? (res[k] === false ? 'meh' : 'ok') : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
-/* ---------- pantalla final, la misma en todos los capítulos (idea de la dueña, 30-11 y 24-12) ----------
+/* ---------- pantalla final, la misma en todos los capítulos (idea del dueño, 30-11 y 24-12) ----------
    F: isla · sub: el mensaje · res: aciertos a la primera · otra: jugar otra vez · prac: practicar lo que costó (solo si hubo errores).
    Un botón grande con lo que más conviene y dos chicos; sin errores, el grande es volver a la isla */
 const ICO_FIN = {
@@ -674,7 +674,7 @@ function lessonSecu(F) {
     doneStep(F.id, '¡Lección completa!', 'Descubre la regla y encuentra el que sigue', `¡Lo lograste, ${save.name}! Ya sabes descubrir la regla de una secuencia.`),
   ], () => go('island', { id: F.id }), F.d);
 }
-/* locomotora en Gel, amistosa: la cara va adelante y la defensa sigue la curva de la caldera (dueña, 24-12: «debería ir más apegado a la figura curva») */
+/* locomotora en Gel, amistosa: la cara va adelante y la defensa sigue la curva de la caldera (dueño, 24-12: «debería ir más apegado a la figura curva») */
 const locoSvg = () => { const { DEFS, P, C, R, gel, arc } = MG.KIT; return `<svg viewBox="0 0 100 82" class="loco">${DEFS}<circle cx="20" cy="8" r="6" fill="#fff" opacity=".9"/><circle cx="10" cy="4" r="3.600" fill="#fff" opacity=".7"/>`
   + gel(P('M15 34L17 18H27L29 34Z'), 'oscuro', 1.8) + gel(R(13, 14, 18, 6, 3), 'oscuro', 1.8) + gel(P('M8 50Q0 58 1 69H20V52Z'), 'amarillo', 1.8) + '<path d="M7 57V68M13 54V68" stroke="#a87200" stroke-width="1.400" stroke-linecap="round"/>' + gel(P('M18 30H64V63H18Q6 62 6 46.500Q6 31 18 30Z'), 'rojo', 2.2) + '<path d="M40 31V62M50 31V62" stroke="#9c1532" stroke-width="1.600" opacity=".45"/>' + arc('M12 40Q14 34.500 21 34H36', 2.2, .8)
   + gel(R(56, 12, 36, 51, 6), 'lila', 2.2) + gel(R(51, 5, 46, 10, 5), 'lila', 2.2) + gel(R(64, 21, 20, 16, 4), 'agua', 1.8) + arc('M69 32L74 26', 2, .9) + MG.perfil(18, 44, 1.9, -1, 4.4, 4.600) + [24, 50, 78].map(x => gel(C(x, 67, 11), 'oscuro', 2) + gel(C(x, 67, 5.400), 'blanco', 1.400)).join('') + '</svg>'; };

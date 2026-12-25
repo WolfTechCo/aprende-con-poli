@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
         else if (new Set(hs.map(String)).size !== hs.length) prob = 'repetidas';
         else if (q.opts.length !== 3 && !(twoOk.has(k) && q.opts.length === 2)) prob = 'opciones=' + q.opts.length;
         else if (/undefined|NaN/.test(txt(q.prompt) + (q.voice || '') + hs.map(txt).join('') + (q.shape || ''))) prob = 'undefined';
-        /* se muestra solo lo que se pregunta (dueña, 02-12 y 24-12): una niña o un metro al lado son otras medidas y confunden */
+        /* se muestra solo lo que se pregunta (dueño, 02-12 y 24-12): una niña o un metro al lado son otras medidas y confunden */
         else if (/mo-(nino|metro)\b/.test((q.shape || '') + hs.join(''))) prob = 'otra medida al lado (niña o metro)';
         else if (nums.some(v => !Number.isInteger(v) || v <= 0 || v > 100)) prob = 'numero fuera ' + nums;
         else if (/[·]/.test((q.voice || '') + q.opts.map(o => (o.say || '') + (o.hint || '')).join(''))) prob = 'voz con punto';

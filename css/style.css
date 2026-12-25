@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{font-family:var(--font);color:var(--ink);background:var(--sky1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y} /* sin zoom con los dedos ni doble toque: la app ya calza en la pantalla y al recargar Android recordaba el zoom (dueña, 02-12) */
+body{font-family:var(--font);color:var(--ink);background:var(--sky1);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y} /* sin zoom con los dedos ni doble toque: la app ya calza en la pantalla y al recargar Android recordaba el zoom (dueño, 02-12) */
 button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
 svg{display:block}
 
@@ -111,7 +111,7 @@ svg{display:block}
   text-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}
 .btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 1px 0 var(--bd)}
 .btn:disabled{filter:grayscale(.9) brightness(1.1);opacity:.6;cursor:default}
-/* un color por significado (dueña, 24-12): morado = avanzar · blanco (ghost) = secundario · rojo suave (danger) = borrar.
+/* un color por significado (dueño, 24-12): morado = avanzar · blanco (ghost) = secundario · rojo suave (danger) = borrar.
    El verde queda para «correcto» y el dorado para premios: no se usan en botones */
 .btn.ghost{--b:#fff;--bd:#c7c9f0;color:var(--violet-d);text-shadow:none}
 #action:not(:disabled):not([hidden]){animation:nudge 1.8s ease-in-out infinite}
@@ -191,7 +191,7 @@ svg{display:block}
 .welcome .field:has(.gq){flex-direction:column}
 .welcome h2{margin:0;font-size:clamp(38px,7vw,76px);line-height:.95;font-weight:800;color:#fff;
   text-shadow:0 5px 0 var(--violet-d),0 10px 0 rgba(90,63,224,.35),0 18px 26px rgba(43,45,110,.3)}
-/* portada A2 (dueña, 01-12): menos colores; una sola línea bajo el título, blanca y suave (antes: cinta amarilla + cinta blanca) */
+/* portada A2 (dueño, 01-12): menos colores; una sola línea bajo el título, blanca y suave (antes: cinta amarilla + cinta blanca) */
 .welcome .tagline{display:inline-block;background:rgba(255,255,255,.82);color:var(--violet-d);font-weight:800;font-size:clamp(15px,2vw,22px);
   padding:3px 20px;border-radius:99px;margin:4px 0 2px}
 .welcome p{margin:0 0 6px;font-size:clamp(17px,2.2vw,24px);font-weight:600;color:var(--ink)}
@@ -1720,7 +1720,7 @@ svg.cal .cd.bad .cbg{fill:#ffd0d8}
 svg.cal .hl .cbg,svg.cal .cw.hl rect{fill:#fff3b0}
 svg.cal .hl{animation:hlpulse 1.2s ease-in-out 2}
 @keyframes hlpulse{50%{opacity:.55}}
-/* lo encontrado: un marco verde que se dibuja despacio alrededor (no un cuadro que aparece de golpe; dueña, 30-11) */
+/* lo encontrado: un marco verde que se dibuja despacio alrededor (no un cuadro que aparece de golpe; dueño, 30-11) */
 svg .gfr{stroke-dasharray:100;stroke-dashoffset:100;animation:gfr 1.1s ease-out .15s forwards}
 @keyframes gfr{to{stroke-dashoffset:0}}
 svg.cal .cd.got .cbg{animation:gfill 1.1s ease-out}
@@ -1813,7 +1813,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 #app.stage .stepbody .mbig.mcm{font-size:clamp(24px,min(7cqh,8cqw),60px);line-height:1.1}
 @container (orientation:portrait){#app.stage .stepbody .mmet{flex-direction:column} #app.stage .stepbody .mmet .panel svg.escR.mg{--H:36cqh;--mw:80cqw}}
 
-/* etiquetas bajo cada dibujo y conclusión aparte (dueña, 02-12) */
+/* etiquetas bajo cada dibujo y conclusión aparte (dueño, 02-12) */
 .mlab{display:flex;flex-direction:column;align-items:center;gap:2px}
 .mcap.mconc{background:#fff6c8;box-shadow:0 3px 0 #f0d070}
 /* fecha en palabras: tiene su lugar desde el comienzo y aparece despacio */
@@ -1852,10 +1852,10 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .actB .actpoli,.actC .actpoli{background:radial-gradient(circle at 50% 54%,rgba(255,255,255,.95) 0 50%,rgba(255,255,255,0) 51%);border-radius:50%;padding:6%}
 #screen:has(.vertag){position:relative}
 .vertag{position:absolute;right:10px;bottom:6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--ink);opacity:.35;pointer-events:none;z-index:3}
-.home p.who{margin:0;background:var(--violet);color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))} /* «¿Quién va a jugar?» en un banderín morado: se nota sobre el cielo (dueña, 01-12; antes blanco con sombra, se perdía) */
+.home p.who{margin:0;background:var(--violet);color:#fff;font-weight:800;font-size:clamp(15px,min(2.4vw,3.4vh),28px);padding:.12em 1.5em;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);filter:drop-shadow(0 4px 0 var(--violet-d))} /* «¿Quién va a jugar?» en un banderín morado: se nota sobre el cielo (dueño, 01-12; antes blanco con sombra, se perdía) */
 #app{height:var(--appH,100dvh)} /* alto medido en js/actualiza.js (en Android, al recargar, 100dvh a veces quedaba más alto que la pantalla) */
 
-/* portada en tablet de pie (dueña, 01-12: se veía muy chica): Poli, título, banderín y tarjetas crecen para llenar el alto */
+/* portada en tablet de pie (dueño, 01-12: se veía muy chica): Poli, título, banderín y tarjetas crecen para llenar el alto */
 @media (min-width:600px) and (min-height:900px) and (orientation:portrait){
   .hero{width:min(35vh,72vw,520px)}
   .welcome h2{font-size:clamp(50px,min(10vw,7.2vh),96px)}
@@ -1875,7 +1875,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   .kid small{font-size:17px}
 }
 
-/* ---------- capítulo 4 (Patrones), ajustes de la dueña (02-12): todo crece para usar el espacio ----------
+/* ---------- capítulo 4 (Patrones), ajustes del dueño (02-12): todo crece para usar el espacio ----------
    subtítulos («Se repite…», «Número inicial y regla», «Creciente», «Regla: suma 3») más grandes; «Arma el patrón / la secuencia»
    con título, «Se repite», casillas y fichas más grandes; acostado, las fichas de las respuestas más grandes */
 @container (orientation:portrait){
@@ -1917,7 +1917,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .amerge .mwarn{background:#fff1e6;color:#9a3412;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
 .bksum{background:#f3f0ff;border-radius:14px;padding:8px 14px;margin:8px 0;font-size:15px}
 .bksum ul{margin:4px 0 0;padding-left:20px}
-/* respaldo en dos secciones, cada una con su botón e instrucciones (dueña, 02-12); en tablet y PC, una al lado de la otra */
+/* respaldo en dos secciones, cada una con su botón e instrucciones (dueño, 02-12); en tablet y PC, una al lado de la otra */
 .bkgrid{display:grid;gap:12px;margin:8px 0}
 @media (min-width:700px){.bkgrid{grid-template-columns:1fr 1fr}}
 .bkbox{background:#f6f7ff;border-radius:16px;padding:10px 16px 14px;display:flex;flex-direction:column}
@@ -1926,7 +1926,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 .bkbox .bktip{background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
 .bkbox .btn{margin-top:auto;align-self:stretch;justify-content:center;padding-top:11px;padding-bottom:11px}
 .bkbox>p:nth-last-of-type(1){margin-bottom:12px}
-/* botones del respaldo: en tablet y PC se reparten a lo ancho, del mismo tamaño (dueña, 02-12: no agrupados a un lado) */
+/* botones del respaldo: en tablet y PC se reparten a lo ancho, del mismo tamaño (dueño, 02-12: no agrupados a un lado) */
 @media (min-width:600px){.bkbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.bkbtns .btn{width:100%;justify-content:center;padding:12px 8px;font-size:clamp(14px,1.6vw,17px);white-space:normal;line-height:1.15}}
 .bkbox>.btn{margin-top:auto!important}
 /* Repaso en pantallas bajas (de pie o acostado): el tema va en la misma línea que la barra de avance (antes la pregunta se pasaba) */
@@ -2089,7 +2089,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
   .stepbody>.duo:not(:has(>.panel:nth-child(4))){flex-direction:row;align-items:stretch}.stepbody>.duo>.panel{flex-direction:column;justify-content:center}.stepbody>.duo>.panel p{flex:none;text-align:center}
 }
 @container (orientation:portrait){#app.stage[data-ch="3"] .stepbody .qwrap .opt.txt{font-size:clamp(17px,min(4.4cqh,5.6cqw),48px)}}
-/* ---------- normas del 23-12-2026 (respuestas de la dueña) ---------- */
+/* ---------- normas del 23-12-2026 (respuestas del dueño) ---------- */
 /* colores de las partes que Poli nombra: los mismos en la pantalla y en la burbuja. Oscuros, para que se lean sobre blanco */
 .nc1{color:#c2500c!important}.nc2{color:#6a45f0!important}.nc3{color:#0f776b!important}
 .mbig.partes{display:flex;justify-content:center;align-items:flex-start;gap:.28em;white-space:nowrap}
@@ -2133,7 +2133,7 @@ svg .rseg.mira-ok{fill:rgba(126,214,80,.55)}
 #app.stage .stepbody .hop em{font-size:max(12px,min(3cqh,4cqw,24px))}
 #action{min-height:44px}
 .nc1 *,.nc2 *,.nc3 *{color:inherit!important}.mbig.partes small{color:#fff!important}
-/* ---------- Mi avance (dueña, 23-12): el % grande junto al nombre, la palabra que lo explica más grande, y elegir temas del Repaso ---------- */
+/* ---------- Mi avance (dueño, 23-12): el % grande junto al nombre, la palabra que lo explica más grande, y elegir temas del Repaso ---------- */
 .tcard .temo{position:relative}.tcard .trep{position:absolute;left:-7px;bottom:-6px;font-style:normal;font-size:max(12px,.42em);line-height:1.5;background:#fff;border-radius:50%;padding:0 .18em;box-shadow:0 1px 3px rgba(43,45,110,.3)}
 .avwrap .tcard{overflow:visible}
 .avwrap .tcard .tbody{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}

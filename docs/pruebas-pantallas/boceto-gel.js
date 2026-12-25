@@ -1,4 +1,4 @@
-/* Boceto Gel 3D (estilo elegido por la dueña el 22-11-2026) para las figuras del capítulo 5. No se carga en la app:
+/* Boceto Gel 3D (estilo elegido por el dueño el 22-11-2026) para las figuras del capítulo 5. No se carga en la app:
    figuras.js lo inyecta para tomar capturas (estilo G) y la página de propuesta lo usa tal cual.
    Receta (referencia privada `poli-referencias`, Tuts+ imagen 07 «gomitas»):
    - volumen con degradado radial (claro arriba a la izquierda, oscuro abajo a la derecha), un degradado por color;

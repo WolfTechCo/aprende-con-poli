@@ -1,4 +1,4 @@
-/* Antes y después (dueña, 24-12): muestra SOLO lo que cambió entre dos versiones, para revisar menos.
+/* Antes y después (dueño, 24-12): muestra SOLO lo que cambió entre dos versiones, para revisar menos.
    Uso: node cambios.js [versión] [capítulos]
      node cambios.js                    # la app de ahora contra la última publicada (origin/<rama>), todos los capítulos
      node cambios.js v3.10.0 1,2        # contra una versión («vX.Y.Z» se busca en los commits), una rama o un commit; solo esos capítulos

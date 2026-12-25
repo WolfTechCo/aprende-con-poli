@@ -1,4 +1,4 @@
-/* armado.js · ¿las partes de un dibujo están bien armadas? (dueña, 25-12: «revisar como se arman bien los cuerpos, naturalidad, que no se solapen las partes»)
+/* armado.js · ¿las partes de un dibujo están bien armadas? (dueño, 25-12: «revisar como se arman bien los cuerpos, naturalidad, que no se solapen las partes»)
    Mira cada pieza Gel con borde y busca, midiendo en una malla:
      se topan  dos piezas distintas se cruzan a medias (la puerta del bus sobre la rueda): ninguna está dentro de la otra
      pegada    una pieza del mismo material que el cuerpo asoma de él con su borde entero, como puesta encima (los retrovisores)

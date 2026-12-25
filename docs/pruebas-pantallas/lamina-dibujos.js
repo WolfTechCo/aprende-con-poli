@@ -1,4 +1,4 @@
-/* Lámina de dibujos EN GRANDE para revisarlos antes de mostrarlos (dueña, 24-12: bajar lo que ella tiene que revisar).
+/* Lámina de dibujos EN GRANDE para revisarlos antes de mostrarlos (dueño, 24-12: bajar lo que él tiene que revisar).
    Uso: node lamina-dibujos.js revisar  (busca errores solo, ≈ 15 s)  ·  node lamina-dibujos.js [grupo|todo]   (grupos: medir, cosas, reloj, real1, real2, fichas, cosas5, grupos5, peso, largos, poli, islas)  →  capturas/dibujos-<grupo>.png
    Mirar cada uno: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?,
    ¿se corta?, ¿la línea mide justo la cosa? */
@@ -24,14 +24,14 @@ const G = {
   islas: `Object.values(CH).flatMap(C=>C.figs).map(F=>[F.short||F.name,figSvg(F)])`,
 };
 /* catalogo <carpeta>: cada grupo en una hoja sin nombres (6 por fila, 300 px) y catalogo.json con los nombres, para la página donde la
-   dueña marca lo que hay que mejorar */
-/* revisar (dueña, 24-12: «bajar lo que ella tiene que revisar»): además de dibujar, busca solo los errores que ella ha encontrado:
+   dueño marca lo que hay que mejorar */
+/* revisar (dueño, 24-12: «bajar lo que él tiene que revisar»): además de dibujar, busca solo los errores que él ha encontrado:
    ojos que tocan o cruzan el borde · dibujos cortados por su marco · piezas sueltas que flotan · bordes mucho más finos o gruesos que los de su grupo */
 const OJOS = process.argv[2] === 'revisar' || process.argv[2] === 'ojos';
 /* piezas sueltas que son a propósito (rayos, burbujas, migas, letras…) */
     /* en los íconos de juegos («udc g1») las fichas y cubos van separados a propósito */
 const SUELTAS = /^(50 estrellas|Mente brillante|sol$|luna$|manos|huincha|Aureola|patito|pajaro|dona|medidor|al acertar|clips|gomas|cubos|pasos|saltos|cometa|la lata|m?[a-z0-9]+ g[1-3]$)/;
-/* mirar (dueña, 25-12): el armado de los cuerpos. Junta en una lámina solo los dibujos con partes que se topan, pegadas o apenas unidas, con un aro donde
+/* mirar (dueño, 25-12): el armado de los cuerpos. Junta en una lámina solo los dibujos con partes que se topan, pegadas o apenas unidas, con un aro donde
    mirar, su silueta y a 48 px (¿se reconoce al tiro?). mirar <grupo> muestra el grupo entero. Lo revisado y correcto se anota en BIEN, con su porqué */
 const MIRAR = process.argv[2] === 'mirar', armado = require('./armado'), BIEN = {
   islita: ['se topan'], pina: ['pegada'], compara: ['apenas'], 'el globo terráqueo': ['apenas'], 'la vela': ['pegada', 'apenas'], 'el tambor': ['apenas'], 'Primer paso': ['pegada'], 'Puntería': ['apenas'], trofeo: ['pegada'], saco: ['pegada'], manzana: ['apenas'], cereza: ['apenas'], pizarra: ['pegada'], 'la caja de regalo': ['pegada'], 'el rollo de papel': ['pegada'], // partes que de verdad van encima o en un palito

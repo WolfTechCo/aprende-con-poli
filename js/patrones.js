@@ -162,7 +162,7 @@ function lessonIntroPat() {
     doneStep('intro4', '¡Muy bien!', 'Se abre la isla de los patrones de colores', `¡Genial, ${save.name}! Ya sabes qué es un patrón.`),
   ], () => go('map'), '#1b9f72');
 }
-/* tocar cada parte que se repite, en orden (idea de la dueña, 30-11: lecciones que se tocan): la que toca lleva borde punteado; al tocarla
+/* tocar cada parte que se repite, en orden (idea del dueño, 30-11: lecciones que se tocan): la que toca lleva borde punteado; al tocarla
    queda en verde con su cuenta. partes: [html] · dice(i): lo que dice Poli al tocar la parte i */
 function stepPartes(b, c, tit, partes, dice, etq) {
   b.innerHTML = `<div class="col pt3"><h2>${tit}</h2><div class="fil">${partes.map((h, i) => `<button class="gru ${i ? '' : 'toca'}" data-i="${i}" aria-label="Parte ${i + 1}">${h}</button>`).join('')}</div></div>`;

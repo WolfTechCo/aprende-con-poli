@@ -11,19 +11,19 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 | `poli-referencias` (**privado**) | El plan, los diseños y las investigaciones | — |
 
 1. Conectar `poli-referencias` y leer su `CLAUDE.md`, `planes/PLAN.md` y **`planes/DECISIONES.md`** (lo ya decidido y lo que se probó y no funcionó). **Antes de dibujar o cambiar una pantalla, buscarla ahí** y en el `CHANGELOG`; al decidir algo, anotarlo el mismo día con su porqué.
-2. En los tres repositorios: `git fetch origin`, ver las ramas por fecha y cuántos commits llevan por delante de `main`. **Lo real manda** sobre el plan; si no coincide, corregir el plan y avisar a la dueña.
+2. En los tres repositorios: `git fetch origin`, ver las ramas por fecha y cuántos commits llevan por delante de `main`. **Lo real manda** sobre el plan; si no coincide, corregir el plan y avisar al dueño.
 3. Partir la rama desde `main`, o desde la rama de desarrollo si hay una por delante. Con dudas entre dos, preguntar.
 4. Guardar y subir **seguido**: una sesión puede cortarse sin aviso. Actualizar el plan al terminar cada fase.
 
-## 2. Cómo trabajamos con la dueña
+## 2. Cómo trabajamos con el dueño
 - Explicar en simple, sin jerga. Todo en español de Chile.
 - **Primero bocetos con capturas** (2 o 3 opciones y una recomendada) en lo que toca todos los capítulos, dibujos nuevos o el diseño. Después se construye. Con «modo plan» o «muéstrame primero», no se sube nada.
 - **Planear cada pantalla por tamaño antes de construir.** Acostado: no todo en una línea (dibujo a un lado, respuestas al otro). De pie: no todo chico y espaciado. Si algo no cabe, proponer ideas antes de dejar que se deslice.
 - **Lo nuevo va completo:** lección, juegos, Gran Desafío, stickers, Repaso, Mi avance y medallas, al nivel de lo ya hecho.
 - **Juntar las decisiones en pocas páginas**, con botones para elegir. Lo que no necesita decisión se avanza solo.
-- **Citar textual a la dueña.** Lo que encuentran las herramientas se dice aparte.
+- **Citar textual al dueño.** Lo que encuentran las herramientas se dice aparte.
 - Al empezar cada etapa, avisar qué modelo conviene.
-- Pruebas se publica directo. Producción, con Pull Request; la dueña hace el Merge o lo pide.
+- Pruebas se publica directo. Producción, con Pull Request; el dueño hace el Merge o lo pide.
 - **Novedades:** una tarjeta por entrega, solo lo valioso para las familias. Mientras dure la entrega se actualiza la misma. `APPVER` sube a lo más una vez por entrega.
 
 ## 3. Cómo se habla
@@ -44,11 +44,11 @@ Publicada con GitHub Pages desde `main`: https://wolftechco.github.io/aprende-co
 - **Dibujos propios en Gel 3D:** lindos, redondeados, una sola silueta unida, con relieve, colores vivos y mucha variedad del mundo. Es la base, no una camisa de fuerza. Si se sale de ella, explicar por qué. Cada cosa se reconoce al tiro, con sus proporciones reales: nada de formas genéricas con cara. Molde: `docs/pruebas-pantallas/boceto-gel.js`.
 - **Caras en los objetos: depende del contenido y el diseño; deben aportar.** Los animales siempre llevan. **Lo que cobra vida es amistoso:** ojos grandes y tranquilos y sonrisa simple; sin dientes ni cejas de enojo (24-12). En lo demás, la cara queda si tiene un lugar natural, se alcanza a ver en celular y no sobra al lado de otras caras.
 - **Se muestra solo lo que se pregunta:** el dibujo tiene que coincidir con la pregunta. Al medir algo, va esa cosa sola, con una línea punteada en lo que se mide (`MO.cota`); si se agrega algo, tiene que ayudar a responder. Ejemplo (02-12 y 24-12): la niña y el metro al lado de la puerta no funcionaron, porque eran tres medidas distintas para una sola pregunta.
-- **Vistas:** media (tres cuartos) para casi todo, de lado lo que se mide, de frente las figuras planas. Animales de lado, un solo ojo; con pico no va boca; las alas y los brazos nacen del cuerpo; cada línea tiene un porqué. **Vehículos:** los ojos van en el parabrisas y las cuatro ruedas apoyan en el mismo piso. En vista media, el frente ocupa la mitad del dibujo. De lado (guía de la dueña, 24-12), la cara va en el tercio de adelante, con los dos ojos (el lejano al 70 %) y la boca en la parrilla, y se prueba a 48 px.
+- **Vistas:** media (tres cuartos) para casi todo, de lado lo que se mide, de frente las figuras planas. Animales de lado, un solo ojo; con pico no va boca; las alas y los brazos nacen del cuerpo; cada línea tiene un porqué. **Vehículos:** los ojos van en el parabrisas y las cuatro ruedas apoyan en el mismo piso. En vista media, el frente ocupa la mitad del dibujo. De lado (guía del dueño, 24-12), la cara va en el tercio de adelante, con los dos ojos (el lejano al 70 %) y la boca en la parrilla, y se prueba a 48 px.
 - **La misma cosa, del mismo color** en la pregunta y en la respuesta. Lo que se compara va **a escala**.
 - **Botones:** morado = avanzar, blanco = secundario, rojo suave = borrar. El verde es solo «correcto» y el dorado solo premios.
 - Usar los diseños que ya existen antes de inventar otro: marco verde que se dibuja despacio en lo encontrado, botones con ícono y texto, la flecha es un paso atrás y la islita vuelve a la isla.
-- **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`; con `revisar` busca errores sola) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra la dueña.
+- **Antes de mostrar un dibujo, mirarlo en grande** (`node docs/pruebas-pantallas/lamina-dibujos.js`; con `revisar` busca errores sola) y revisar: ¿se reconoce al tiro?, ¿proporciones reales?, ¿piezas sueltas o encimadas?, ¿algo tapa números o la cara?, ¿se corta?, ¿la línea mide justo la cosa? Lo que falle se corrige antes, no lo encuentra el dueño.
 - **Orden para dibujar:** 1) la silueta del cuerpo, con las proporciones del objeto real; 2) cada parte por separado; 3) armar, sin que se topen; 4) al final las uniones (una sola silueta donde se tocan), la luz y los detalles. Después, `lamina-dibujos.js mirar`.
 - **3D real:** solo donde el movimiento enseñe, y cuando la app esté normada.
 

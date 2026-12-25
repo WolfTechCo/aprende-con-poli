@@ -1,4 +1,4 @@
-/* revision-ver.js <archivo>: muestra las notas del «modo revisión» (app de pruebas). Rearma cada pantalla con su tamaño real, pone el aro donde tocó la dueña
+/* revision-ver.js <archivo>: muestra las notas del «modo revisión» (app de pruebas). Rearma cada pantalla con su tamaño real, pone el aro donde tocó el dueño
    y deja capturas/revision-N.png con el texto en la consola. Cada nota resuelta se vuelve regla de una herramienta o punto de la lista de revisión */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, 'capturas');
 (async () => { const L = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).notas; await require('./servidor')(); fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.launch();

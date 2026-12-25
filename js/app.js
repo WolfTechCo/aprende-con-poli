@@ -572,7 +572,7 @@ const vozTxt = t => conUno(String(t)
   .replace(/(\d)\s*:\s+(?=¡?\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
   .replace(/\bNO\b/g, 'no').replace(/…/g, '.'));                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 /* algunos navegadores no dejan hablar a una página hasta que la tocan (al abrir la app o al recargarse por una
-   actualización); otros sí (en el celular de la dueña Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
+   actualización); otros sí (en el celular del dueño Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
    la página aún no se ha tocado, lo dicho queda guardado y, si la voz no alcanzó a partir, lo dice con el primer toque
    (si ese toque no lo hizo decir otra cosa: la tarjeta del niño lleva al mapa y ahí Poli dice lo suyo) */
 let hablaPend = '';
@@ -727,7 +727,7 @@ function setAction(label, fn, enabled = true, cls = '') {
 }
 const enableAction = () => { $('#action').disabled = false; };
 /* el contador de estrellas es un botón: lleva a Mis premios (con «›» y un saltito de vez en cuando para invitar a tocarlo) */
-/* no sale mientras se juega o se aprende (dueña, 24-12: «la cantidad de cosas que hay en la pantalla nos molesta»): queda en el mapa, en la isla y en Mis premios */
+/* no sale mientras se juega o se aprende (dueño, 24-12: «la cantidad de cosas que hay en la pantalla nos molesta»): queda en el mapa, en la isla y en Mis premios */
 const NOSTARS = ['welcome', 'adultos', 'news', 'lesson', 'game', 'build', 'paint', 'hunt', 'challenge', 'workshop', 'repaso'];
 function refreshStars(bump) {
   const p = $('#starsPill');
@@ -766,7 +766,7 @@ function titleFor() {
     default: return 'Aprende con Poli';
   }
 }
-/* cartel de arriba en lecciones y juegos (dueña, 24-12, opción A «que parezca una sola sección»): la islita y el título son un solo botón que
+/* cartel de arriba en lecciones y juegos (dueño, 24-12, opción A «que parezca una sola sección»): la islita y el título son un solo botón que
    vuelve a la isla; en las lecciones, la flecha (un paso atrás) es la primera parte del mismo cartel */
 function ponCartel() {
   const F = FIG[cur.id], juego = ['game', 'build', 'paint', 'hunt'].includes(cur.name), on = (juego && F) || cur.name === 'lesson';
@@ -782,7 +782,7 @@ function render() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stepBack = null;
   $('#btnBack').hidden = !backTarget();
-  /* en los juegos de una isla no se retrocede: arriba va el cartel con la islita, que lleva a la isla (dueña, 30-11 y 24-12).
+  /* en los juegos de una isla no se retrocede: arriba va el cartel con la islita, que lleva a la isla (dueño, 30-11 y 24-12).
      La flecha queda para «un paso atrás» (lecciones) y para volver a la pantalla anterior (mapa, premios…) */
   $('#barSlot').innerHTML = ''; $('#barSlot2').innerHTML = '';
   $$('#app > .modal').forEach(m => m.remove());
@@ -888,7 +888,7 @@ function knowIsles() {
   for (const C of Object.values(CH)) if (save[C.chal]) save.chalN[C.chal] = C.figs.filter(F => save.isles.includes(F.id)).length;
   persist();
 }
-/* regla de avance (dueña, 30-11-2026, opción B): «Aprende» abre los juegos de la isla, y la isla siguiente se abre al ganar
+/* regla de avance (dueño, 30-11-2026, opción B): «Aprende» abre los juegos de la isla, y la isla siguiente se abre al ganar
    1 juego de la anterior (las lecciones de inicio no tienen juegos: basta con hacerlas). save.open guarda las islas que ya
    estuvieron abiertas: lo abierto nunca se vuelve a cerrar. Para quien ya jugaba se arma con la regla antigua (solo «Aprende»). */
 const playedGame = id => Object.entries(prog(id)).some(([k, v]) => k !== 'lesson' && v);
@@ -1066,7 +1066,7 @@ function viewIsland() {
 /* ---------- Motor de pasos para lecciones ---------- */
 /* "Volver" dentro de una lección: va al paso anterior (desde el primero, sale a la isla) */
 let stepBack = null;
-/* islita para volver a la isla desde una lección (dueña, 30-11): va al inicio de los puntitos de avance, como si el camino
+/* islita para volver a la isla desde una lección (dueño, 30-11): va al inicio de los puntitos de avance, como si el camino
    partiera en la isla. La flecha de arriba sigue retrocediendo un paso. Palmera frondosa en Gel (piezas de MG.KIT). */
 function isleSvg() {
   const { DEFS, P, C, gel, arc } = MG.KIT;
@@ -1095,7 +1095,7 @@ function runSteps(steps, onFinish, accent) {
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
     mount3D(body);
     const t = typeof s.say === 'function' ? s.say() : s.say; if (t) poli.say(t);
-    /* con voz, «Siguiente» aparece recién cuando Poli termina (norma de la dueña, 23-12). Sin voz, en los pasos con acción, en el
+    /* con voz, «Siguiente» aparece recién cuando Poli termina (norma del dueño, 23-12). Sin voz, en los pasos con acción, en el
        último y en una lección ya hecha queda como siempre. Guarda su lugar (visibility), así nada se mueve al aparecer */
     const act = $('#action'), tk = ++stepTk; act.classList.remove('espera', 'llega');
     if (t && !s.gate && !last && !hecha && !passed.has(at) && hayVoz()) { act.classList.add('espera');
@@ -1138,7 +1138,7 @@ function stepCount(body, ctx, S, kind) {
 /* tap (opcional): la respuesta se toca en el mismo dibujo (por ejemplo un día del calendario), sin botones.
      { sel, val(el), ans, say, hint(v), label } · opts se mantiene igual (preguntas.js y freshQ la usan)
    reveal(body): al acertar, muestra la respuesta en el dibujo (el número que faltaba aparece en el calendario)
-   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueña, 30-11) */
+   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueño, 30-11) */
 function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null, reveal = null, hintFx = null }) {
   body.innerHTML = `<div class="qwrap${tap ? ' tapq' : ''}"><h2 class="q">${prompt}</h2>${shape}${tap ? `<p class="taphint">${tap.label || 'Toca la respuesta en el dibujo'}</p>`
     : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}"${/[\p{L}\d]/u.test(String(o.html).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>|&\w+;/g, '')) ? '' : ` aria-label="Respuesta ${i + 1}"`}>${o.html}</button>`).join('')}</div>`}</div>`;
@@ -1180,7 +1180,7 @@ const objCards = (objs, cls = 'obj') => objs.map((o, i) => `<button class="${cls
 function bindObjNames(root) { $$('.obj', root).forEach(x => x.onclick = () => { sfx.tap(2); speak(cap(OBJS[x.dataset.id].n)); }); }
 
 /* ---------- lo que dice Poli en una pregunta ----------
-   Norma de la dueña (23-12): si Poli iba a repetir el título tal cual, lee la pregunta y agrega una pista corta de cómo mirar (nunca la
+   Norma del dueño (23-12): si Poli iba a repetir el título tal cual, lee la pregunta y agrega una pista corta de cómo mirar (nunca la
    respuesta). Si la pregunta ya trae su propia voz (con contexto), se usa esa. En el Gran Desafío no hay pistas. */
 const PISTAS = [
   [/^¿Qué número forman/, 'Cuenta las centenas, después las decenas y al final las unidades.'],

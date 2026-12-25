@@ -1,4 +1,4 @@
-/* Generador de vistas (dueña, 25-12: ruedas que parecían derrapar, parachoques y espejos «como una pieza encima», parabrisas sin simetría).
+/* Generador de vistas (dueño, 25-12: ruedas que parecían derrapar, parachoques y espejos «como una pieza encima», parabrisas sin simetría).
    El vehículo se describe una vez como cuerpo 3D redondeado; cada pieza se apoya en esa superficie y se proyecta con la misma cámara, así todo calza en
    cualquier vista. Devuelve un dibujo Gel en 120 × 100. Uso: node vistas.js → capturas/vistas.json (textos svg, sin DEFS; el color va como «@»)
    node vistas.js app → además lo deja escrito al final de js/objetos.js (VISTAS); lo usa MG.veh */
@@ -121,9 +121,9 @@ function vehiculo(tipo, P) { const bus = tipo === 'bus', col = '@', bo = '@b', o
     g(via(F(inf, redondo(-.72, 1.42, 1.44, .66, .2))), 'blanco', 1.8); f(via(F(inf, redondo(-.67, 1.47, .36, .56, .12).map(([x, y]) => [x + (y - 1.47) * .24, y]))), '#9fdcff', .4); ojos(inf, 1.73, .33, .175); g(via(F(inf, redondo(-.42, 2.14, .84, .14, .07))), 'blanco', 1.2); [['#ff4d64', -.2], ['#ffc233', 0], ['#45a826', .2]].forEach(([c, x]) => f(via(F(inf, oval(x, 2.21, .04, .04, 12))), c));
     foco(inf, .64, .92, .13); boca(inf, 1.22, .23); mej(inf, .5, 1.2);
     for (const [a, w] of [[-1.46, .44], [-.92, .5], [.6, .56]]) { g(via(C(inf, redondo(a, 1.42, w, .62, .12))), 'agua', 1.6); l(via(C(inf, [[a + w * .74, 1.66], [a + w * .5, 1.9]]), false), '#fff', 1.7, .9); }
-    /* puerta de dos hojas entre las dos ruedas, sin toparlas (dueña, 25-12) */
+    /* puerta de dos hojas entre las dos ruedas, sin toparlas (dueño, 25-12) */
     g(via(C(inf, redondo(-.32, .46, .78, 1.62, .1))), 'naranja', 1.6); for (const a of [-.25, .1]) { g(via(C(inf, redondo(a, 1.22, .3, .76, .08))), 'agua', 1.1); f(via(C(inf, redondo(a, .6, .3, .5, .06))), '#a84f05', .22); } l(via(C(inf, [[.075, .5], [.075, 2.04]]), false), B.naranja, 1.2);
-    /* espejos: una sola pieza con su brazo, que nace ancha de la carrocería (dueña: «partes unidas y no pegadas») */
+    /* espejos: una sola pieza con su brazo, que nace ancha de la carrocería (dueño: «partes unidas y no pegadas») */
     espejo(o, P, inf, 1, 2.02, col, bo);
     l(linea(inf, 2.3, -.5, .3), '#fff', 2.2, .6); }
   else { foco(inf, .62, .96, .17); boca(inf, 1.02, .2); mej(inf, .37, .92, .1); l(via(Array.from({ length: 21 }, (_, i) => { const x = -.72 + i * .072; return P(inf.frente(x, 1.24 - .03 * Math.pow(x / .72, 2))); }), false), '#fff', 2, .55);

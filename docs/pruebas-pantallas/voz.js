@@ -4,7 +4,7 @@
       tocar, y anota todo lo que Poli dice (poli.say), también lo que dice al tocar.
    A todo le aplica vozTxt (js/app.js: el «traductor» de lo escrito a cómo se dice) y avisa si queda algo que la voz del
    aparato podría leer mal (AM/PM, horas con dos puntos, $, cm, una «m» suelta, el punto de multiplicar, fechas con barras,
-   siglas). Además avisa lo que está MAL ESCRITO desde el origen aunque vozTxt lo corrija (regla de la dueña, 02-12):
+   siglas). Además avisa lo que está MAL ESCRITO desde el origen aunque vozTxt lo corrija (regla del dueño, 02-12):
    «número: número» (la voz lo leía como hora: «suma 5: 10» sonaba «5 y 10 de la mañana»).
    Uso: node voz.js            → lista de frases con problemas (o «ok»)
         node voz.js muestra    → además, ejemplos de cómo quedó cada traducción

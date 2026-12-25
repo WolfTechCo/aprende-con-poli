@@ -1,4 +1,4 @@
-/* Prueba del respaldo (dueña, 02-12-2026): guardar con «Compartir» y cargar SIN borrar a nadie.
+/* Prueba del respaldo (dueño, 02-12-2026): guardar con «Compartir» y cargar SIN borrar a nadie.
    Simula una tablet (Ana con mucho avance y Sofía) y un celular (Ana con poco avance y Luis): arma el respaldo en la tablet,
    lo carga en el celular, revisa qué queda (agregar, actualizar, quedarse con los dos con otro nombre, máximo 6) y deshace.
    Saca capturas de cada paso en celular de pie, tablet de pie y PC.

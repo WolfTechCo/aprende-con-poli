@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Pieza «Mira aquí» (pendiente 8; dueña 30-11, B1 y B5): resalta una parte del dibujo con una burbuja, Poli la nombra
+   Pieza «Mira aquí» (pendiente 8; dueño 30-11, B1 y B5): resalta una parte del dibujo con una burbuja, Poli la nombra
    y se avanza cuando el niño o la niña la TOCA (no solo con «Siguiente»). Sirve para toda la app.
    Uso: miraAqui(body, [{ el, label, say, ok }, …], { done })
      el: el elemento a resaltar (o un selector dentro de body) · label: lo que dice la burbuja · say: lo que Poli dice ANTES
@@ -48,7 +48,7 @@ function miraAqui(body, parts, { done, estilo = MIRA_ESTILO, soloUna = false } =
     const it = items[i];
     if (!it.el) { next(); return; }
     /* Poli dice qué tocar y el marco aparece MIENTRAS habla (antes del «tócalo», se ve natural); recién cuando termina el
-       marco acepta el toque: si lo tocan antes, no pasa nada y Poli no se corta (dueña, 02-12) */
+       marco acepta el toque: si lo tocan antes, no pasa nada y Poli no se corta (dueño, 02-12) */
     if (it.say && !it.dicho) { it.dicho = true; poli.say(it.say); esperaPoli(() => { it.listo = true; }); const espera = Math.min(1400, 300 + it.say.length * 14);
       setTimeout(() => { if (body.isConnected) { i--; next(); } }, espera); return; }
     const box = document.createElement('button'), bub = document.createElement('div');

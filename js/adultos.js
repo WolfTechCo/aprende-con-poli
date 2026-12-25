@@ -18,7 +18,7 @@ const ASECS = [
   ['opinion', '⭐', 'Ayúdanos a mejorar', 'Opinión y reporte anónimo'],
   ['help', '🧭', 'Ayuda', 'Recorrido del mapa y guía de este rincón'],
 ];
-/* «Instalar la app» no aparece si ya está instalada (dueña, 01-12: era redundante) */
+/* «Instalar la app» no aparece si ya está instalada (dueño, 01-12: era redundante) */
 const aSecs = () => ASECS.filter(s => s[0] !== 'install' || !appInstalled());
 const aNarrow = () => innerWidth < 700;
 /* ‹ en el Rincón: en celular, desde una sección vuelve a la lista; si no, a donde estaba (sin jugadores, a la portada) */
@@ -96,7 +96,7 @@ const SECBODY = {
       <p class="asum2">Último uso: <b>${ago(last)}</b> · Hoy: <b>${t ? `${t.n} respuestas, ${Math.round(100 * t.ok / t.n)} % a la primera` : 'sin práctica'}</b> · Racha: <b>${streakInfo().cur} ${streakInfo().cur === 1 ? 'día' : 'días'}</b> · Medallas: <b>${medalsEarned().length} de ${MEDALS.length}</b></p>
       ${rows || '<p class="anote">Aún no aprende ningún tema.</p>'}</div>`;
   })).join('') + '<p class="anote">El porcentaje considera las últimas 20 respuestas de cada tema, a la primera (juegos, Repaso y desafíos). Bajo 70 % sale en naranjo: el Repaso del día le da más preguntas de ese tema.</p>' : '<p>Aún no hay jugadores.</p>'}`,
-  /* novedades a la vista (dueña, 01-12: antes era un texto y un botón para ir a otra pantalla) */
+  /* novedades a la vista (dueño, 01-12: antes era un texto y un botón para ir a otra pantalla) */
   news: () => { try { localStorage.setItem(NEWSKEY, APPVER); } catch (e) { }
     return `<h3>Novedades</h3>${NEWS.map((n, i) => `<div class="ncard ${i ? '' : 'top'}"><div class="nhead"><span class="ndate">${fmtDate(n.date)}</span>${i ? '' : '<span class="nnew">Lo más nuevo</span>'}</div>${newsItems(n.items)}</div>`).join('')}
     <p class="anote">Aprende con Poli es gratis, sin publicidad y sin cuentas. El progreso se queda en este dispositivo.</p>`; },
@@ -202,7 +202,7 @@ function wireKids(el) {
 /* lo que pasó en la última carga (se muestra en la sección hasta salir del Rincón) */
 let lastLoad = null;
 function wireBackup(el) {
-  /* guardar (dueña, 02-12: un solo botón, bien explicado): en celular y tablet abre el menú para compartir (WhatsApp, correo, Drive,
+  /* guardar (dueño, 02-12: un solo botón, bien explicado): en celular y tablet abre el menú para compartir (WhatsApp, correo, Drive,
      «Guardar en Archivos»); en el computador, o si el menú falla, se descarga a Descargas */
   $('#bSave', el).onclick = () => { sfx.pop(); const f = backupFile(), sf = shareCopy(f);
     if (!canShareFile(sf)) { downloadBackup(f); aMsg('Listo. El archivo quedó en Descargas.'); return; }

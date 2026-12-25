@@ -20,7 +20,7 @@ const sumH = (n, g) => Array(g).fill(n).join(' + ');
 const vez = (g, n) => `${g} ${g === 1 ? 'vez' : 'veces'} ${n}`;
 
 /* ---------- dibujos propios: estilo Gel 3D ----------
-   Regla de figuras de CLAUDE.md (lindas, kawaii, con relieve; estilo Gel 3D elegido por la dueña el 22-11-2026).
+   Regla de figuras de CLAUDE.md (lindas, kawaii, con relieve; estilo Gel 3D elegido por el dueño el 22-11-2026).
    Molde y capturas de prueba en docs/pruebas-pantallas/boceto-gel.js y figuras.js. Todo va dentro de MG para no chocar
    con otros nombres de la app; afuera quedan las mismas funciones de siempre (grpSvg, arrSvg, bikeSvg, sobreSvg).
    Cada dibujo informa su ancho (--vw) y su alto (--vh) en unidades: el CSS los escala parejo (ver «Escenario» en style.css). */
@@ -51,15 +51,15 @@ const MG = (() => {
     + (boca === 'abierta' ? `<path d="M-1.3 1.9Q0 4.2 1.3 1.9Z" fill="#7a2a44"/><path d="M-.7 2.9Q0 3.8 .7 2.9" fill="#ff8fab"/>` : `<path d="M-1.2 2.1Q0 3.4 1.2 2.1" fill="none" stroke="#5a2a44" stroke-width=".9" stroke-linecap="round"/>`)
     + `<ellipse cx="${-sep - 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/><ellipse cx="${sep + 2.4}" cy="2" rx="2.2" ry="1.4" fill="url(#kg-mej)"/></g>`;
   const leaf = (x, y, r = -30, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${gel(P('M0 0Q4.5 -5.5 10 -1Q5 3.5 0 0Z'), 'hoja', .9)}${arc('M2.5 -1.4Q5 -3 7.5 -1.6', .9, .7)}</g>`;
-  /* cara de perfil: un solo ojo hacia adelante, sonrisa corta pegada al hocico y mejilla (regla de la dueña, 24-12). q: 1 mira a la derecha, -1 a la izquierda */
+  /* cara de perfil: un solo ojo hacia adelante, sonrisa corta pegada al hocico y mejilla (regla del dueño, 24-12). q: 1 mira a la derecha, -1 a la izquierda */
   const perfil = (x, y, k = 1, q = 1, bx = 5.4, by = 4.6) => `<g transform="translate(${x} ${y}) scale(${k * q} ${k})"><ellipse cx="-1.6" cy="5" rx="2.6" ry="1.6" fill="#ff5c8a" opacity=".45"/><ellipse cx="0" cy="0" rx="2.4" ry="3" fill="url(#kg-ojo)"/><circle cx=".9" cy="-1.1" r="1" fill="#fff"/><circle cx="-.7" cy="1.2" r=".5" fill="#fff"/><path d="M${bx - 2.2} ${by}Q${bx} ${by + 1.5} ${bx + 1.8} ${by - 1}" fill="none" stroke="#5a2a44" stroke-width="1" stroke-linecap="round"/></g>`;
   /* bichitos en 100 × 100 (piloto del 24-12): chinita y ranita de lado */
   const bicho = (() => { const li = (d, c, w = 3, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`, g = (d, c, w = 3.6) => gel(P(d), c, w);
     const oj = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-ojo)"/><circle cx="${x + a * .35}" cy="${y - b * .38}" r="${a * .42}" fill="#fff"/><circle cx="${x - a * .3}" cy="${y + b * .4}" r="${a * .2}" fill="#fff"/>`;
-    return { /* guía de la dueña (25-12): 3 patas de este lado y 2 del otro, más oscuras y atrás; nacen de abajo del cuerpo, nunca del rojo */ chinita: () => li('M35 74L33 85M55 74L57 85', '#6a5f80', 4.4) + li('M24 74L16 87M45 76L43 89M65 74L72 87', '#2a2238', 5) + li('M12 77H92', '#2a2238', 5) + li('M84 48Q83 34 92 31M77 49Q72 36 78 29', '#2a2238', 3.4) + `<circle cx="93" cy="30" r="3.6" fill="#2a2238"/><circle cx="78.5" cy="27.500" r="3.600" fill="#2a2238"/>` + g('M68 77Q64 47 81 45Q98 47 97 63Q96 77 84 77Z', 'oscuro', 2.6) + g('M8 77Q8 31 45 26Q77 28 80 77Z', 'rojo') + li('M46 26Q62 48 60 77', PAL.rojo[3], 3)
+    return { /* guía del dueño (25-12): 3 patas de este lado y 2 del otro, más oscuras y atrás; nacen de abajo del cuerpo, nunca del rojo */ chinita: () => li('M35 74L33 85M55 74L57 85', '#6a5f80', 4.4) + li('M24 74L16 87M45 76L43 89M65 74L72 87', '#2a2238', 5) + li('M12 77H92', '#2a2238', 5) + li('M84 48Q83 34 92 31M77 49Q72 36 78 29', '#2a2238', 3.4) + `<circle cx="93" cy="30" r="3.6" fill="#2a2238"/><circle cx="78.5" cy="27.500" r="3.600" fill="#2a2238"/>` + g('M68 77Q64 47 81 45Q98 47 97 63Q96 77 84 77Z', 'oscuro', 2.6) + g('M8 77Q8 31 45 26Q77 28 80 77Z', 'rojo') + li('M46 26Q62 48 60 77', PAL.rojo[3], 3)
         + [[30, 46, 7.5], [22, 65, 6], [44, 63, 7.5], [70, 62, 4.6], [60, 41, 4.4]].map(([x, y, q]) => `<circle cx="${x}" cy="${y}" r="${q}" fill="#3a2f4e"/>`).join('') + arc('M17 52Q21 40 32 33', 4, .75) + `<ellipse cx="87" cy="59" rx="6.6" ry="7.6" fill="#fff"/>` + oj(88, 59.5, 4, 5.2) + li('M87 70.5Q91 72 94.500 68', '#fff', 2.4),
       rana: () => g('M66 30Q66 17 75 17.500Q83 18.500 82 31Z', 'verde', 3) + `<ellipse cx="76" cy="27" rx="3.600" ry="5.400" fill="#fff"/>` + oj(77, 27.500, 2.400, 4) + li('M66 70Q67 80 72 83M36 78Q40 84 46 84', '#2a7414', 6) + g('M11 72Q11 47 37 42Q45 37 50 31Q48 17 61 16Q72 16 73 27Q92 32 92 48Q91 59 77 62Q76 70 80 78Q82 84 75 84H62Q57 84 57 78L56 70Q51 72 45 72Q48 76 53 78Q57 84 50 84H22Q11 84 11 72Z', 'verde') + `<path d="M52 61Q72 66 88 54Q83 62 71 64Q58 68 52 61Z" fill="#f3ffe0" opacity=".9"/>` + g('M14 74Q12 55 28 52Q45 52 45 66Q45 74 37 76Q47 78 52 80Q54 84 48 84H22Q14 84 14 74Z', 'verde', 2.8) + li('M67 48Q82 53 91 45', PAL.verde[3], 3) + `<circle cx="61.500" cy="27.500" r="8" fill="#fff"/>` + oj(63.500, 28, 4.600, 6) + `<ellipse cx="75" cy="42" rx="5" ry="3" fill="#ff5c8a" opacity=".45"/>` + arc('M26 49Q33 46 39 45', 4, .7) }; })();
-  /* auto y bus (dueña, 24-12: «Ambos diseños están geniales!»): el frente ocupa la mitad, todo redondo, ojos en el parabrisas y sonrisa simple. Vista media en
+  /* auto y bus (dueño, 24-12: «Ambos diseños están geniales!»): el frente ocupa la mitad, todo redondo, ojos en el parabrisas y sonrisa simple. Vista media en
      120 × 100 y de lado (mirando a la derecha) en 170 × 84 */
   const veh = (() => { const S = g => g, g = (d, c, w = 2.2) => gel(P(d), c, w);
   const li = (d, c, w = 2, o = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`, fo = (d, c, o = 1) => `<path d="${d}" fill="${c}" opacity="${o}"/>`, som = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2b2d6e" opacity=".16"/>`;
@@ -73,7 +73,7 @@ const MG = (() => {
     const luz = (x, y, a, b) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-vainilla)" stroke="#a87200" stroke-width="1.800"/><ellipse cx="${x - a * .3}" cy="${y - b * .35}" rx="${a * .32}" ry="${b * .26}" fill="#fff"/>`;
     /* vista media: calculada desde un cuerpo 3D con docs/pruebas-pantallas/vistas.js (25-12): ruedas, parachoques y parabrisas con la misma perspectiva */
     const pinta = (k, c) => (window.VISTAS ? VISTAS[k] : '').replaceAll('@b', PAL[c][3]).replaceAll('@', c), bus = () => pinta('bus', 'amarillo'), auto = (c, chico) => pinta(chico ? 'autoChico' : 'auto', c);
-    /* de lado (guía de la dueña, 24-12): la cara va en el tercio de adelante; los dos ojos en el parabrisas, el lejano al 70 %; la boca en la parrilla, separada del
+    /* de lado (guía del dueño, 24-12): la cara va en el tercio de adelante; los dos ojos en el parabrisas, el lejano al 70 %; la boca en la parrilla, separada del
        borde de abajo; ventanas de atrás simples para que no compitan con la cara */
     const L = g => g, arco = (x, r) => `<path d="M${x - r - 4} 71V${82 - r}A${r + 4} ${r + 4} 0 0 1 ${x + r + 4} ${82 - r}V71Z" fill="#1a1426" opacity=".45"/>`, rl = (x, r) => `<circle cx="${x}" cy="${82 - r}" r="${r}" fill="url(#kg-oscuro)" stroke="#1a1426" stroke-width="2.200"/><circle cx="${x}" cy="${82 - r}" r="${r * .52}" fill="url(#kg-blanco)" stroke="#8f97b8" stroke-width="1.600"/>` + arc(`M${x - r * .62} ${82 - r * 1.35}Q${x - r * .45} ${82 - r * 1.72} ${x - r * .05} ${82 - r * 1.76}`, 1.600, .5);
     const piso2 = `<ellipse cx="85" cy="82.500" rx="74" ry="3.200" fill="#2b2d6e" opacity=".16"/>`, foco2 = (x, y, a, b) => luz(x, y, a, b);
@@ -89,7 +89,7 @@ const MG = (() => {
       + luz(142.500, 56, 4.800, 5.600) + luz(162.300, 57, 2.200, 4) + boca(153, 56, 5.800) + mej(130.500, 52) + g('M3 52H9Q11 52 11 55.500Q11 59.500 9 59.500H4Q2 59.500 2 56Q2 52 3 52Z', 'rojo', 1.400)
       + arco(40, 13) + arco(120, 13) + g('M141 64.500H166.500Q168 68 167 71Q165 75 158 75H141Q137 75 137 69.750Q137 64.500 141 64.500Z', 'blanco', 1.900) + arc('M142 67.500H163', 1.500, .9) + g('M4 64.500H18.500Q22.500 64.500 22.500 69.750Q22.500 75 18.500 75H13Q4 75 3.300 69Q3 66 4 64.500Z', 'blanco', 1.900) + rl(40, 13) + rl(120, 13));
     return { bus, auto, busL, autoL }; })();
-  /* aves (base aprobada por la dueña, 24-12): un solo cuerpo, y las alas nacen del hombro. Se dibujan en 100 × 100 y se llevan a la caja de 34 */
+  /* aves (base aprobada por el dueño, 24-12): un solo cuerpo, y las alas nacen del hombro. Se dibujan en 100 × 100 y se llevan a la caja de 34 */
   const ave = (() => { const caja = g => `<g transform="translate(-15.6 -15.6) scale(.312)">${g}</g>`, li = (d, c, w = 3.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, g = (d, c, w = 4) => gel(P(d), c, w);
     const oj = (x, y, a = 5, b = 6.6) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="url(#kg-ojo)"/><circle cx="${x + a * .3}" cy="${y - b * .38}" r="${a * .42}" fill="#fff"/><circle cx="${x - a * .3}" cy="${y + b * .4}" r="${a * .2}" fill="#fff"/>`, mej = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ff5c8a" opacity=".45"/>`;
     const pies = a => a.map(x => g(`M${x - 9} 93Q${x} 82 ${x + 9} 93Z`, 'naranja', 2.6)).join(''), cop = (c, x = 0) => `<g transform="translate(${x} 0)">${li('M44 13Q40 3 49 6Q51 -1 57 9', c, 4.4)}</g>`;
@@ -130,7 +130,7 @@ const MG = (() => {
     patito: () => piso(11, 9) + `<g transform="translate(0 1.4) scale(.86)">${ave.medio()}</g>`,
     osito: () => piso(11, 9) + gel(C(-7.2, -7.2, 3.7), 'cafe') + gel(C(7.2, -7.2, 3.7), 'cafe') + `<circle cx="-7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/><circle cx="7.2" cy="-7.2" r="1.8" fill="#ffc8b0"/>`
       + gel(C(0, 0, 10), 'cafe') + gel(E(0, 4.2, 4.6, 3.4), 'crema', .8) + `<ellipse cx="0" cy="3" rx="1.5" ry="1.1" fill="#3a1f3a"/>` + arc('M-6.8 -3.6Q-5.6 -6.8 -2.4 -7.6', 1.6) + face(-.6, .76).replace(/<path d="M-1.2 2.1[^>]*>/, ''),
-    /* dino: UNA sola silueta (dueña, 30-11): cabeza, cuello, lomo, cola y patas con el mismo contorno, como un cuerpo
+    /* dino: UNA sola silueta (dueño, 30-11): cabeza, cuello, lomo, cola y patas con el mismo contorno, como un cuerpo
        de verdad (antes eran piezas sueltas: un rectángulo de cuello bajo una cabeza redonda). Placas y panza van encima o detrás. */
     dino: i => { const p = ['verde', 'menta', 'lila', 'naranja', 'azul', 'rosa'][i % 6]; return piso(11.6, 12)
       + [[1.6, -5.2, 0], [5.6, -4.6, .2], [9.2, -2.6, .6], [12, -.2, 1]].map(([x, y, k]) => gel(P(`M${x - 2.4} ${y + 2.4}L${x - .2} ${y - 3 + k}L${x + 2.2} ${y + 2.4}Z`), 'amarillo', .7)).join('')
@@ -231,7 +231,7 @@ const MG = (() => {
       + [13, 51].map(x => gel(C(x, 29, 11), 'oscuro', 1.2) + `<circle cx="${x}" cy="29" r="6.4" fill="#f3f1fb" stroke="#8a809e" stroke-width="1"/>`).join('')
       + `<path d="M13 29L25 13H43L51 29M25 13L32 29H13M32 29L43 13" fill="none" stroke="${PAL[p][3]}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 29L25 13H43L51 29M25 13L32 29H13M32 29L43 13" fill="none" stroke="${PAL[p][1]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 12H41" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>`
       + gel(R(19, 6, 12, 5, 2.5), 'lila', 1) + `<path d="M43 13l-2 -7h7" fill="none" stroke="#4a4060" stroke-width="3" stroke-linecap="round"/>` + gel(P('M47 3L59 3L57 12L49 12Z'), 'vainilla', 1) + `<circle cx="51" cy="2.6" r="2.4" fill="#ff8cbf"/><circle cx="55.4" cy="2.2" r="2" fill="#5fb0ff"/>`
-      // ruedas sin cara (dueña, 23-12: «no aporta nada la cara»): se cuentan; llevan su eje, sus rayos y un brillo
+      // ruedas sin cara (dueño, 23-12: «no aporta nada la cara»): se cuentan; llevan su eje, sus rayos y un brillo
       + [13, 51].map(x => `<path d="M${x} 23.4V34.6M${x - 4.9} 26.2L${x + 4.9} 31.8M${x - 4.9} 31.8L${x + 4.9} 26.2" stroke="#a59cb8" stroke-width=".9" stroke-linecap="round"/><circle cx="${x}" cy="29" r="2" fill="${PAL[p][1]}" stroke="${PAL[p][3]}" stroke-width=".9"/>`).join('') + '</g></g>';
     return `<svg viewBox="0 -2 ${cols * W} ${Math.ceil(k / cols) * H + 4}" class="grp mg bikes ${cls}" style="--vw:${cols * W};--vh:${Math.ceil(k / cols) * H + 4}">${DEFS}${Array.from({ length: k }, (_, i) => `<g class="bf-g" style="--g:${i}" transform="translate(${((i % cols) + (centra && Math.floor(i / cols) === Math.ceil(k / cols) - 1 && k % cols ? (cols - k % cols) / 2 : 0)) * W} ${Math.floor(i / cols) * H})">${one(color || BC[i % 6])}</g>`).join('')}</svg>`;
   }
@@ -289,7 +289,7 @@ const prodOpts = (g, n, say, hint) => mOpts(g * n, [g * n + n, g * n - n, g + n,
 const unequal = (g, n) => { // g grupos casi iguales, uno distinto (siempre se nota)
   const s = Array(g).fill(n), i = rnd(0, g - 1); s[i] = n + (n > 2 && Math.random() < .5 ? -rnd(1, n - 1) : rnd(1, 2)); return s; };
 
-/* poner las cosas: cada toque en un plato suma UNA y Poli la cuenta; al llegar, el plato queda en verde (24-12; la dueña preguntó cómo se
+/* poner las cosas: cada toque en un plato suma UNA y Poli la cuenta; al llegar, el plato queda en verde (24-12; el dueño preguntó cómo se
    explica: se dice en la pregunta y en la etiqueta) */
 function armaQ() {
   const th = pick(MTH, 1)[0], g = rnd(2, 4), n = rnd(2, 5), una = `${th.f ? 'una' : 'un'} ${th.one}`, FEM = ['frutera', 'bandeja', 'caja', 'tina', 'isla', 'pista', 'pecera', 'hoja'].includes(th.c1);
@@ -508,7 +508,7 @@ NUMLESSON.mtabla2 = F => runSteps([
     render: b => b.innerHTML = `<div class="trio">${[1, 2, 3].map(k => `<div class="panel">${bikeSvg(k)}<p><b>${2 * k}</b> ruedas</p></div>`).join('')}</div>` },
   { say: 'Esta es la tabla del 2. 2, 4, 6, 8, 10… Se escribe 2 por 1, 2 por 2, 2 por 3. Como viste en las filas, el orden no cambia el resultado.',
     render: b => b.innerHTML = `<div class="ttab">${Array.from({ length: 10 }, (_, i) => `<span>${ex(2, i + 1)} <i>=</i> <b>${2 * (i + 1)}</b></span>`).join('')}</div>` },
-  /* parte y suma, una idea por pantalla (norma de la dueña, 23-12): el problema, partir, cada parte y sumar. Cada parte tiene su color
+  /* parte y suma, una idea por pantalla (norma del dueño, 23-12): el problema, partir, cada parte y sumar. Cada parte tiene su color
      en las bicicletas, en los números y en lo que dice Poli */
   { say: '¿Cuántas ruedas tienen 4 bicicletas? Es 2 por 4. Si no te acuerdas, hay un truco.',
     render: b => b.innerHTML = `<div class="col pys"><h2>¿Y si no me acuerdo?</h2><div class="pq"><div class="pg pg0">${pysBici(4, 'azul')}</div></div><div class="mbig">${ex(2, 4)} <i>=</i> <span class="mq">?</span></div></div>` },

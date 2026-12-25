@@ -10,7 +10,7 @@
      4. Pasa a pruebas los commits de esta rama que aún no están en el `main` de pruebas (cherry-pick -x), resolviendo los
         choques de siempre (index.html y sw.js: se queda con lo de pruebas y pone la versión nueva); otro choque → se detiene.
      5. Push al `main` de pruebas y espera a que GitHub termine de publicar la página (pages build and deployment).
-   No pasa nada a producción: eso sigue siendo un Pull Request que une la dueña. */
+   No pasa nada a producción: eso sigue siendo un Pull Request que une el dueño. */
 const { execSync, spawnSync } = require('child_process');
 const fs = require('fs'), path = require('path');
 const APP = path.join(__dirname, '..', '..');

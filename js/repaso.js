@@ -116,7 +116,7 @@ const stonesHtml = (n, cls = '') => Array.from({ length: 5 }, (_, i) => `<i clas
 /* cuántos temas aprendidos de un capítulo entran al Repaso */
 const enRepaso = ch => { const L = TOPICS.filter(T => T.ch === ch && T.learned()); return [L.filter(T => !(save.repasoOff || []).includes(T.id)).length, L.length]; };
 function viewAvance() {
-  /* elegir los temas del Repaso sin salir de Mi avance (dueña, 23-12): después del candado, las mismas tarjetas se encienden y se
+  /* elegir los temas del Repaso sin salir de Mi avance (dueño, 23-12): después del candado, las mismas tarjetas se encienden y se
      apagan. cur.elige solo llega con cur.ok (lo pone adultGate) */
   const elige = !!(cur.elige && cur.ok);
   const ch = chapOf(), learned = TOPICS.filter(T => T.learned()), weakL = learned.filter(weak);
@@ -167,7 +167,7 @@ function viewAvance() {
    Guardar: arma el archivo y se puede COMPARTIR (correo, WhatsApp, Drive…, con el menú del aparato) o descargar.
    El archivo dice de qué app viene (pruebas o la app final) y con qué versión se hizo (appVer).
    Cargar (Rincón de adultos, js/adultos.js): NUNCA borra jugadores: agrega o actualiza, y antes guarda una copia para deshacer
-   (pedido de la dueña, 21-11 y 02-12-2026) */
+   (pedido del dueño, 21-11 y 02-12-2026) */
 const IS_PRUEBAS = KEY !== 'poligonos-magicos-v1';
 const UNDO_KEY = KEY + '-antes-de-cargar';
 function backupFile() {
@@ -185,7 +185,7 @@ function downloadBackup(file = backupFile()) {
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 /* compartir un archivo: celulares y tablets (Android e iPhone); en muchos computadores no se puede y queda solo «Descargar».
-   Se comparte como texto (.txt): Chrome en Android no deja compartir archivos .json (dice que se puede, pero luego falla; dueña, 02-12) */
+   Se comparte como texto (.txt): Chrome en Android no deja compartir archivos .json (dice que se puede, pero luego falla; dueño, 02-12) */
 const shareCopy = f => new File([f], f.name.replace(/\.json$/, '.txt'), { type: 'text/plain' });
 const canShareFile = f => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 const shareBackup = f => navigator.share({ files: [f], title: 'Respaldo de Aprende con Poli', text: 'Respaldo del progreso de Aprende con Poli' });

@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Capítulo 6: dibujos de las cosas que se miden en centímetros y en metros (pendiente 48, dueña 01-12-2026).
+   Capítulo 6: dibujos de las cosas que se miden en centímetros y en metros (pendiente 48, dueño 01-12-2026).
    Estilo Gel 3D (molde docs/pruebas-pantallas/boceto-gel.js, bloque MG.KIT de js/multiplicacion.js) con la FORMA CORRECTA
    de cada cosa, para que se reconozca al tiro:
    - los objetos pueden tener sus partes (ruedas del bus, manilla de la puerta, espiral del cuaderno);
@@ -27,7 +27,7 @@ const MO = (() => {
     + `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
   const at = (x, y, s, inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
 
-  /* ---------- dibujos elegidos por la dueña (02-12; boceto en docs/pruebas-pantallas/boceto-medicion-2.js) ----------
+  /* ---------- dibujos elegidos por el dueño (02-12; boceto en docs/pruebas-pantallas/boceto-medicion-2.js) ----------
      niña o niño D (UNA figura entera, cabeza de tamaño intermedio), plátano curvo, goma blanca de lado redondo con funda de
      papel fina y lápiz en perspectiva */
   const IZQ = [ // mitad izquierda del contorno, de arriba al centro de abajo: [c1x,c1y,c2x,c2y,x,y]
@@ -42,12 +42,12 @@ const MO = (() => {
     return d + 'Z'; };
   const COL = { piel: ['#ffe6d6', '#f7c8ac', '#c98a6a'], pelo: ['#8a5a3c', '#5c3820', '#3a2214'], a: ['#ffc2dc', '#ff8cbf', '#c94f86'], o: ['#bfe1ff', '#5fb0ff', '#2f6fc0'],
     short: ['#9aa0f2', '#6a6fe0', '#4146a8'], zap: ['#ffb3b3', '#ff6b6b', '#c94a4a'], medias: ['#ffffff', '#f0f2fa', '#c7cbe0'] };
-  /* real: cabeza más proporcionada (dueña, 02-12: «más real y no tan grande», para que el metro calce): la cabeza se achica
+  /* real: cabeza más proporcionada (dueño, 02-12: «más real y no tan grande», para que el metro calce): la cabeza se achica
      hacia el cuello (hs) y el cuerpo se alarga por tramos (Y): tronco ×1,25, piernas ×1,7, zapatos igual. Cabeza ≈ 27 % del alto */
-  /* término medio (dueña, 02-12): ni la cabeza original (≈ 46 % del alto) ni la «real» (≈ 27 %, se veía chica): ≈ 36 % */
+  /* término medio (dueño, 02-12): ni la cabeza original (≈ 46 % del alto) ni la «real» (≈ 27 %, se veía chica): ≈ 36 % */
   const HS = .8, K1 = 1.12, K2 = 1.4, Yr = y => y <= 57 ? y : y <= 88 ? 57 + (y - 57) * K1 : y <= 110 ? 57 + 31 * K1 + (y - 88) * K2 : 57 + 31 * K1 + 22 * K2 + (y - 110);
   const ALTO = { top: real => real ? 57 - 53 * HS : 4, pie: real => real ? Yr(118.5) : 118.5 }; // del pelo a la suela
-  /* niña y niño genéricos (dueña, 24-12: «debe usar el nuevo diseño 2d que has hecho de poli, es decir el diseño pero que no sea poli (genérico)»), con la cabeza
+  /* niña y niño genéricos (dueño, 24-12: «debe usar el nuevo diseño 2d que has hecho de poli, es decir el diseño pero que no sea poli (genérico)»), con la cabeza
      en ≈ 38 % del alto (02-12: término medio). Ocupan el mismo lugar que antes: 70 de ancho, del pelo (ALTO.top) a la suela (ALTO.pie) */
   function ninoD(g) { const nena = g === 'a', c = nena ? { p: '#f0c09a', ps: '#b9805a', h: '#2f2530', hs: '#1c1620', a: '#8fd8c2', as: '#3d9a80', pi: '#ff9d93' } : { p: '#ffdcc2', ps: '#d69474', h: '#c98a4a', hs: '#8f5a26', a: '#ffc56b', as: '#cf8a1e', pi: '#7cc3f7', sh: '#7a68c9' };
     const L = (d, f, s, w = 3.6) => `<path d="${d}" fill="${f}" ${s ? `stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`, dos = f => [-1, 1].map(q => `<g transform="translate(100 0) scale(${q} 1)">${f(q)}</g>`).join('');
@@ -57,7 +57,7 @@ const MO = (() => {
       + [-1, 1].map(q => `<ellipse cx="${100 + q * 27}" cy="114" rx="10" ry="13.500" fill="#3a2430"/><circle cx="${103 + q * 27}" cy="108" r="4.300" fill="#fff"/><circle cx="${97 + q * 27}" cy="120" r="2" fill="#fff"/><ellipse cx="${100 + q * 45}" cy="133" rx="10" ry="6" fill="#ff8f8f" opacity=".6"/><path d="M${92 + q * 27} 92q8 -5 16 0" stroke="${c.hs}" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('') + '<path d="M90 137Q100 147 110 137" stroke="#a3485a" stroke-width="3.800" fill="none" stroke-linecap="round"/>'
       + (nena ? L('M33 108C24 54 60 24 100 24C140 24 176 54 167 108C158 96 154 84 150 74C138 84 124 84 112 72C104 84 80 90 54 76C48 88 42 98 33 108Z', c.h, c.hs) + [-1, 1].map(q => `<g transform="translate(${100 + q * 62} 62)">${L('M0 0L-12 -9V9ZM0 0L12 -9V9Z', '#ffd166', '#d99a1e', 2.6)}<circle r="4.500" fill="#ffd166" stroke="#d99a1e" stroke-width="2.600"/></g>`).join('') : L('M33 102C26 52 58 26 92 26C96 24 108 24 112 27C146 30 174 58 167 102C160 94 156 86 153 76C140 84 128 80 120 70C108 84 90 82 82 72C72 84 58 84 48 78C44 88 40 96 33 102Z', c.h, c.hs));
     const k = (ALTO.pie(true) - ALTO.top(true)) / 281; return `<g transform="translate(${(35 - 100 * k).toFixed(2)} ${(ALTO.pie(true) - 343 * k).toFixed(2)}) scale(${k.toFixed(4)})">${cuerpo}<g transform="translate(100 172) scale(.74) translate(-100 -168)">${cabeza}</g></g>`.replace(/(\d\.\d)00(?=\D)/g, '$1'); }
-  const platano1 = (cara) => { // grosor intermedio; el tallo nace del mismo cuerpo (dueña, 24-12)
+  const platano1 = (cara) => { // grosor intermedio; el tallo nace del mismo cuerpo (dueño, 24-12)
     const d = 'M15 9Q14 5 18 4L23 3Q26 3 26 7Q26 19 32 28Q45 47 72 48Q81 48 87 43Q92 40 94 45Q97 60 76 70Q46 80 25 59Q8 41 17 22Q18 16 15 9Z';
     return `<ellipse cx="56" cy="79" rx="34" ry="3.6" fill="#3a2a5a" opacity=".14"/><g transform="translate(-4.6 -1) scale(1.08)">` + gel(P(d), 'amarillo', 2) + `<clipPath id="plcl"><path d="${d}"/></clipPath><linearGradient id="plve" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#7cc142"/><stop offset=".45" stop-color="#7cc142" stop-opacity=".75"/><stop offset="1" stop-color="#7cc142" stop-opacity="0"/></linearGradient>`
       + `<g clip-path="url(#plcl)"><rect x="6" y="0" width="30" height="33" fill="url(#plve)"/><path d="M10 0H30V7Q20 9 10 10ZM87 36H100V51Q92 50 87 43Z" fill="#7a4a24"/>` + ln('M23 25Q30 54 62 59Q80 60 92 51', PAL.amarillo[3], 1.7, 'opacity=".5"') + `</g><path d="${d}" fill="none" stroke="${PAL.amarillo[3]}" stroke-width="2" stroke-linejoin="round"/>` + arc('M19 35Q19 46 28 55', 2.8, .75)
@@ -119,7 +119,7 @@ const MO = (() => {
       + gl(C(53, 60, 3.6), 'amarillo', 1) + gl(R(41, 58, 13, 4.4, 2.2), 'amarillo', 1) // manilla
       + arc('M12 12V40', 2, .55) + at(36, 85, 2.4, face(0, 1)) },
     bus: { w: 170, h: 86, real: 1000, dim: 'w', d: () => MG.veh.busL },
-    /* cama (dueña, 02-12: eran puras formas encimadas): el marco de madera es UNA pieza (cabecera, baranda, pie y patas) y la
+    /* cama (dueño, 02-12: eran puras formas encimadas): el marco de madera es UNA pieza (cabecera, baranda, pie y patas) y la
        ropa de cama es otra (colchón, almohada y plumón de un solo contorno, con la almohada pintada adentro) */
     cama: { w: 150, h: 88, real: 200, dim: 'w', d: () => { const marco = 'M4 82V18Q4 8 13 8Q22 8 22 18V54H130V42Q130 36 138 36Q146 36 146 42V82H139V64H29V82Z';
       const ropa = 'M22 57V40Q22 30 32 30Q44 28 50 34Q54 38 62 36Q96 30 132 38V58Q130 66 122 66Q92 64 62 66Q40 68 22 62Z';
@@ -127,7 +127,7 @@ const MO = (() => {
         + uni('cama', ropa, 'azul', [['blanco', 'M0 0H60V70H0Z'], ['azul', 'M56 30Q62 46 55 70H140V20H60Z']], 1.4, PX.azul[3])
         + ln('M56.5 35Q61 48 56.5 65.6', PX.azul[3], 1.3) + ln('M24 56Q40 60 55 58.5', PX.blanco[3], 1.1) + ln('M30 36Q40 32 49 37', '#fff', 1.5, 'opacity=".85"') + ln('M70 41Q96 36 124 42', '#fff', 1.5, 'opacity=".55"')
         + [[78, 46], [98, 44], [118, 48], [86, 58], [108, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" opacity=".55"/>`).join('')
-        + at(39.5, 46, 1.35, face(0, 1)); } }, // la cara en la almohada (dueña, 23-12: sin ojos se veía rara; en la frazada quedaba perdida)
+        + at(39.5, 46, 1.35, face(0, 1)); } }, // la cara en la almohada (dueño, 23-12: sin ojos se veía rara; en la frazada quedaba perdida)
     arbol: { w: 110, h: 140, real: 500, dim: 'h', d: () => { // UNA silueta: copa y tronco con un solo contorno
       const d = 'M48 136C50 122 50 108 48 96C36 100 18 96 12 84C2 80 2 62 12 56C6 44 14 28 28 28C30 12 48 4 60 10C72 4 90 12 90 28C104 30 110 46 102 58C110 66 106 84 94 88C88 98 74 100 62 96C60 108 60 122 64 136Z';
       return sombra(56, 136, 30) + uni('arbol', d, 'hoja', [['cafe', 'M47.4 97.5Q55 101.5 62.6 97.5L70 140H40Z']], 1.6, '#2f6a1e')
@@ -156,7 +156,7 @@ const MO = (() => {
       + ln('M24 50L30 70H44L38 50M156 50L150 70H136L142 50', '#fff', 1.4)
       + gl(P('M14 44V60L22 64V48Z'), 'blanco', 1) + gl(P('M166 44V60L158 64V48Z'), 'blanco', 1)
       + gl(C(100, 66, 4), 'blanco', 1) + `<path d="M98 64l2-1 2 1-.6 2h-2.8z" fill="#4a4060"/>` },
-    /* pasillo y piscina (dueña, 24-12: puertas descuadradas, escalera mal puesta y un círculo que no se entendía): todo se va al mismo punto de fuga (65, 45) */
+    /* pasillo y piscina (dueño, 24-12: puertas descuadradas, escalera mal puesta y un círculo que no se entendía): todo se va al mismo punto de fuga (65, 45) */
     pasillo: { w: 130, h: 110, real: 1500, dim: 'w', d: () => { const pi = x => 110 - x, te = x => 2 + (x - 2) * .683, pu = (a, b, q, c, w) => { const X = x => q ? 130 - x : x, al = x => (pi(x) - (pi(x) - te(x)) * .7).toFixed(1); return gl(P(`M${X(a)} ${al(a)}L${X(b)} ${al(b)}V${pi(b)}L${X(a)} ${pi(a)}Z`), c, w) + gl(C(X(b - (b - a) * .2), pi(b) - (pi(b) - te(b)) * .34, w * 1.5), 'amarillo', .6); };
       return gl(R(2, 2, 126, 106, 6), 'crema', 1.2) + `<path d="M2 108L48 62H82L128 108Z" fill="url(#kg-azul)" stroke="${PX.azul[3]}" stroke-width="1.2"/>` + ln('M65 62V108M56.5 62L33 108M73.500 62L97 108M37.500 72.500H92.500M22 88H108', PX.azul[0], 1, 'opacity=".7"') + `<path d="M2 2L48 33.400H82L128 2Z" fill="#fffef6" stroke="${PX.crema[2]}" stroke-width="1"/>`
         + gl(R(48, 33.4, 34, 28.6, 1), 'vainilla', 1) + `<rect x="55" y="38" width="20" height="13" rx="2" fill="#cdeeff" stroke="${PX.vainilla[3]}" stroke-width="1"/><path d="M65 38V51" stroke="${PX.vainilla[3]}" stroke-width=".8"/>` + pu(10, 25, 0, 'naranja', 1.1) + pu(34, 41.5, 0, 'rosa', .9) + pu(10, 25, 1, 'verde', 1.1) + pu(34, 41.5, 1, 'lila', .9)
@@ -275,7 +275,7 @@ const MO = (() => {
       + tx(X + 70, yb - 66, 17, '2 metros', '#d42645') + tx(X + 74, yb - 50, 10, '(200 centímetros)', '#d42645');
     return svg(X + 120, yb + 8, g, 'mob esc escP', 0, top - 4);
   }
-  /* la cosa SOLA y una línea punteada en lo que se mide (dueña, 02-12 y 24-12: lo que se muestra tiene que coincidir con lo que se
+  /* la cosa SOLA y una línea punteada en lo que se mide (dueño, 02-12 y 24-12: lo que se muestra tiene que coincidir con lo que se
      pregunta; una niña y un metro al lado son otras dos medidas y confunden). txt: '¿?' al preguntar, la medida al acertar */
   /* BORDE: de dónde a dónde llega el dibujo de verdad (sin su sombra ni el margen de la caja): la línea mide la cosa, ni más ni menos */
   const BORDE = { puerta: [2, 119], cama: [4, 146], pizarra: [4, 156], arbol: [8, 136], bus: [2, 168], cuchara: [2, 101], zapato: [5, 102], platano: [8.4, 97.4], cuaderno: [4, 98], goma: [3, 76.6], lapiz: [0, 130] };
