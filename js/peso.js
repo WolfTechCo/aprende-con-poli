@@ -10,7 +10,7 @@
    Se enchufa al motor de los capítulos 3 a 6 (islas tipo 'num', NQ, NUMLESSON, NUMGAME, quizGame, runSteps) y se agrega al
    final del capítulo 6, como «Crea patrones» en el capítulo 4. Quien ya jugaba la ve con «¡Nuevo!» y no pierde nada.
    Siempre UNA sola respuesta correcta: solo se comparan cosas de pesos muy distintos (clases de peso).
-   Boceto aprobado por la dueña (01-12-2026): docs/pruebas-pantallas/boceto-peso.js (pesa A con asa, cosas con cara,
+   Boceto aprobado por el dueño (01-12-2026): docs/pruebas-pantallas/boceto-peso.js (pesa A con asa, cosas con cara,
    manos y balanza).
    ========================================================= */
 
@@ -27,7 +27,7 @@ const PE = (() => {
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="${PX.plata[3]}" stroke-width="3.4"/>`
     + `<path d="M${x - 5} ${y - 22}Q${x - 6} ${y - 30} ${x} ${y - 30}Q${x + 6} ${y - 30} ${x + 5} ${y - 22}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/>`
     + gl(P(`M${x - 10} ${y - 22}H${x + 10}Q${x + 13} ${y - 22} ${x + 14} ${y - 18}L${x + 16} ${y - 4}Q${x + 16} ${y} ${x + 12} ${y}H${x - 12}Q${x - 16} ${y} ${x - 16} ${y - 4}L${x - 14} ${y - 18}Q${x - 13} ${y - 22} ${x - 10} ${y - 22}Z`), 'plata', 1.3)
-    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 4.5, 12.5, '1 kg', '#2b2d6e') + '</g>'; // texto oscuro y grande: se lee en la balanza (dueña, 01-12)
+    + arc(`M${x - 11} ${y - 18}Q${x - 6} ${y - 20} ${x - 1} ${y - 20}`, 1.5, .9) + T(x, y - 4.5, 12.5, '1 kg', '#2b2d6e') + '</g>'; // texto oscuro y grande: se lee en la balanza (dueño, 01-12)
   /* pila de n pesas (de 1 a 7): filas de 3 como máximo, la de abajo más larga; con 4, dos y dos */
   const pila = (cx, y, n) => { const rows = n <= 3 ? [n] : n === 4 ? [2, 2] : n <= 6 ? [3, n - 3] : [3, 3, n - 6]; let i = 0;
     return rows.map((k, r) => Array.from({ length: k }, (_, j) => pesa(cx + (j - (k - 1) / 2) * 30, y - r * 27, i++)).join('')).join(''); };
@@ -40,7 +40,7 @@ const PE = (() => {
       + gel(P(`M${cx - 40} ${H - 8}Q${cx - 40} ${H - 24} ${cx - 18} ${H - 24}H${cx + 18}Q${cx + 40} ${H - 24} ${cx + 40} ${H - 8}Z`), col, 1.4)
       + gel(R(cx - 7, py, 14, H - 24 - py, 6), col, 1.2);
     g += `<g transform="rotate(${(a * 180 / Math.PI).toFixed(1)} ${cx} ${py})">` + gel(R(cx - arm - 7, py - 6, 2 * arm + 14, 12, 6), col, 1.2) + arc(`M${cx - arm} ${py - 3}H${cx - 24}`, 1.6, .7) + '</g>'
-      + gel(C(cx, py, 12), 'amarillo', 1.2) + `<g transform="translate(${cx} ${py + 1})">${face(0, .75, { sep: 3 })}</g>`;
+      + gel(C(cx, py, 12), 'amarillo', 1.2) + gel(C(cx, py, 4.4), 'naranja', 1) + arc(`M${cx - 7.5} ${py - 3}Q${cx - 6} ${py - 7} ${cx - 2} ${py - 8}`, 1.8, .8); // sin cara (dueño, 23-12: ahí no aporta, las cosas que se pesan ya tienen)
     ends.forEach(([x, y], i) => {
       const by = y + 58;
       g += `<path d="M${x} ${y}L${x - 46} ${by - 2}M${x} ${y}L${x + 46} ${by - 2}" stroke="#8a8fb8" stroke-width="1.8"/>` + gel(C(x, y, 4), 'oscuro', .8)
@@ -56,7 +56,7 @@ const PE = (() => {
       + gl(P('M8 22L12 10H52L56 22V78Q56 83 51 83H13Q8 83 8 78Z'), 'blanco', 1.4)
       + gl(P('M12 10L16 2H48L52 10Z'), 'blanco', 1.2) + ln('M20 2L22 10M32 2V10M44 2L42 10', '#b9bfd6', 1)
       + `<path d="M9 38H55V68H9Z" fill="url(#kg-rojo)"/>` + ln('M9 38H55M9 68H55', PAL.rojo[3], 1)
-      + T(32, 47.5, 9, 'HARINA', '#fff') + T(32, 65, 17, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 72V77', 1.6, .6) + cara(32, 29, .85) },
+      + T(32, 47.5, 9, 'HARINA', '#fff') + T(32, 65, 17, '1 kg', '#fff') + arc('M13 26V36', 2, .8) + arc('M14 72V77', 1.6, .6) + cara(32, 27.5, 1.45) },
     sandia: { w: 96, h: 70, d: () => { const d = 'M48 6C76 6 94 22 94 40C94 58 74 68 48 68C22 68 2 58 2 40C2 22 20 6 48 6Z';
       const st = [14, 30, 48, 66, 82].map(x => [PAL.verde[3], `M${x - 4} 0Q${x - 10} 38 ${x - 4} 70H${x + 4}Q${x - 2} 38 ${x + 4} 0Z`, 'opacity=".55"']);
       return sombra(48, 68, 44) + uni('sandia', d, 'verde', st, 1.5, PAL.verde[3]) + arc('M16 24Q24 12 40 10', 2.6, .8) + dot(12, 32, 1.2) + cara(48, 40, 1.5); } },
@@ -70,16 +70,18 @@ const PE = (() => {
       + `<path d="M24 16Q24 4 36 4Q48 4 48 16" fill="none" stroke="${PAL.azul[3]}" stroke-width="5"/><path d="M24 16Q24 4 36 4Q48 4 48 16" fill="none" stroke="${PAL.azul[1]}" stroke-width="2.6"/>`
       + gl(P('M10 30Q10 14 26 14H46Q62 14 62 30V76Q62 82 56 82H16Q10 82 10 76Z'), 'azul', 1.5)
       + gl(P('M18 52Q18 48 22 48H50Q54 48 54 52V72Q54 76 50 76H22Q18 76 18 72Z'), 'menta', 1.2) + ln('M18 56H54', PAL.menta[3], 1.2)
-      + gl(R(33, 53, 6, 7, 2), 'amarillo', .8) + arc('M16 30Q18 20 28 18', 2.2, .8) + cara(36, 34, 1.1) },
-    pluma: { w: 90, h: 50, d: () => { const d = 'M6 44Q30 40 54 24Q72 12 86 4Q82 18 68 30Q50 44 20 46Q10 47 6 44Z';
-      return sombra(46, 48, 34) + uni('pluma', d, 'rosa', [[PAL.rosa[0], 'M10 44Q40 34 84 6L86 4Q72 20 56 32Q36 44 10 44Z', 'opacity=".55"']], 1.2, PAL.rosa[3])
-        + ln('M2 47Q36 38 84 6', PAL.rosa[3], 1.3) + ln('M30 40L26 32M42 34L38 25M54 26L51 17M64 19L62 11', PAL.rosa[3], .8, 'opacity=".6"') + cara(48, 34, .8); } },
+      + gl(R(33, 53, 6, 7, 2), 'amarillo', .8) + arc('M16 30Q18 20 28 18', 2.2, .8) + cara(36, 33, 1.95) },
+    /* pluma con su cañón, barbas a los dos lados y cortes en el borde (antes parecía una vaina; 24-12) */
+    pluma: { w: 90, h: 54, d: () => { const d = 'M20 42Q20 30 32 22L35 25L38 18Q56 5 87 4Q86 20 72 31L67 29L66 35Q56 42 44 44L42 40L38 45Q28 46 20 42Z';
+      const barbas = [[30, 37, 29, 27], [40, 32, 41, 18], [51, 25.5, 55, 11], [62, 18.5, 69, 7], [36, 34, 44, 42], [47, 28, 58, 38], [58, 21, 70, 29], [69, 14, 80, 20]];
+      return sombra(48, 51, 32) + uni('pluma', d, 'rosa', [], 1.3, PAL.rosa[3]) + barbas.map(([a, b, c, e]) => ln(`M${a} ${b}L${c} ${e}`, '#fff', 1.2, 'opacity=".6"')).join('')
+        + ln('M4 50Q20 44 40 32Q62 19 84 6', PAL.rosa[3], 1.6) + cara(44, 31, 1.15); } },
     saco: { w: 70, h: 84, d: () => sombra(35, 82, 30)
       + gl(P('M14 28Q8 50 10 70Q11 81 22 81H48Q59 81 60 70Q62 50 56 28Q50 22 35 22Q20 22 14 28Z'), 'crema', 1.4)
       + gl(P('M20 26Q22 14 18 6Q30 10 35 8Q40 10 52 6Q48 14 50 26Q35 30 20 26Z'), 'crema', 1.2)
       + `<path d="M20 25Q35 30 50 25" fill="none" stroke="${PAL.rojo[2]}" stroke-width="2.4"/>`
       + gl(R(14, 48, 42, 20, 5), 'blanco', 1) + T(35, 62.5, 12, 'azúcar', PAL.azul[3]) + arc('M16 40Q16 32 22 30', 2, .7) + cara(35, 40, 1.05) },
-    naranja: { w: 60, h: 58, d: () => `<g transform="translate(30 30) scale(2.4)">${ITEM.naranja()}</g>` },
+    naranja: { w: 60, h: 68, d: () => `<g transform="translate(30 39) scale(2.4)">${ITEM.naranja().replace(/stroke-width="1.2"/g, 'stroke-width=".7"')}</g>` },
     mitad: { w: 64, h: 56, d: () => sombra(32, 54, 26) + gel(P('M3 20A29 33 0 0 0 61 20Z'), 'naranja', 1.3)
       + arc('M9 28Q12 40 22 46', 2, .7) + [[44, 40], [50, 30], [38, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".7" fill="#ffd2a0" opacity=".8"/>`).join('')
       + `<ellipse cx="32" cy="20" rx="29" ry="11" fill="#fff3c4" stroke="${PAL.naranja[3]}" stroke-width="1.3"/><ellipse cx="32" cy="20" rx="25" ry="8.6" fill="#ffb54a"/>`
@@ -106,7 +108,7 @@ const PE = (() => {
   };
   const art = k => k === 'nino' ? gx('una niña', 'un niño') : COSA[k][1], nom = k => k === 'nino' ? gx('niña', 'niño') : COSA[k][2];
   /* el color de las cosas del capítulo 5 (pelota, dulce) se sortea UNA vez por pregunta (nuevo()): así la pelota de la balanza
-     y la de la tarjeta son del mismo color (dueña, 01-12) */
+     y la de la tarjeta son del mismo color (dueño, 01-12) */
   let VI = 0; const nuevo = () => { VI = rnd(0, 7); };
   /* el dibujo de una cosa: { w, h, d } */
   const dib = k => { const t = COSA[k] ? COSA[k][0] : 'n'; // la mitad y el gajo solo están en O
@@ -115,12 +117,12 @@ const PE = (() => {
     return { w: 30, h: 30, d: () => `<g transform="translate(15 15)">${ITEM[k](VI)}</g>` }; };
   const one = (k, cls = 'mopt') => { const o = dib(k); return svg(o.w + 6, o.h + 6, `<g transform="translate(3 3)">${o.d()}</g>`, 'mob ' + cls); };
   /* a escala: todas en una caja de 100 × 100, del tamaño z. Se compara por SUPERFICIE (no por el lado más largo): así el bus,
-     largo y bajito, no queda más chico que la mochila, que es alta (dueña, 01-12). Lo que no cabe se achica a la caja */
+     largo y bajito, no queda más chico que la mochila, que es alta (dueño, 01-12). Lo que no cabe se achica a la caja */
   const escala = (k, cls = 'mopt', set = false) => { const o = dib(k), z = set ? { naranja: .9, mitad: .82, gajo: .5 }[k] : .3 + .7 * COSA[k][4];
     const s = Math.min(94 / o.w, 94 / o.h, 66 * z / Math.sqrt(o.w * o.h));
     return svg(100, 100, `<g transform="translate(${50 - o.w * s / 2} ${97 - o.h * s}) scale(${s.toFixed(3)})">${o.d()}</g>`, 'mob ' + cls); };
   /* tamaño de una cosa en la balanza o en la mano: cabe en una caja de ancho W y de alto según su tamaño (z). Antes se medía solo
-     por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueña, 01-12) */
+     por el ancho y lo alto (la harina, la piña) quedaba chico al lado de las pesas (dueño, 01-12) */
   const escalaCaja = (k, W = 96) => { const o = dib(k), z = COSA[k] ? COSA[k][4] : .6; return Math.min(W / o.w, (30 + 52 * z) / o.h); };
   /* una cosa sobre el platillo (base en y) */
   const enPlato = k => (x, y) => { const o = dib(k), s = escalaCaja(k); return `<g transform="translate(${x - o.w * s / 2} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`; };
@@ -128,7 +130,7 @@ const PE = (() => {
   const harinas = n => (x, y) => { const o = O.harina, s = 46 / o.h, w = o.w * s; return Array.from({ length: n }, (_, i) => `<g transform="translate(${x - n * w / 2 + i * w} ${y - o.h * s + 3}) scale(${s.toFixed(3)})">${o.d()}</g>`).join(''); };
 
   /* ---------- las dos manos: una cosa en cada mano; la mano con lo más pesado baja ----------
-     Vistas DE LADO (dueña, 01-12): la palma estirada hacia arriba, los dedos juntos hacia el centro, el pulgar arriba cerca de la
+     Vistas DE LADO (dueño, 01-12): la palma estirada hacia arriba, los dedos juntos hacia el centro, el pulgar arriba cerca de la
      muñeca y el puño de la manga afuera; la cosa va apoyada encima de la palma. Una sola silueta. y = arriba de la palma */
   function mano(x, y, flip = false) {
     const d = 'M-50 26L-50 4Q-44 1 -38 0Q-37 -9 -30 -9Q-22 -9 -24 -1L22 -1Q34 -2 40 -6Q46 -9 47 -3Q47 4 40 7Q24 11 8 13Q-14 16 -26 20Q-38 24 -50 26Z';
@@ -187,13 +189,13 @@ function pesoFilaQ() {
     opts: shuffle(ks).map(k => pesOpt(k, k === right, say, mas ? 'Piensa: ¿cuál te costaría más levantar?' : 'Piensa: ¿cuál levantarías con un dedo?', PE.escala)) };
 }
 /* kilo: ¿pesa más o menos que 1 kg? Junto al paquete de harina de 1 kg (libro p258-259). La pregunta nombra la cosa y
-   compara con «que» (dueña, 01-12: antes decía solo «¿Más o menos de 1 kg?») */
+   compara con «que» (dueño, 01-12: antes decía solo «¿Más o menos de 1 kg?») */
 function pesoKgQ() {
   PE.nuevo();
   const mas = Math.random() < .5, k = pick(Object.keys(PE.COSA).filter(x => mas ? PE.COSA[x][3] >= 3 : PE.COSA[x][3] <= 2), 1)[0];
   const say = `¡Sí! ${cap(elDe(k))} pesa ${mas ? 'más' : 'menos'} que el paquete de harina: ${mas ? 'más' : 'menos'} que 1 kg.`;
   return { prompt: `¿${cap(elDe(k))} pesa más o menos que 1 kg?`, voice: `El paquete de harina pesa un kilo. ¿${cap(elDe(k))} pesa más o menos que un kilo?`, cls: 'txt',
-    shape: `<div class="nshape mcomp mrow">${mlab(PE.one(k, ''), cap(PE.nom(k)))}${mlab(PE.one('harina', ''), 'Harina: 1 kg')}</div>`,
+    shape: `<div class="nshape mcomp mrow">${mlab(PE.escala(k, ''), cap(PE.nom(k)))}${mlab(PE.escala('harina', ''), 'Harina: 1 kg')}</div>`,
     opts: [['Más que 1&nbsp;kg', mas], ['Menos que 1&nbsp;kg', !mas]].map(([html, ok]) => ({ html, ok, say, hint: 'El paquete de harina pesa 1 kg. ¿Esto pesa más o menos que la harina?' })) };
 }
 /* estima: dos opciones que difieren 10 veces; la otra «sería demasiado» o «muy poco» (libro p260-261) */
@@ -244,7 +246,7 @@ const PEICO = w => `<path d="M50 20V78" stroke="${w ? '#fff' : '#3b4cc4'}" strok
   + `<path d="M30 84H70" stroke="${w ? '#fff' : '#3b4cc4'}" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="24" r="7" fill="${w ? '#fff' : '#ffd23c'}"/>`
   + `<path d="M14 30L4 56H24Z M86 30L76 56H96Z" fill="none" stroke="${w ? '#fff' : '#8a8fb8'}" stroke-width="2.4" stroke-linejoin="round"/>`
   + `<path d="M2 56Q14 66 26 56Z M74 56Q86 66 98 56Z" fill="${w ? '#fff' : '#5fb0ff'}"/><path d="M8 52H20L18 44H10Z" fill="${w ? 'rgba(255,255,255,.7)' : '#aab3cc'}"/>`;
-FIG.mpeso = MPESO; MPESO.ico = { g1: `<svg viewBox="0 0 100 100">${PEICO(false)}</svg>` };
+FIG.mpeso = MPESO;
 MEDS.push(MPESO);
 CH[6].nodes = ['intro6', ...MEDS.map(T => T.id), 'challengeMed'];
 CH[6].types = [...CH[6].types, 'n:pe_mira', 'n:pe_fila', 'n:pe_kg', 'n:pe_balanza', 'n:pe_con'];

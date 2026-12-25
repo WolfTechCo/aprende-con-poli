@@ -4,8 +4,20 @@
    ese está en CHANGELOG.md). Al actualizarse, se muestra una vez en la portada.
    Para publicar una versión con novedades: subir APPVER y agregar su entrada arriba de NEWS.
    ========================================================= */
-const APPVER = '3.4.4';
+const APPVER = '3.7.0';
 const NEWS = [
+  /* entrega «normas de diseño» (parte 2): se actualiza esta misma tarjeta mientras dure. La fecha se ajusta al día en que llega a las familias */
+  { v: '3.7.0', date: '2026-12-23', items: [
+    ['⏰', 'Reloj de agujas', 'La isla del reloj ahora enseña los dos: <b>de agujas</b> y digital. Se aprende el horario y el minutero, y se ponen las agujas tocando los números. ¡Y el botón del despertador se aprieta!'],
+    ['🎨', 'Dibujos nuevos', 'Objetos, animales, autos e íconos de las islas tienen <b>dibujos nuevos</b>, con más color y relieve.'],
+    ['🎯', 'Practicar lo que me costó', 'Al terminar un juego se puede repetir <b>solo lo que costó</b>, con otros números. Y hay nuevas formas de responder tocando el dibujo.'],
+    ['🎀', 'Problemas con cintas', 'En Centímetros y metros hay un juego extra: comparar dos cintas, unirlas y descubrir <b>quién tiene razón</b>. También se aprende a estimar.'],
+    ['🔍', 'Todo más grande', 'Los dibujos y las letras ahora llenan la pantalla en todos los capítulos, sobre todo en tablet.'],
+    ['🚲', 'Parte y suma, paso a paso', 'El truco para las tablas ahora se explica en cuatro pasos, con bicicletas de colores.'],
+    ['🎨', 'Colores que ayudan', 'El día, el mes y el año llevan cada uno su color, igual en la pantalla y en lo que dice Poli.'],
+    ['📈', 'Mi avance se lee mejor', 'El porcentaje de cada tema se ve grande, y los <b>temas del Repaso</b> se eligen ahí mismo, encendiendo o apagando cada uno.'],
+    ['💜', 'Poli da pistas', 'Poli lee la pregunta y agrega cómo mirar. En las lecciones, «Siguiente» aparece cuando termina de hablar.'],
+  ] },
   /* una tarjeta por entrega (no por versión): reúne 3.3.0 a 3.5.0. Queda con v 3.4.4 para que quien ya vio la ventana no la vea otra vez */
   { v: '3.4.4', date: '2026-11-30', items: [
     ['📏', 'Capítulo 6: Medición', 'Calendario, fechas, reloj digital, cuánto tiempo pasa, medir con clips y regla, y <b>el peso</b>: más pesado, más liviano, el kilo y la balanza.'],
@@ -72,7 +84,7 @@ function maybeShowNews() {
   ov.className = 'modal';
   ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Novedades"><div class="mpoli">${POLI_SVG}</div>
     <h2>✨ ¡Aprende con Poli tiene novedades!</h2><div class="mscroll">${newsItems(fresh.flatMap(n => n.items))}</div>
-    <button class="btn gold" id="mOk">¡Genial!</button><button class="tinybtn" id="mAll">Ver todas las novedades</button></div>`;
+    <button class="btn" id="mOk">¡Genial!</button><button class="tinybtn" id="mAll">Ver todas las novedades</button></div>`;
   $('#app').appendChild(ov);
   const close = () => { remember(); ov.remove(); };
   $('#mOk', ov).onclick = () => { sfx.pop(); close(); };

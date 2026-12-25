@@ -9,7 +9,7 @@ const TOPICS = [
   { id: 'poli', ch: 1, name: 'Polígonos', learned: () => !!prog('intro').lesson, gen: () => makeQuestion(pick(CH[1].types, 1)[0]) },
   { id: 'fig3d', ch: 2, name: 'Figuras 2D y 3D', learned: () => !!prog('intro3d').lesson, gen: () => makeQuestion(pick(CH[2].types, 1)[0]) },
   { id: 'udc', ch: 3, gen: () => NQ.blocks(pick(['mat', 'loose', 'canje'], 1)[0]) },
-  { id: 'valor', ch: 3, gen: () => pick([NQ.value, NQ.place, NQ.which, NQ.sum, NQ.missing], 1)[0]() },
+  { id: 'valor', ch: 3, gen: () => pick([NQ.value, NQ.vtoca, NQ.place, NQ.which, NQ.sum, NQ.missing], 1)[0]() },
   { id: 'nota', ch: 3, gen: () => pick([() => NQ.nota(rnd(0, 3)), NQ.notaRev], 1)[0]() },
   { id: 'tabla', ch: 3, gen: () => NQ.table() },
   { id: 'secu', ch: 3, gen: () => pick([NQ.next, () => NQ.rule()], 1)[0]() },
@@ -41,7 +41,7 @@ function viewRepaso() {
   const learned = TOPICS.filter(T => T.learned()), list = repasoTopics();
   if (!list.length) {
     frame(`<div class="stepbody"><div class="col"><h2>Repaso del día</h2><span class="sub">${learned.length ? 'No hay temas elegidos para repasar.' : 'Primero aprende algún tema en el mapa.'}</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.say(learned.length ? 'Pídele a tu apoderado que elija temas para repasar.' : `Primero aprende algo en el mapa, ${save.name}. ¡Después repasamos!`);
     return;
   }
@@ -67,13 +67,13 @@ function viewRepaso() {
       ...qArgs(q), // igual que en los juegos: tocar en el dibujo (calendario, fechas), lo que se muestra al acertar y las pistas que se ven
       onRight: first => { res[qi] = first; track(chosen[qi].id, first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); },
     });
-    poli.say(q.voice || q.prompt);
+    poli.say(vozQ(q));
   };
   const finish = () => {
     const good = res.filter(Boolean).length;
     sfx.win(); confetti(120);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Repaso listo!</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.cheer(good === qs.length ? `¡Perfecto, ${save.name}! Lo recuerdas todo.` : `¡Muy bien, ${save.name}! Repasar un poquito cada día te hace más fuerte.`);
   };
   show();
@@ -113,30 +113,48 @@ const chapStones = ch => {
   return { k: L.some(x => x.k === 'prac') ? 'prac' : 'ok', s: Math.round(L.reduce((a, x) => a + x.stones, 0) / all.length) };
 };
 const stonesHtml = (n, cls = '') => Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}" style="--i:${i}"></i>`).join('');
+/* cuántos temas aprendidos de un capítulo entran al Repaso */
+const enRepaso = ch => { const L = TOPICS.filter(T => T.ch === ch && T.learned()); return [L.filter(T => !(save.repasoOff || []).includes(T.id)).length, L.length]; };
 function viewAvance() {
+  /* elegir los temas del Repaso sin salir de Mi avance (dueño, 23-12): después del candado, las mismas tarjetas se encienden y se
+     apagan. cur.elige solo llega con cur.ok (lo pone adultGate) */
+  const elige = !!(cur.elige && cur.ok);
   const ch = chapOf(), learned = TOPICS.filter(T => T.learned()), weakL = learned.filter(weak);
   const t = save.today && save.today.d === dayKey() ? save.today : null;
   const fam = (t && t.n ? `<b>Hoy:</b> ${t.n} ${t.n === 1 ? 'respuesta' : 'respuestas'} · ${Math.round(100 * t.ok / t.n)} % a la primera` : '<b>Hoy</b> aún no practica')
     + (weakL.length ? ` · <b>Para practicar:</b> ${weakL.map(T => T.name).join(', ')}` : '');
   const card = T => {
     const L = levelOf(T), inRep = T.learned() && !(save.repasoOff || []).includes(T.id);
-    return `<button class="tcard ${L.k}" data-t="${T.id}"><span class="temo">${L.emo}</span><span class="tbody"><b>${T.name}</b>
+    if (elige) return `<button class="tcard ${L.k} ${inRep ? '' : 'no'}" data-t="${T.id}" role="switch" aria-checked="${inRep}" ${T.learned() ? '' : 'disabled'}><span class="temo">${L.emo}</span><span class="tbody"><b>${T.name}</b>
+      <small><span class="sw"><i></i></span><span class="tw">${T.learned() ? inRep ? 'En el Repaso' : 'No entra' : 'Aún no se aprende'}</span></small></span></button>`;
+    return `<button class="tcard ${L.k}" data-t="${T.id}"><span class="temo">${L.emo}${inRep ? '<i class="trep" title="Entra al Repaso del día">🔁</i>' : ''}</span><span class="tbody"><b>${T.name}</b>
       <span class="road">${stonesHtml(L.stones)}<em style="--to:${L.stones}">${starSvg(true)}</em></span>
-      <small><span class="tw">${L.word}</span>${L.p != null ? `<span class="tp">${L.p} %</span>` : ''}${inRep ? '<span class="trep" title="Entra al Repaso del día">🔁</span>' : ''}</small></span></button>`;
+      ${L.p != null ? `<span class="tp">${L.p}&nbsp;%</span>` : ''}<small><span class="tw">${L.word}</span></small></span></button>`;
   };
-  const el = frame(`<div class="tabwrap avwrap">
-    <p class="famline">👪 ${fam}</p>
-    ${chapTabs(ch, k => { const c = chapStones(k); return { done: c.s === 5, html: c.k === 'off' ? '🔒' : `<span class="mroad">${stonesHtml(c.s)}</span>${c.k === 'prac' ? '<span>💪</span>' : ''}` }; })}
+  const el = frame(`<div class="tabwrap avwrap ${elige ? 'elige' : ''}">
+    <p class="famline">${elige ? `🔒 <b>Para adultos:</b> toca un tema para ponerlo o sacarlo del Repaso de ${esc2(save.name)}.` : `👪 ${fam}`}</p>
+    ${chapTabs(ch, k => { if (elige) { const [a, b] = enRepaso(k); return { done: false, html: b ? `${a} de ${b}` : '🔒' }; } const c = chapStones(k); return { done: c.s === 5, html: c.k === 'off' ? '🔒' : `<span class="mroad">${stonesHtml(c.s)}</span>${c.k === 'prac' ? '<span>💪</span>' : ''}` }; })}
     <div class="tgrid" style="--n:${TOPICS.filter(T => T.ch === ch).length}">${TOPICS.filter(T => T.ch === ch).map(card).join('')}</div>
-    <div class="avfoot"><span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`, 'fill');
+    <div class="avfoot">${elige ? `<button class="btn sm ghost" id="bTodos"></button><button class="btn sm" id="bListo">Listo</button></div></div>` : `<span>🔁 = entra al Repaso del día</span><button class="btn sm ghost" id="bRepSel">🔒 Elegir temas del Repaso</button></div></div>`}`, 'fill');
   fitChapRow($('.ctabs', el));
-  $$('.ctab', el).forEach(b => b.onclick = () => { go('avance', { ch: +b.dataset.ch, again: true }); poli.say(chapName(+b.dataset.ch)); });
+  $$('.ctab', el).forEach(b => b.onclick = () => { go('avance', { ch: +b.dataset.ch, again: true, elige, ok: cur.ok }); poli.say(chapName(+b.dataset.ch)); });
+  if (elige) {
+    $('#title').textContent = 'Temas del Repaso';
+    const mios = TOPICS.filter(T => T.ch === ch && T.learned()), todos = mios.every(T => !(save.repasoOff || []).includes(T.id));
+    const pon = (ids, on) => { const off = new Set(save.repasoOff || []); ids.forEach(i => on ? off.delete(i) : off.add(i)); save.repasoOff = [...off]; persist(); go('avance', { ch, again: true, elige: true, ok: true }); };
+    $('#bTodos').textContent = todos ? 'Ninguno' : 'Todos'; $('#bTodos').hidden = mios.length < 2;
+    $('#bTodos').onclick = () => pon(mios.map(T => T.id), !todos);
+    $('#bListo').onclick = () => go('avance', { ch });
+    $$('.tcard', el).forEach(b => { b.style.animation = cur.again ? 'none' : ''; b.onclick = () => pon([b.dataset.t], (save.repasoOff || []).includes(b.dataset.t)); });
+    if (!cur.again) poli.say('Elige qué temas entran al Repaso del día.'); else $('#bubbleText').textContent = 'Elige qué temas entran al Repaso del día.';
+    return;
+  }
   $$('.tcard', el).forEach(b => b.onclick = () => {
     const T = TOP[b.dataset.t], L = levelOf(T); sfx.tap(2);
     $$('.tcard', el).forEach(x => x.classList.toggle('sel', x === b));
     L.k === 'top' ? poli.cheer(TOPIC_SAYS.top(T)) : poli.say(TOPIC_SAYS[L.k](T));
   });
-  $('#bRepSel', el).onclick = () => go('adultos', { from: 'avance', sec: 'kids', edit: root.cur });
+  $('#bRepSel', el).onclick = () => go('adultos', { from: 'avance', elige: ch });
   if (cur.again) return; // al cambiar de pestaña Poli no repite el saludo
   const last = Math.max(0, ...Object.values(save.stats || {}).map(x => x.last || 0));
   poli.say(!last ? '¡Aquí verás tu camino! Juega una isla y empieza a llenarlo.'
@@ -149,7 +167,7 @@ function viewAvance() {
    Guardar: arma el archivo y se puede COMPARTIR (correo, WhatsApp, Drive…, con el menú del aparato) o descargar.
    El archivo dice de qué app viene (pruebas o la app final) y con qué versión se hizo (appVer).
    Cargar (Rincón de adultos, js/adultos.js): NUNCA borra jugadores: agrega o actualiza, y antes guarda una copia para deshacer
-   (pedido de la dueña, 21-11 y 02-12-2026) */
+   (pedido del dueño, 21-11 y 02-12-2026) */
 const IS_PRUEBAS = KEY !== 'poligonos-magicos-v1';
 const UNDO_KEY = KEY + '-antes-de-cargar';
 function backupFile() {
@@ -167,7 +185,7 @@ function downloadBackup(file = backupFile()) {
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 /* compartir un archivo: celulares y tablets (Android e iPhone); en muchos computadores no se puede y queda solo «Descargar».
-   Se comparte como texto (.txt): Chrome en Android no deja compartir archivos .json (dice que se puede, pero luego falla; dueña, 02-12) */
+   Se comparte como texto (.txt): Chrome en Android no deja compartir archivos .json (dice que se puede, pero luego falla; dueño, 02-12) */
 const shareCopy = f => new File([f], f.name.replace(/\.json$/, '.txt'), { type: 'text/plain' });
 const canShareFile = f => { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
 const shareBackup = f => navigator.share({ files: [f], title: 'Respaldo de Aprende con Poli', text: 'Respaldo del progreso de Aprende con Poli' });

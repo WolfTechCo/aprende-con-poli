@@ -27,6 +27,8 @@ const MEDALS = [
   { id: 'e50', ico: '🌟', name: '50 estrellas', how: 'Junta 50 estrellas', ok: () => totalStars() >= 50 },
   { id: 'mente', ico: '🧠', name: 'Mente brillante', how: 'Aprende todos los temas', ok: () => TOPICS.every(T => T.learned()) },
 ];
+/* dibujos propios en Gel en vez de emojis (25-12); el emoji queda de respaldo */
+if (typeof icoGel === 'function') MEDALS.forEach(m => { m.ico = icoGel('m_' + m.id) || m.ico; });
 /* lo ganado no se pierde: una medalla que Poli ya anunció (save.badges) queda para siempre, aunque lleguen temas nuevos */
 const medalsEarned = () => MEDALS.filter(m => (save.badges || []).includes(m.id) || m.ok()).map(m => m.id);
 /* al llegar un capítulo nuevo, quien ya tenía todo lo de los capítulos anteriores conserva «Mente brillante» y el rango más alto.
@@ -62,7 +64,7 @@ function keepEarned() {
 /* anuncio de Poli en el mapa: medallas nuevas (una sola vez, con confeti) o la racha.
    Al actualizar a la entrega 2, las medallas que ya tenía se celebran todas juntas */
 function medalNews() {
-  if (demoMode || tourOn) return '';
+  if (demoMode || tourOn || tourPend()) return ''; // ni medallas ni confeti encima del recorrido
   keepEarned();
   const now = medalsEarned(), old = save.badges || [], fresh = MEDALS.filter(m => now.includes(m.id) && !old.includes(m.id));
   let out = '';

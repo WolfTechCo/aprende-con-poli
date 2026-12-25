@@ -29,18 +29,18 @@ const pvSay = n => { const D = digitsOf(n), from = n >= 100 ? 0 : n >= 10 ? 1 : 
 const pvParts = n => { const D = digitsOf(n), from = n >= 100 ? 0 : 1; return PVK.slice(from).map((k, i) => `<b style="color:${PV[k].d}">${pvWord(k, D[from + i])}</b>`).join(' + '); };
 
 /* ---------- bloques base 10 (material concreto) ---------- */
-function bUnit(x, y, s, P = PV.u) {
-  return `<rect x="${x + s * .08}" y="${y + s * .08}" width="${s}" height="${s}" rx="${s * .16}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .16}" fill="${P.c}" stroke="${P.d}" stroke-width="${s * .08}"/>`;
+function bUnit(x, y, s, P = PV.u) { const G = gelHex(P.c);
+  return `${G.def}<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .2}" fill="${G.fill}" stroke="${G.borde}" stroke-width="${s * .09}"/><path d="M${x + s * .22} ${y + s * .46}V${y + s * .24}H${x + s * .46}" fill="none" stroke="#fff" stroke-width="${s * .1}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
 }
-function bRod(x, y, w, P = PV.d) {
-  let h = `<rect x="${x + w * .08}" y="${y + w * .08}" width="${w}" height="${w * 10}" rx="${w * .16}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${w}" height="${w * 10}" rx="${w * .16}" fill="${P.c}" stroke="${P.d}" stroke-width="${w * .08}"/>`;
-  for (let i = 1; i < 10; i++) h += `<path d="M${x} ${y + i * w}h${w}" stroke="${P.d}" stroke-width="${w * .06}"/>`;
-  return h;
+function bRod(x, y, w, P = PV.d) { const G = gelHex(P.c);
+  let h = `${G.def}<rect x="${x}" y="${y}" width="${w}" height="${w * 10}" rx="${w * .22}" fill="${G.fill}" stroke="${G.borde}" stroke-width="${w * .1}"/>`;
+  for (let i = 1; i < 10; i++) h += `<path d="M${x + w * .05} ${y + i * w}h${w * .9}" stroke="${G.borde}" stroke-width="${w * .07}" opacity=".7"/>`;
+  return h + `<path d="M${x + w * .27} ${y + w * .32}V${y + w * 9.6}" stroke="#fff" stroke-width="${w * .12}" stroke-linecap="round" opacity=".5"/>`;
 }
 function bFlat(x, y, s, P = PV.c) {
-  const c = s / 10; let g = '';
+  const c = s / 10, G = gelHex(P.c); let g = '';
   for (let i = 1; i < 10; i++) g += `M${x + i * c} ${y}v${s}M${x} ${y + i * c}h${s}`;
-  return `<rect x="${x + s * .03}" y="${y + s * .03}" width="${s}" height="${s}" rx="${s * .04}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .04}" fill="${P.c}" stroke="${P.d}" stroke-width="${s * .025}"/><path d="${g}" stroke="${P.d}" stroke-width="${s * .01}" opacity=".8"/>`;
+  return `${G.def}<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .06}" fill="${G.fill}"/><path d="${g}" stroke="${G.borde}" stroke-width="${s * .013}" opacity=".6"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .06}" fill="none" stroke="${G.borde}" stroke-width="${s * .035}"/><path d="M${x + s * .08} ${y + s * .3}V${y + s * .13}Q${x + s * .08} ${y + s * .08} ${x + s * .13} ${y + s * .08}H${x + s * .3}" fill="none" stroke="#fff" stroke-width="${s * .035}" stroke-linecap="round" opacity=".75"/>`;
 }
 /* bloques de una columna de la tabla posicional (caja de 100×100) */
 function colSvg(k, n) {
@@ -83,7 +83,7 @@ function msumHtml(rows, { total = null, hide = -1, ghost = false } = {}) {
 /* ---------- tabla del 1000 (de 10 en 10) ---------- */
 const TV = Array.from({ length: 100 }, (_, i) => (i + 1) * 10);
 const tRow = v => Math.floor((v - 10) / 100), tCol = v => (v - 10) % 100 / 10;
-const tableHtml = (cls = () => '', show = () => true) => `<div class="ntable">${TV.map(v => `<button class="ncell ${cls(v)}" data-v="${v}">${show(v) ? v : ''}</button>`).join('')}</div>`;
+const tableHtml = (cls = () => '', show = () => true) => `<div class="ntable">${TV.map(v => `<button class="ncell ${cls(v)}" data-v="${v}"${show(v) ? '' : ' aria-label="Casillero sin número"'}>${show(v) ? v : ''}</button>`).join('')}</div>`;
 
 /* ---------- secuencias ---------- */
 const stepTxt = s => s > 0 ? `+${s}` : `−${-s}`;
@@ -141,6 +141,13 @@ const NQ = {
     };
   },
   /* ¿cuánto vale el dígito? */
+  /* tocar el dígito en el número (formas distintas de responder, 24-12) */
+  vtoca() {
+    const D = pick([1, 2, 3, 4, 5, 6, 7, 8, 9], 3), n = D[0] * 100 + D[1] * 10 + D[2], i = rnd(0, 2), P = [100, 10, 1], v = D[i] * P[i], L = ['las centenas', 'las decenas', 'las unidades'];
+    return { prompt: `Toca el dígito que vale ${v}`, voice: `En el número ${n}, ¿cuál dígito vale ${v}? Tócalo.`, shape: `<div class="numt">${D.map((d, k) => `<button data-k="${k}">${d}</button>`).join('')}</div>`,
+      opts: D.map((d, k) => ({ html: d, ok: k === i, say: '', hint: '' })),
+      tap: { sel: '.numt button', val: e => +e.dataset.k, ans: i, label: 'Toca un dígito del número', say: `¡Sí! El ${D[i]} está en ${L[i]}: vale ${v}.`, hint: k => `El ${D[k]} está en ${L[k]}: ahí vale ${D[k] * P[k]}.` } };
+  },
   value() {
     const D = pick(DIG9, 3), n = n3(D), i = rnd(0, 2), dig = D[i], val = dig * [100, 10, 1][i];
     return {
@@ -266,7 +273,7 @@ const NUMS = [
 NUMS.forEach(T => { FIG[T.id] = T; });
 ACTS.num = ['lesson', 'g1', 'g2'];
 CH[3] = {
-  nodes: ['intro123', ...NUMS.map(T => T.id), 'challengeNum'], intro: 'intro123', chal: 'challengeNum', figs: NUMS, label: '<span class="cn">3 · </span>Números', nm: 'Números',
+  nodes: ['intro123', ...NUMS.map(T => T.id), 'challengeNum'], intro: 'intro123', chal: 'challengeNum', figs: NUMS, label: '<span class="cn">3 · </span>Hasta 1000', nm: 'Números hasta 1000',
   ico: '<svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="5" fill="#22c58b"/><text x="12" y="16.3" text-anchor="middle" font-size="10.5" font-weight="800" font-family="Baloo 2,Arial" fill="#fff">123</text></svg>',
   introLabel: 'Agrupar', sticker: () => [gx('Agrupadora', 'Agrupador'), 'Contar en grupos'], chalTitle: 'Gran Desafío de Números', champ: () => gx('una campeona', 'un campeón') + ' de los números',
   hello: n => `¡${gx('Bienvenida', 'Bienvenido')} al capítulo de los números, ${n}! Toca la isla verde.`,
@@ -297,17 +304,11 @@ function numIcon(id, white) {
 function islandNum(F) {
   save.ch = F.ch || 3; persist();
   const p = prog(F.id);
-  const ico = {
-    lesson: `<svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v11l-9 3-9-3z" fill="${F.c}"/><path d="M12 3v17" stroke="#fff" stroke-width="2"/></svg>`,
-    g1: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="${PV.c.c}"/><rect x="13" y="3" width="3" height="18" rx="1" fill="${PV.d.c}"/><rect x="18" y="16" width="4" height="4" rx="1" fill="${PV.u.c}"/><rect x="3" y="13" width="8" height="8" rx="2" fill="${PV.c.c}"/></svg>`,
-    g2: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="${F.c}"/><text x="12" y="17" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="15" fill="#fff">?</text></svg>`,
-  };
-  if (F.ico) Object.assign(ico, F.ico); // íconos propios de la isla (capítulo 4)
   const el = frame(`<div class="hub" style="--d:${F.d}">
-    <div class="hero">${numIcon(F.id)}<h2 class="${F.title.length > 12 ? 'long' : ''}">${F.title}</h2>
+    <div class="hero">${figSvg(F)}<h2 class="${F.title.length > 12 ? 'long' : ''}">${F.title}</h2>
       <div class="chips">${F.chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
     <div class="cards">${F.acts.map(a => `<button class="card ${p[a.k] ? 'done' : ''} ${gameLocked(p, a.k) ? 'locked' : ''}" data-k="${a.k}" style="--d:${F.d};--l:${F.l}">
-      <span class="ico">${ico[a.k]}</span><span><b>${a.t}</b><small>${a.sub}</small></span><span class="st">${gameLocked(p, a.k) ? lockSvg : starSvg(p[a.k])}</span></button>`).join('')}</div></div>`);
+      <span class="ico">${icoJuego(F, a.k)}</span><span><b>${a.t}</b><small>${a.sub}</small></span><span class="st">${gameLocked(p, a.k) ? lockSvg : a.extra ? `<i class="extra${p[a.k] ? ' ok' : ''}">${p[a.k] ? '✓' : 'Extra'}</i>` : starSvg(p[a.k])}</span></button>`).join('')}</div></div>`);
   $$('.card', el).forEach(b => b.onclick = () => b.dataset.k === 'lesson' ? go('lesson', { id: F.id }) : gameLocked(p, b.dataset.k) ? lockedGame() : go('game', { id: F.id, k: b.dataset.k }));
   poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.isle}! Ganaste su sticker.` : `Esta es la isla de ${F.isle}. ¿Qué quieres hacer primero?`.replace('de el ', 'del '));
 }
@@ -315,15 +316,35 @@ function islandNum(F) {
 /* ---------- motor de juegos ---------- */
 function viewGame() { const F = FIG[cur.id]; NUMGAME[F.id][cur.k](F); }
 const progressBar = (n, i, res = []) => `<div class="progress">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? (res[k] === false ? 'meh' : 'ok') : k === i ? 'now' : ''}"></i>`).join('')}</div>`;
-function gameDone(F, k, msg) {
-  const fresh = award(k, F.id);
+/* ---------- pantalla final, la misma en todos los capítulos (idea del dueño, 30-11 y 24-12) ----------
+   F: isla · sub: el mensaje · res: aciertos a la primera · otra: jugar otra vez · prac: practicar lo que costó (solo si hubo errores).
+   Un botón grande con lo que más conviene y dos chicos; sin errores, el grande es volver a la isla */
+const ICO_FIN = {
+  prac: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><circle cx="20" cy="20" r="14" fill="none" stroke="#ff4d64" stroke-width="4.6"/><circle cx="20" cy="20" r="6.4" fill="none" stroke="#ff4d64" stroke-width="4"/><circle cx="20" cy="20" r="2" fill="#ff4d64"/></svg>',
+  otra: '<svg viewBox="0 0 40 40"><path d="M31 13A14 14 0 1 0 34 22" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M34 5v11H23z" fill="currentColor"/></svg>',
+};
+function finJuego({ F, tit = '¡Juego completo!', sub, res = [], otra, prac }) {
+  const mal = res.filter(x => x === false).length, n = res.length, bot = (k, ico, t, cls) => `<button class="fb ${cls}" data-f="${k}">${ico}<b>${t}</b></button>`;
+  const O = bot('otra', ICO_FIN.otra, 'Jugar otra vez', ''), V = c => bot('isla', isleSvg(), 'Volver a la isla', c);
+  const el = frame(`${n ? progressBar(n, n, res) : ''}<div class="stepbody"><div class="col trophy finx"><h2>${tit}</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${sub}</span>${n ? `<span class="fpri">${mal ? `${n - mal} de ${n} a la primera` : `¡Las ${n} a la primera!`}</span>` : ''}
+    <div class="fbs">${mal && prac ? `${bot('prac', ICO_FIN.prac, 'Practicar lo que me costó', 'pri')}<div class="chi">${O}${V('')}</div>` : `${V('pri')}${O}`}</div></div></div>`);
+  el.style.setProperty('--d', F.d); setAction(null);
+  const H = { prac, otra, isla: () => go('island', { id: F.id }) };
+  $$('.fb', el).forEach(b => b.onclick = () => { sfx.pop(); H[b.dataset.f](); });
+}
+function gameDone(F, k, msg, { res = [], prac = null, repaso = false } = {}) {
+  /* juego «extra»: no suma estrella ni cambia la isla ya completa (lo ganado nunca se pierde: las 3 estrellas y el sticker siguen) */
+  const extra = F.acts.find(a => a.k === k)?.extra, fresh = extra ? false : award(k, F.id);
+  if (extra && !prog(F.id)[k]) { prog(F.id)[k] = true; persist(); }
+  const mal = res.filter(x => x === false).length;
   sfx.win(); confetti(120);
-  frame(`<div class="stepbody"><div class="col trophy"><h2>¡Juego completo!</h2><div class="star-big">${starSvg(true, 160)}</div><span class="sub">${msg}</span></div></div>`).style.setProperty('--d', F.d);
-  setAction('¡Listo!', () => go('island', { id: F.id }), true, 'green');
-  poli.cheer(`¡Muy bien, ${save.name}! ${fresh ? 'Ganaste una estrella.' : '¡Lo lograste otra vez!'}`);
+  finJuego({ F, tit: repaso ? '¡Práctica lista!' : undefined, sub: msg, res, prac: mal ? prac : null, otra: () => go('game', { id: F.id, k }) });
+  poli.cheer(`¡Muy bien, ${save.name}! ${fresh ? 'Ganaste una estrella. ' : ''}${mal && prac ? (mal === 1 ? 'Una te costó un poquito. ¿La practicamos?' : `${cap(mal === 2 ? 'dos' : NUM[mal] || String(mal))} te costaron un poquito. ¿Las practicamos?`) : fresh ? '' : repaso ? '¡Ahora ya te sale!' : '¡Lo lograste otra vez!'}`.trim());
 }
 /* serie de preguntas con barra de avance; la explicación se escucha completa antes de pasar */
-function quizGame(F, k, gens, msg) {
+/* al final se puede practicar lo que costó: las mismas clases de pregunta que fallaron, con otros datos (g.otra: otra versión, si la
+   pregunta depende de un problema compartido) */
+function quizGame(F, k, gens, msg, repaso = false) {
   const qs = gens.map(g => freshQ(g)), res = [];
   let qi = 0;
   const show = () => {
@@ -331,9 +352,9 @@ function quizGame(F, k, gens, msg) {
     const el = frame(`${progressBar(qs.length, qi, res)}<div class="stepbody"></div>`);
     choice($('.stepbody', el), {
       ...qArgs(q),
-      onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg); }, el); },
+      onRight: first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < qs.length ? show() : gameDone(F, k, msg, { res, repaso, prac: () => quizGame(F, k, gens.filter((_, i) => res[i] === false).map(g => g.otra || g), 'Practicaste lo que te costó', true) }); }, el); },
     });
-    poli.say(q.voice || q.prompt);
+    poli.say(vozQ(q));
   };
   show();
 }
@@ -358,20 +379,20 @@ function lessonIntroNum() {
   runSteps([
     { gate: true, say: `¡Hola, ${save.name}! ¿Cuántos caramelos hay? Contarlos de uno en uno es lento. ¡Toca el botón para agruparlos de 10 en 10!`,
       render: (b, c) => {
-        b.innerHTML = `<div class="col">${candySvg(n, false)}<button class="btn gold" id="grpBtn">Agrupar de 10 en 10</button></div>`;
+        b.innerHTML = `<div class="col">${candySvg(n, false)}<button class="btn" id="grpBtn">Agrupar de 10 en 10</button></div>`;
         $('#grpBtn', b).onclick = () => {
           sfx.pop(); $('#grpBtn', b).remove();
           $$('.cdy', b).forEach((g, i) => { const [x, y] = candyEnd(i); g.style.transform = `translate(${x}px,${y}px)`; });
           setTimeout(() => {
             if (!b.isConnected) return;
             $('#frames', b).classList.add('on'); sfx.ok();
-            poli.cheer(`¡Mira! ${full} grupos de 10 y ${n % 10} sueltos. ¡Así es mucho más fácil contar!`); c.unlock();
+            poli.cheer(`¡Mira! ${full} grupos de 10 y ${n % 10 === 1 ? 'uno suelto' : `${n % 10} sueltos`}. ¡Así es mucho más fácil contar!`); c.unlock();
           }, 1400);
         };
       } },
     { gate: true, say: 'Cuenta los grupos de 10 y después los sueltos. ¿Cuántos caramelos hay?',
       render: (b, c) => choice(b, { prompt: '¿Cuántos caramelos hay?', shape: `<div class="nshape">${candySvg(n, true)}</div>`,
-        opts: numChoices(n, [rev(n), n + 10, n - 10], `¡Sí! ${full} grupos de 10 y ${n % 10} sueltos: ${n}.`, 'Cuenta los grupos: diez, veinte… y después suma los sueltos.'), onRight: () => c.unlock() }) },
+        opts: numChoices(n, [rev(n), n + 10, n - 10], `¡Sí! ${full} grupos de 10 y ${n % 10 === 1 ? 'uno suelto' : `${n % 10} sueltos`}: ${n}.`, 'Cuenta los grupos: diez, veinte… y después suma los sueltos.'), onRight: () => c.unlock() }) },
     { say: 'Un grupo de 10 se llama decena. Cada uno suelto es una unidad. ¡Con 10 unidades formamos una decena!',
       render: b => b.innerHTML = `<div class="duo">
         <div class="panel"><span class="tagx" style="background:${PV.u.c}">1</span><svg viewBox="0 0 100 100">${bUnit(34, 34, 30)}</svg><p>1 <b style="color:${PV.u.d}">unidad</b></p></div>
@@ -653,13 +674,13 @@ function lessonSecu(F) {
     doneStep(F.id, '¡Lección completa!', 'Descubre la regla y encuentra el que sigue', `¡Lo lograste, ${save.name}! Ya sabes descubrir la regla de una secuencia.`),
   ], () => go('island', { id: F.id }), F.d);
 }
-const LOCO = `<svg viewBox="0 0 100 82" class="loco"><circle cx="20" cy="10" r="6" fill="#fff" opacity=".85"/><circle cx="10" cy="4" r="4" fill="#fff" opacity=".6"/>
-  <rect x="15" y="16" width="12" height="20" rx="2" fill="#3b3f6b"/><rect x="8" y="32" width="58" height="30" rx="12" fill="#ff6b6b"/><rect x="56" y="12" width="36" height="50" rx="6" fill="#7c5cff"/>
-  <rect x="52" y="6" width="44" height="9" rx="4" fill="#5a3fe0"/><rect x="64" y="20" width="20" height="15" rx="3" fill="#cfe6ff"/><path d="M0 62L8 46V62Z" fill="#ffc233"/>
-  ${[24, 50, 78].map(x => `<circle cx="${x}" cy="66" r="10" fill="#3b3f6b" stroke="#9aa5c7" stroke-width="3"/>`).join('')}</svg>`;
+/* locomotora en Gel, amistosa: la cara va adelante y la defensa sigue la curva de la caldera (dueño, 24-12: «debería ir más apegado a la figura curva») */
+const locoSvg = () => { const { DEFS, P, C, R, gel, arc } = MG.KIT; return `<svg viewBox="0 0 100 82" class="loco">${DEFS}<circle cx="20" cy="8" r="6" fill="#fff" opacity=".9"/><circle cx="10" cy="4" r="3.600" fill="#fff" opacity=".7"/>`
+  + gel(P('M15 34L17 18H27L29 34Z'), 'oscuro', 1.8) + gel(R(13, 14, 18, 6, 3), 'oscuro', 1.8) + gel(P('M8 50Q0 58 1 69H20V52Z'), 'amarillo', 1.8) + '<path d="M7 57V68M13 54V68" stroke="#a87200" stroke-width="1.400" stroke-linecap="round"/>' + gel(P('M18 30H64V63H18Q6 62 6 46.500Q6 31 18 30Z'), 'rojo', 2.2) + '<path d="M40 31V62M50 31V62" stroke="#9c1532" stroke-width="1.600" opacity=".45"/>' + arc('M12 40Q14 34.500 21 34H36', 2.2, .8)
+  + gel(R(56, 12, 36, 51, 6), 'lila', 2.2) + gel(R(51, 5, 46, 10, 5), 'lila', 2.2) + gel(R(64, 21, 20, 16, 4), 'agua', 1.8) + arc('M69 32L74 26', 2, .9) + MG.perfil(18, 44, 1.9, -1, 4.4, 4.600) + [24, 50, 78].map(x => gel(C(x, 67, 11), 'oscuro', 2) + gel(C(x, 67, 5.400), 'blanco', 1.400)).join('') + '</svg>'; };
 /* nombre de cada color de COLORS, para preguntar por el vagón de su color */
 const COLOR_NAMES = ['rojo', 'amarillo', 'verde', 'azul', 'morado', 'rosado'];
-const trainHtml = (vals, miss, got, now, cols) => `<div class="train">${LOCO}${vals.map((v, i) => {
+const trainHtml = (vals, miss, got, now, cols) => `<div class="train">${locoSvg()}${vals.map((v, i) => {
   const m = miss.includes(i) && !got.has(i);
   return `<span class="wagon ${m ? (i === now ? 'now' : 'miss') : got.has(i) ? 'got' : ''}" style="--wc:${COLORS[cols[i]]}"><span>${m ? '?' : v}</span></span>`;
 }).join('')}</div>`;
@@ -710,7 +731,7 @@ const NUMLESSON = { udc: lessonUDC, valor: lessonValor, nota: lessonNota, tabla:
 const NUMGAME = {
   udc: { g1: gameBuild, g2: F => quizGame(F, 'g2', [() => NQ.blocks('mat'), () => NQ.blocks('mat'), () => NQ.blocks('loose'), () => NQ.blocks('loose'), () => NQ.blocks('canje')], '¡Descubriste todos los números!') },
   valor: {
-    g1: F => quizGame(F, 'g1', [NQ.value, NQ.place, NQ.which, NQ.value, NQ.place, NQ.which], '¡Ya sabes cuánto vale cada dígito!'),
+    g1: F => quizGame(F, 'g1', [NQ.value, NQ.vtoca, NQ.which, NQ.place, NQ.vtoca, NQ.which], '¡Ya sabes cuánto vale cada dígito!'),
     g2: F => quizGame(F, 'g2', [() => NQ.sum(false), NQ.missing, () => NQ.sum(true), NQ.missing, () => NQ.sum(false)], '¡Separaste y juntaste todos los números!'),
   },
   nota: {

@@ -24,7 +24,7 @@ function tokSvg(t, px = 44) {
   const d = TOKSH[sh] || `M${starPts(20, 21.5, 17).split(' ').join('L')}Z`;
   const fy = { 0: 21, 1: 21, 2: 25, 3: 23, 4: 21 }[sh], fs = { 0: .9, 1: .9, 2: .72, 3: .66, 4: .78 }[sh];
   return `<svg viewBox="0 0 40 41" width="${px}" height="${px}" class="pt" aria-hidden="true">${K.DEFS}<ellipse cx="20" cy="37.5" rx="13" ry="2.6" fill="url(#kg-piso)"/>`
-    + K.gel(K.P(d), col, 1.6) + K.arc(sh === 2 ? 'M14 21Q16 15 18.5 11' : 'M10.5 15Q12.5 9.5 18 8.6', 2.2, .8) + `<g transform="translate(20 ${fy})">${K.face(0, fs)}</g></svg>`;
+    + K.gel(K.P(d), col, 1.6) + K.arc({ 2: 'M14 21Q16 15 18.5 11', 3: 'M18.2 13.4L19.6 9.4', 4: 'M10.8 19.4L18 12.2' }[sh] || 'M10.5 15Q12.5 9.5 18 8.6', sh === 3 ? 1.7 : 2.2, .8) + `<g transform="translate(20 ${fy})">${K.face(0, fs)}</g></svg>`;
 }
 /* dibujos de la lección de inicio (en vez de emojis): collar de cuentas, polera a rayas, baldosas y semana */
 function patWorld() {
@@ -127,7 +127,7 @@ const PICO = {
   pfigura: '<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="4.4" fill="#9b6bff"/><polygon points="14,7 19.5,17 8.5,17" fill="#9b6bff" transform="translate(3 0)"/></svg>',
   pcrece: '<svg viewBox="0 0 24 24"><rect x="3" y="15" width="5" height="5" rx="1" fill="#22c58b"/><rect x="9.5" y="10" width="5" height="5" rx="1" fill="#22c58b"/><rect x="9.5" y="15" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="5" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="10" width="5" height="5" rx="1" fill="#22c58b"/><rect x="16" y="15" width="5" height="5" rx="1" fill="#22c58b"/></svg>',
 };
-PATS.forEach(T => { FIG[T.id] = T; T.ico = { g1: PICO[T.id] }; });
+PATS.forEach(T => { FIG[T.id] = T; });
 CH[4] = {
   nodes: ['intro4', ...PATS.map(T => T.id), 'challengePat'], intro: 'intro4', chal: 'challengePat', figs: PATS, label: '<span class="cn">4 · </span>Patrones', nm: 'Patrones',
   ico: '<svg viewBox="0 0 24 24"><circle cx="4.5" cy="12" r="3.6" fill="#ff6b6b"/><circle cx="12" cy="12" r="3.6" fill="#4ea8ff"/><circle cx="19.5" cy="12" r="3.6" fill="#ff6b6b"/></svg>',
@@ -150,7 +150,7 @@ const EX = { c: [{ k: 'c', i: 0 }, { k: 'c', i: 1 }], f: [{ k: 'f', i: 0 }, { k:
 const exSeq = (u, n = 6) => Array.from({ length: n }, (_, i) => u[i % u.length]);
 /* askStepV: Poli dice una entrada corta («Ahora tú.») y LEE LA PREGUNTA QUE SALIÓ (q.voice o q.prompt), así lo que dice
    y lo que está escrito siempre calzan (pendiente 25). askStep (texto fijo) queda para pasos que no repiten la pregunta */
-const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${q.voice || q.prompt}`.trim()); } });
+const askStepV = (intro, gen) => ({ gate: true, say: '', render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); poli.say(`${intro} ${vozQ(q)}`.trim()); } });
 const askStep = (say, gen) => ({ gate: true, say, render: (b, c) => { const q = freshQ(gen); choice(b, { ...qArgs(q), onRight: () => c.unlock() }); } });
 function lessonIntroPat() {
   runSteps([
@@ -162,20 +162,41 @@ function lessonIntroPat() {
     doneStep('intro4', '¡Muy bien!', 'Se abre la isla de los patrones de colores', `¡Genial, ${save.name}! Ya sabes qué es un patrón.`),
   ], () => go('map'), '#1b9f72');
 }
+/* tocar cada parte que se repite, en orden (idea del dueño, 30-11: lecciones que se tocan): la que toca lleva borde punteado; al tocarla
+   queda en verde con su cuenta. partes: [html] · dice(i): lo que dice Poli al tocar la parte i */
+function stepPartes(b, c, tit, partes, dice, etq) {
+  b.innerHTML = `<div class="col pt3"><h2>${tit}</h2><div class="fil">${partes.map((h, i) => `<button class="gru ${i ? '' : 'toca'}" data-i="${i}" aria-label="Parte ${i + 1}">${h}</button>`).join('')}</div></div>`;
+  let i = 0;
+  $$('.gru', b).forEach(g => g.onclick = () => {
+    if (+g.dataset.i !== i) { if (+g.dataset.i > i) poli.oops('Toca la que está marcada.'); return; }
+    g.classList.remove('toca'); g.classList.add('ok'); g.insertAdjacentHTML('beforeend', `<em>${etq(i)}</em>`); sfx.tap(i + 1); poli.cheer(dice(i)); i++;
+    const nx = $$('.gru', b)[i]; nx ? nx.classList.add('toca') : (sfx.ok(), c.unlock());
+  });
+}
+const fichas = u => u.map(t => tokSvg(t, 48)).join(''), VECES = i => i ? `${i + 1} veces` : '1 vez';
+/* una ficha está mal: se toca en la fila */
+function tocaMalQ(kind) {
+  const u = patUnit(kind), n = u.length > 3 ? 8 : u.length === 3 ? 9 : 8, row = Array.from({ length: n }, (_, i) => u[i % u.length]), j = rnd(u.length, n - 1), bien = row[j]; row[j] = foreign(u, kind, 1)[0];
+  return { prompt: 'Una ficha está mal: tócala', voice: `Se repite ${unitSay(u)}. ¿Cuál ficha no sigue el patrón?`, shape: `<div class="nshape"><div class="fil una">${row.map((t, i) => `<button class="fch" data-i="${i}" aria-label="Ficha ${i + 1}">${tokSvg(t, 48)}</button>`).join('')}</div></div>`,
+    opts: [j, (j + 1) % n, (j + 2) % n].map((i, k) => ({ html: i + 1, ok: !k, say: '', hint: '' })),
+    tap: { sel: '.fch', val: e => +e.dataset.i, ans: j, label: 'Toca la ficha en la fila', say: `¡Sí! Ahí iba ${kind === 'c' ? 'el' : 'la ficha'} ${tokName(bien)}.`, hint: () => `Esa está bien. Di en voz baja: ${unitSay(u)}, y mira cuál no calza.` } };
+}
+Object.assign(NQ, { pc_toca: () => tocaMalQ('c'), pf_toca: () => tocaMalQ('f') });
+Object.assign(N_TOPIC, { pc_toca: 'pcolor', pf_toca: 'pfigura' });
 NUMLESSON.pcolor = F => runSteps([
-  { say: 'Los colores pueden hacer patrones. Mira: rojo, rojo, azul… y otra vez rojo, rojo, azul.', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq([EX.c[0], EX.c[0], EX.c[1]], 6))}<h2>Rojo, rojo, azul</h2><span class="sub">Esa parte se repite</span></div>` },
+  { gate: true, say: 'Mira la parte marcada: rojo, rojo, azul. Tócala.', render: (b, c) => stepPartes(b, c, '¿Qué se repite?', Array(3).fill(fichas([EX.c[0], EX.c[0], EX.c[1]])), i => i < 2 ? '¡Eso! Otra vez rojo, rojo, azul. Toca la que sigue.' : '¡Rojo, rojo, azul se repite 3 veces! Eso es un patrón.', VECES) },
   askStepV('', NQ.pc_next),
   askStepV('Ahora busca lo que se repite.', NQ.pc_core),
   doneStep(F.id, '¡Lección completa!', 'Los colores también hacen patrones', `¡Lo lograste, ${save.name}! Ya sabes seguir patrones de colores.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pfigura = F => runSteps([
-  { say: 'Las figuras también hacen patrones. Mira: círculo, triángulo, círculo, triángulo…', render: b => b.innerHTML = `<div class="col">${patHtml(exSeq(EX.f, 6))}<h2>Círculo, triángulo</h2><span class="sub">Se repiten una y otra vez</span></div>` },
+  { gate: true, say: 'Las figuras también hacen patrones. Toca la parte marcada: círculo, triángulo.', render: (b, c) => stepPartes(b, c, '¿Qué se repite?', Array(3).fill(fichas(EX.f)), i => i < 2 ? '¡Eso! Otra vez círculo, triángulo. Toca la que sigue.' : '¡Círculo, triángulo se repite 3 veces!', VECES) },
   askStepV('', NQ.pf_next),
   askStepV('Ahora completa el patrón.', NQ.pf_miss),
   doneStep(F.id, '¡Lección completa!', 'Las figuras también hacen patrones', `¡Muy bien, ${save.name}! Ya sabes seguir patrones de figuras.`),
 ], () => go('island', { id: F.id }), F.d);
 NUMLESSON.pcrece = F => runSteps([
-  { say: 'Hay patrones que crecen. Esta torre tiene un cubo, la siguiente 2 y la siguiente 3. ¡Cada una tiene un cubo más!', render: b => b.innerHTML = `<div class="col">${towerSvg([1, 2, 3])}<h2>1, 2, 3… ¡un cubo más cada vez!</h2><span class="sub">Así crece este patrón</span></div>` },
+  { gate: true, say: 'Hay patrones que crecen. Toca la primera torre: tiene un cubo.', render: (b, c) => stepPartes(b, c, '¡Un cubo más cada vez!', [1, 2, 3, 4].map(n => towerSvg([n])), i => ['Un cubo. Toca la que sigue.', 'Dos cubos: uno más.', 'Tres cubos: uno más.', '¡Cuatro cubos! Cada torre tiene un cubo más.'][i], i => i ? '+1' : '1') },
   askStepV('', NQ.pg_next),
   askStepV('Ahora la torre que falta.', NQ.pg_miss),
   doneStep(F.id, '¡Lección completa!', 'Los patrones también pueden crecer', `¡Excelente, ${save.name}! Ya sabes seguir patrones que crecen.`),
@@ -184,11 +205,11 @@ NUMLESSON.pcrece = F => runSteps([
 /* ---------- juegos ---------- */
 NUMGAME.pcolor = {
   g1: F => quizGame(F, 'g1', [NQ.pc_next, NQ.pc_next, NQ.pc_next, NQ.pc_next, NQ.pc_next], '¡Seguiste todos los patrones de colores!'),
-  g2: F => quizGame(F, 'g2', [NQ.pc_miss, NQ.pc_core, NQ.pc_miss, NQ.pc_core, NQ.pc_miss], '¡Completaste todos los patrones!'),
+  g2: F => quizGame(F, 'g2', [NQ.pc_miss, NQ.pc_core, NQ.pc_toca, NQ.pc_miss, NQ.pc_toca], '¡Completaste todos los patrones!'),
 };
 NUMGAME.pfigura = {
   g1: F => quizGame(F, 'g1', [NQ.pf_next, NQ.pf_next, NQ.pf_next, NQ.pf_next, NQ.pf_next], '¡Seguiste todos los patrones de figuras!'),
-  g2: F => quizGame(F, 'g2', [NQ.pf_miss, NQ.pf_core, NQ.pf_miss, NQ.pf_core, NQ.pf_miss], '¡Completaste todos los patrones!'),
+  g2: F => quizGame(F, 'g2', [NQ.pf_miss, NQ.pf_core, NQ.pf_toca, NQ.pf_miss, NQ.pf_toca], '¡Completaste todos los patrones!'),
 };
 NUMGAME.pcrece = {
   g1: F => quizGame(F, 'g1', [NQ.pg_next, NQ.pg_next, NQ.pg_next, NQ.pg_next, NQ.pg_next], '¡Seguiste todas las torres!'),
@@ -198,6 +219,6 @@ NUMGAME.pcrece = {
 /* ---------- Repaso y Mi avance: los temas del capítulo ---------- */
 for (const T of PATS) {
   const topic = { id: T.id, ch: 4, name: T.title, learned: () => !!prog(T.id).lesson,
-    gen: () => ({ pcolor: () => pick([NQ.pc_next, NQ.pc_miss, NQ.pc_core], 1)[0](), pfigura: () => pick([NQ.pf_next, NQ.pf_miss, NQ.pf_core], 1)[0](), pcrece: () => pick([NQ.pg_next, NQ.pg_miss], 1)[0]() })[T.id]() };
+    gen: () => ({ pcolor: () => pick([NQ.pc_next, NQ.pc_miss, NQ.pc_core, NQ.pc_toca], 1)[0](), pfigura: () => pick([NQ.pf_next, NQ.pf_miss, NQ.pf_core, NQ.pf_toca], 1)[0](), pcrece: () => pick([NQ.pg_next, NQ.pg_miss], 1)[0]() })[T.id]() };
   TOPICS.push(topic); TOP[T.id] = topic;
 }

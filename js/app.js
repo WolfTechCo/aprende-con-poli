@@ -140,11 +140,18 @@ const chStars = ch => { const C = CH[ch]; return C.figs.reduce((a, F) => a + fig
 const totalStars = () => Object.keys(CH).reduce((a, ch) => a + chStars(ch), 0);
 const maxStars = () => Object.values(CH).reduce((a, C) => a + C.figs.length * 3 + 1 + 3, 0);
 
+/* Gel para cualquier color (25-12): degradado con la luz arriba a la izquierda y borde del mismo tono. El nombre es único por dibujo: si dos comparten y el
+   primero queda oculto, el otro sale sin color */
+let _gh = 0;
+const mezcla = (c, d, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - t) + parseInt(d.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const gelHex = c => { const id = 'gh' + _gh++; return { def: `<radialGradient id="${id}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="${mezcla(c, '#ffffff', .62)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${mezcla(c, '#1a1040', .16)}"/></radialGradient>`, fill: `url(#${id})`, borde: mezcla(c, '#1a1040', .42) }; };
+/* pasa a Gel un dibujo plano de las opciones (relleno de un color y borde suave) */
+const engel = s => s.replace(/fill="(#[0-9a-f]{6})" stroke="#2b2d6e" stroke-opacity="\.25"/g, (_, c) => { const g = gelHex(c); return `data-c="${c}" fill="${g.fill}" stroke="${g.borde}"`.replace(/^/, '') + `\u0001${g.def}\u0001`; }).replace(/(<[a-z]+ [^<]*?)\u0001([^\u0001]+)\u0001([^>]*>)/g, '$2$1$3');
 const polySvg = (S, { cls = '', fill, stroke, sw = 6, extra = '' } = {}) =>
-  `<svg viewBox="0 0 200 200" class="${cls}"><polygon points="${ps(S.pts)}" pathLength="1" fill="${fill || S.c}" stroke="${stroke || S.d}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`;
+  { const G = fill ? null : gelHex(S.c); return `<svg viewBox="0 0 200 200" class="${cls}">${G ? G.def : ''}<polygon points="${ps(S.pts)}" pathLength="1" fill="${G ? G.fill : fill}" stroke="${stroke || (G ? G.borde : S.d)}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`; };
 
 /* ---------- iconos svg ---------- */
-const starSvg = (on, size) => `<svg viewBox="0 0 24 24" ${size ? `width="${size}" height="${size}"` : ''}><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? '#ffc233' : '#d7dcef'}" stroke="${on ? '#e09a00' : '#bcc3df'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const starSvg = (si, size) => { const g = si ? gelHex('#ffc21f') : null, on = g && g.fill; return `<svg viewBox="0 0 24 24" ${size ? `width="${size}" height="${size}"` : ''}>${g ? g.def : ''}<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? on : '#d7dcef'}" stroke="${on ? '#c98400' : '#bcc3df'}" stroke-width="1.5" stroke-linejoin="round"/>${on ? '<path d="M6.600 10.700L10.300 10.200L11.900 6.800" fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>' : ''}</svg>`; };
 const lockSvg = `<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#6c7aa5"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="#6c7aa5" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const starsRow = (n, total = 3) => Array.from({ length: total }, (_, i) => starSvg(i < n)).join('');
 const trophyPath = 'M7 3h10v5a5 5 0 01-10 0zM7 5H3v2a4 4 0 004 4M17 5h4v2a4 4 0 01-4 4M12 13v4M8 21h8M9 17h6v4H9z';
@@ -171,7 +178,7 @@ function solidArt(id, c, l, d) {
   }[id]();
 }
 const solidSvg = (F, white) => `<svg viewBox="0 0 100 100">${white ? solidArt(F.id, '#ffffffee', '#ffffff', '#ffffffb0') : solidArt(F.id, F.c, F.l, F.d)}</svg>`;
-const figSvg = (F, white) => F.kind === 'num' ? numIcon(F.id, white) : F.kind === '3d' ? solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
+const figSvg = (F, white) => F.kind === 'num' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || numIcon(F.id, white) : F.kind === '3d' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
 
 /* ---------- objetos de la vida real (2D) ---------- */
 const rs = (n, s, r, cx = 50, cy = 50) => ps(reg(n, s, r, cx, cy));
@@ -187,7 +194,7 @@ const OBJ = [
   // cuadrado
   { id: 'ventana', n: 'la ventana', shape: 'sq', svg: `<rect x="14" y="14" width="72" height="72" rx="4" fill="#8bd3ff" stroke="#a0693b" stroke-width="8"/><path d="M50 14V86M14 50H86" stroke="#a0693b" stroke-width="6"/><path d="M24 40L40 24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>` },
   { id: 'cojin', n: 'el cojín', shape: 'sq', svg: `<rect x="14" y="14" width="72" height="72" rx="12" fill="#ff9ecb" stroke="#e0529a" stroke-width="4"/><circle cx="50" cy="50" r="5" fill="#e0529a"/><path d="M50 50L22 22M50 50L78 22M50 50L22 78M50 50L78 78" stroke="#e0529a" stroke-width="2.5" opacity=".55"/>` },
-  { id: 'ajedrez', n: 'el tablero de ajedrez', shape: 'sq', svg: `<rect x="12" y="12" width="76" height="76" rx="3" fill="#fff" stroke="#6b4a2a" stroke-width="6"/>${[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => (r + c) % 2 ? `<rect x="${14 + c * 18}" y="${14 + r * 18}" width="18" height="18" fill="#2b2d6e"/>` : '')).join('')}` },
+  { id: 'ajedrez', n: 'el tablero de ajedrez', shape: 'sq', svg: `<rect x="12" y="12" width="76" height="76" rx="3" fill="#fff" stroke="#6b4a2a" stroke-width="6"/>${[0, 1, 2, 3].flatMap(r => [0, 1, 2, 3].map(c => (r + c) % 2 ? `<rect x="${15 + c * 17.5}" y="${15 + r * 17.5}" width="17.5" height="17.5" fill="#2b2d6e"/>` : '')).join('')}` },
   { id: 'postit', n: 'la nota adhesiva', shape: 'sq', svg: `<rect x="14" y="14" width="72" height="72" fill="#fff27a" stroke="#e8c700" stroke-width="3"/><path d="M14 14h72v14H14z" fill="#ffe94d"/><path d="M26 46h48M26 58h40M26 70h30" stroke="#c9a800" stroke-width="3" stroke-linecap="round"/>` },
   { id: 'galletasq', n: 'la galleta salada', shape: 'sq', svg: `<rect x="14" y="14" width="72" height="72" rx="5" fill="#f1c27d" stroke="#c98b4d" stroke-width="4"/>${[32, 50, 68].flatMap(x => [32, 50, 68].map(y => `<circle cx="${x}" cy="${y}" r="3" fill="#c98b4d"/>`)).join('')}` },
   { id: 'azulejo', n: 'el azulejo', shape: 'sq', svg: `<rect x="12" y="12" width="76" height="76" fill="#fff" stroke="#4ea8ff" stroke-width="5"/><path d="M50 18L82 50L50 82L18 50Z" fill="#4ea8ff"/><circle cx="50" cy="50" r="10" fill="#ffd166"/>` },
@@ -212,7 +219,7 @@ const OBJ = [
   { id: 'lapiz', n: 'el lápiz de punta', shape: 'hex', svg: `<polygon points="${rs(6, 0, 44)}" fill="#ffc247" stroke="#d98f00" stroke-width="5" stroke-linejoin="round"/><polygon points="${rs(6, 0, 20)}" fill="#f1d3a1"/><circle cx="50" cy="50" r="7" fill="#3b3f6b"/>` },
   { id: 'baldosa', n: 'la baldosa', shape: 'hex', svg: `<polygon points="${rs(6, 30, 44)}" fill="#ffb4a2" stroke="#e5707e" stroke-width="5" stroke-linejoin="round"/><polygon points="${rs(6, 30, 30)}" fill="none" stroke="#fff" stroke-width="4"/><polygon points="${rs(6, 30, 13)}" fill="#e5707e"/>` },
   { id: 'posavasos', n: 'el posavasos', shape: 'hex', svg: `<polygon points="${rs(6, 0, 44)}" fill="#c98b4d" stroke="#8d5a2b" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="24" fill="none" stroke="#e9b872" stroke-width="5"/><circle cx="50" cy="50" r="12" fill="none" stroke="#e9b872" stroke-width="3"/>` },
-  { id: 'dulces', n: 'la caja de dulces', shape: 'hex', svg: `<polygon points="${rs(6, 30, 44)}" fill="#ff9ecb" stroke="#e0529a" stroke-width="5" stroke-linejoin="round"/><path d="M50 6V94M12 50H88" stroke="#ffd166" stroke-width="7"/><circle cx="50" cy="50" r="8" fill="#ffd166"/>` },
+  { id: 'dulces', n: 'la caja de dulces', shape: 'hex', svg: `<polygon points="${rs(6, 30, 44)}" fill="#ff9ecb" stroke="#e0529a" stroke-width="5" stroke-linejoin="round"/><path d="M50 9.5V90.5M15 50H85" stroke="#ffd166" stroke-width="7"/><path d="M50 50Q36 32 31 42Q31 51 50 50ZM50 50Q64 32 69 42Q69 51 50 50Z" fill="#ffd166" stroke="#e0a800" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="50" r="5.4" fill="#ffd166" stroke="#e0a800" stroke-width="2.4"/>` },
   // octágono
   { id: 'pare', n: 'la señal Pare', shape: 'oct', svg: `<polygon points="${rs(8, 22.5, 46)}" fill="#e63946" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><text x="50" y="58" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="21" fill="#fff">PARE</text>` },
   { id: 'paraguas', n: 'el paraguas visto desde arriba', shape: 'oct', svg: `${reg(8, 22.5, 44, 50, 50).map((p, i, a) => `<polygon points="50,50 ${p.join(',')} ${a[(i + 1) % 8].join(',')}" fill="${i % 2 ? '#ffd166' : '#ff7eb6'}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}<circle cx="50" cy="50" r="4" fill="#2b2d6e"/>` },
@@ -226,15 +233,15 @@ const OBJ = [
   { id: 'galleta', n: 'la galleta', shape: 'circ', svg: `<circle cx="50" cy="50" r="42" fill="#e9b872" stroke="#c98b4d" stroke-width="5"/><circle cx="36" cy="38" r="5" fill="#6b4a2a"/><circle cx="62" cy="44" r="5" fill="#6b4a2a"/><circle cx="46" cy="66" r="5" fill="#6b4a2a"/><circle cx="68" cy="68" r="4" fill="#6b4a2a"/>` },
   { id: 'moneda', n: 'la moneda', shape: 'circ', svg: `<circle cx="50" cy="50" r="42" fill="#ffd166" stroke="#e09a00" stroke-width="5"/><circle cx="50" cy="50" r="30" fill="none" stroke="#e09a00" stroke-width="3"/><text x="50" y="60" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="28" fill="#e09a00">$</text>` },
   { id: 'corazon', n: 'el corazón', shape: 'curva', svg: `<path d="M50 88C8 58 14 18 38 18C46 18 50 26 50 26C50 26 54 18 62 18C86 18 92 58 50 88Z" fill="#ff7eb6" stroke="#e0529a" stroke-width="5" stroke-linejoin="round"/>` },
-  { id: 'luna', n: 'la luna', shape: 'curva', svg: `<path d="M62 8A42 42 0 1062 92A32 32 0 0162 8Z" fill="#ffe27a" stroke="#e09a00" stroke-width="5" stroke-linejoin="round"/>` },
+  { id: 'luna', n: 'la luna', shape: 'curva', svg: `<path d="M62 8A42 42 0 1 0 62 92A62 62 0 0 1 62 8Z" fill="#ffe27a" stroke="#e09a00" stroke-width="5" stroke-linejoin="round"/>` },
 ];
 
 /* ---------- objetos de la vida real (3D) ---------- */
 const OBJ3 = [
   // cubo
   { id: 'dado', n: 'el dado', shape: 'cubo', svg: () => ob(18, 36, 48, 48, 16, '#fff', '#eef0ff', '#d5daf5') + [[30, 48], [54, 48], [42, 60], [30, 72], [54, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#2b2d6e"/>`).join('') + `<ellipse cx="50" cy="28" rx="5" ry="3" fill="#e63946"/>` },
-  { id: 'rubik', n: 'el cubo mágico', shape: 'cubo', svg: () => ob(18, 36, 48, 48, 16, '#ff6b6b', '#ffd166', '#2ec4b6') + `<path d="M34 36V84M50 36V84M18 52H66M18 68H66" stroke="#2b2d6e" stroke-width="2.5"/><path d="M23.3 30.7H71.3M28.7 25.3H76.7M66 52L82 36M66 68L82 52" stroke="#2b2d6e" stroke-width="2" opacity=".6"/>` },
-  { id: 'regalo', n: 'la caja de regalo', shape: 'cubo', svg: () => ob(18, 38, 46, 46, 16, '#ff7eb6', '#ffb3d6', '#e0529a') + `<rect x="38" y="38" width="6" height="46" fill="#ffd166"/><path d="M26 30H72" stroke="#ffd166" stroke-width="5" transform="skewX(-45) translate(30 0)"/><ellipse cx="44" cy="26" rx="9" ry="5" fill="#ffd166" transform="rotate(-20 44 26)"/><ellipse cx="58" cy="26" rx="9" ry="5" fill="#ffd166" transform="rotate(20 58 26)"/>` },
+  { id: 'rubik', n: 'el cubo mágico', shape: 'cubo', svg: () => ob(18, 36, 48, 48, 16, '#ff6b6b', '#ffd166', '#2ec4b6') + `<path d="M34 36V84M50 36V84M18 52H66M18 68H66" stroke="#2b2d6e" stroke-width="2.5"/><path d="M23.3 30.7H71.3M28.7 25.3H76.7M66 52L82 36M66 68L82 52M34 36L50 20M50 36L66 20M71.3 30.7V78.7M76.7 25.3V73.3" stroke="#2b2d6e" stroke-width="2" opacity=".6"/>` },
+  { id: 'regalo', n: 'la caja de regalo', shape: 'cubo', svg: () => ob(18, 38, 46, 46, 16, '#ff7eb6', '#ffb3d6', '#e0529a') + `<rect x="38" y="38" width="6" height="46" fill="#ffd166"/><path d="M38 38L54 22H60L44 38ZM23 33L28 28H74L69 33Z" fill="#ffd166"/><path d="M49 30Q35 10 29 19Q28 30 49 30ZM49 30Q63 10 69 19Q70 30 49 30Z" fill="#ffe08a" stroke="#e0a800" stroke-width="2.2" stroke-linejoin="round"/><circle cx="49" cy="29.5" r="4.6" fill="#ffd166" stroke="#e0a800" stroke-width="2"/>` },
   { id: 'hielo', n: 'el cubo de hielo', shape: 'cubo', svg: () => ob(18, 38, 46, 46, 16, '#bfe9ff', '#e6f8ff', '#9bd9f7') + `<path d="M26 48L34 44M26 58L40 50" stroke="#fff" stroke-width="4" stroke-linecap="round"/>` },
   { id: 'bloque', n: 'el bloque de juguete', shape: 'cubo', svg: () => ob(18, 38, 46, 46, 16, '#ffc247', '#ffe08a', '#e0a530') + `<text x="41" y="74" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="#e63946">A</text>` },
   // paralelepípedo
@@ -244,24 +251,24 @@ const OBJ3 = [
   { id: 'goma', n: 'la goma de borrar', shape: 'caja', svg: () => ob(14, 52, 56, 24, 16, '#ff9ecb', '#ffc4e0', '#e0529a') + `<rect x="44" y="52" width="26" height="24" fill="#4ea8ff"/><polygon points="44,52 70,52 86,36 60,36" fill="#7cbcff"/>` },
   { id: 'cereal', n: 'la caja de cereal', shape: 'caja', svg: () => ob(26, 24, 40, 64, 14, '#ffb703', '#ffd166', '#d98f00') + `<circle cx="46" cy="62" r="11" fill="#fff"/><circle cx="42" cy="60" r="3" fill="#e9b872"/><circle cx="50" cy="63" r="3" fill="#e9b872"/><rect x="32" y="32" width="28" height="9" rx="3" fill="#e63946"/>` },
   // esfera
-  { id: 'playa', n: 'la pelota de playa', shape: 'esfera', svg: () => sph(50, 50, 40, '#ff6b6b', '#c43c3c') + `<path d="M50 10Q30 50 50 90" stroke="#fff" stroke-width="8" fill="none" opacity=".9"/><path d="M50 10Q72 50 50 90" stroke="#ffd166" stroke-width="8" fill="none"/><circle cx="50" cy="12" r="5" fill="#fff"/>` },
+  { id: 'playa', n: 'la pelota de playa', shape: 'esfera', svg: () => sph(50, 50, 40, '#ff6b6b', '#c43c3c') + `<path d="M50 10Q4 50 50 90Q30 50 50 10Z" fill="#fff" opacity=".92"/><path d="M50 10Q70 50 50 90Q96 50 50 10Z" fill="#ffd166"/><ellipse cx="50" cy="12.6" rx="5.6" ry="2.6" fill="#fff"/>` },
   { id: 'naranja', n: 'la naranja', shape: 'esfera', svg: () => sph(50, 54, 38, '#ff9f1c', '#d9700a') + `<path d="M50 16q10-10 20-4q-10 6-20 4z" fill="#4f9a44"/><circle cx="50" cy="17" r="3" fill="#8d5a2b"/>` },
   { id: 'globo', n: 'el globo terráqueo', shape: 'esfera', svg: () => `<path d="M20 50A30 30 0 0 0 80 50" fill="none" stroke="#a0693b" stroke-width="5" transform="translate(0 6)"/><rect x="46" y="84" width="8" height="8" fill="#a0693b"/><rect x="32" y="90" width="36" height="6" rx="3" fill="#8d5a2b"/>` + sph(50, 48, 32, '#4ea8ff', '#1f6fc4') + `<path d="M34 36q8-6 14 2t-4 12q-10 2-10-14zM58 52q10-4 12 6t-10 10q-6-8-2-16z" fill="#7bc96f"/>` },
-  { id: 'canica', n: 'la canica', shape: 'esfera', svg: () => sph(50, 52, 30, '#2ec4b6', '#167d74') + `<path d="M34 56q10-14 26-6t8 14" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>` },
+  { id: 'canica', n: 'la canica', shape: 'esfera', svg: () => sph(50, 52, 30, '#2ec4b6', '#167d74') + `<path d="M30 64Q38 38 70 42Q62 68 30 64Z" fill="#ffd166"/><path d="M34 61Q48 46 66 45" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>` },
   { id: 'boliche', n: 'la bola de boliche', shape: 'esfera', svg: () => sph(50, 52, 40, '#7c5cff', '#3b2a9a') + `<circle cx="42" cy="38" r="5" fill="#2b2d6e"/><circle cx="56" cy="36" r="5" fill="#2b2d6e"/><circle cx="50" cy="52" r="6" fill="#2b2d6e"/>` },
   // cilindro
   { id: 'lata', n: 'la lata', shape: 'cilindro', svg: () => cyl(50, 20, 84, 26, 9, '#e63946', '#d0d6e8') + `<rect x="24" y="42" width="52" height="18" fill="#fff" opacity=".9"/><ellipse cx="50" cy="20" rx="8" ry="3" fill="#9aa5c7"/>` },
   { id: 'vela', n: 'la vela', shape: 'cilindro', svg: () => cyl(50, 36, 90, 17, 6, '#fff3c4', '#ffe9a0') + `<path d="M50 34V26" stroke="#2b2d6e" stroke-width="2.5"/><path d="M50 8q8 10 0 18q-8-8 0-18z" fill="#ff9f1c"/><path d="M50 15q3 5 0 9q-3-4 0-9z" fill="#ffe066"/>` },
   { id: 'tambor', n: 'el tambor', shape: 'cilindro', svg: () => cyl(50, 34, 80, 36, 12, '#ff6b6b', '#fff7e6') + `<path d="M14 40L26 76L38 44L50 80L62 44L74 76L86 40" stroke="#ffd166" stroke-width="3" fill="none"/><path d="M30 6L46 30M72 8L56 30" stroke="#a0693b" stroke-width="5" stroke-linecap="round"/>` },
-  { id: 'rollo', n: 'el rollo de papel', shape: 'cilindro', svg: () => cyl(50, 22, 84, 26, 9, '#fff', '#f1f3fb') + `<ellipse cx="50" cy="22" rx="9" ry="3.5" fill="#c7cbe0"/><path d="M76 50V92" stroke="#e8ebff" stroke-width="3"/>` },
-  { id: 'pila', n: 'la pila', shape: 'cilindro', svg: () => cyl(50, 14, 88, 17, 6, '#2b2d6e', '#c7cbe0') + `<path d="M33 14V36A17 6 0 0 0 67 36V14" fill="#ffc233"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" fill="#fff">+</text><ellipse cx="50" cy="10" rx="6" ry="2.5" fill="#9aa5c7"/>` },
+  { id: 'rollo', n: 'el rollo de papel', shape: 'cilindro', svg: () => cyl(50, 22, 84, 26, 9, '#fff', '#f1f3fb') + `<ellipse cx="50" cy="22" rx="9" ry="3.5" fill="#c7cbe0"/><path d="M24.5 58A26 9 0 0 0 75.5 58" fill="none" stroke="#aeb6d4" stroke-width="2" stroke-dasharray="4 3"/>` },
+  { id: 'pila', n: 'la pila', shape: 'cilindro', svg: () => cyl(50, 14, 88, 17, 6, '#2b2d6e', '#c7cbe0') + `<path d="M33 14V36A17 6 0 0 0 67 36V14A17 6 0 0 1 33 14Z" fill="#ffc233"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" fill="#fff">+</text><path d="M43 7V14A7 2.6 0 0 0 57 14V7Z" fill="#9aa5c7"/><ellipse cx="50" cy="7" rx="7" ry="2.6" fill="#dfe3f2"/>` },
   // cono
   { id: 'helado', n: 'el cono de helado', shape: 'cono', svg: () => `<path d="M28 42L50 94L72 42Z" fill="#e9b872" ${OL}/><path d="M34 48L62 72M44 44L66 60M38 60L60 46M44 74L66 50" stroke="#c98b4d" stroke-width="2"/><circle cx="50" cy="34" r="22" fill="#ff9ecb"/><circle cx="50" cy="12" r="5" fill="#e63946"/>` },
   { id: 'gorro', n: 'el gorro de cumpleaños', shape: 'cono', svg: () => con(50, 12, 82, 28, 8, '#9b6bff') + `<circle cx="44" cy="44" r="4" fill="#ffd166"/><circle cx="58" cy="60" r="4" fill="#ffd166"/><circle cx="40" cy="70" r="4" fill="#ff7eb6"/><circle cx="50" cy="10" r="7" fill="#ff7eb6"/>` },
-  { id: 'transito', n: 'el cono de tránsito', shape: 'cono', svg: () => `<rect x="14" y="80" width="72" height="10" rx="3" fill="#e0651a"/>` + con(50, 8, 82, 26, 7, '#ff8a3d') + `<path d="M40 34H60M34 54H66" stroke="#fff" stroke-width="7"/>` },
+  { id: 'transito', n: 'el cono de tránsito', shape: 'cono', svg: () => `<rect x="14" y="80" width="72" height="10" rx="3" fill="#e0651a"/>` + con(50, 8, 82, 26, 7, '#ff8a3d') + `<path d="M42.3 30Q50 33 57.7 30L60.5 38Q50 42 39.5 38ZM35.2 50Q50 55 64.8 50L68.3 60Q50 66 31.7 60Z" fill="#fff"/>` },
   { id: 'bruja', n: 'el sombrero de bruja', shape: 'cono', svg: () => `<ellipse cx="50" cy="76" rx="44" ry="11" fill="#3b2a9a"/>` + con(50, 6, 74, 24, 7, '#5a3fe0') + `<path d="M27 66A24 7 0 0 0 73 66" stroke="#ffd166" stroke-width="6" fill="none"/>` },
   // prisma triangular
-  { id: 'chocobarra', n: 'la barra de chocolate triangular', shape: 'prisma3', svg: () => prism3('#c98b4d', '#e0a86b', '#a0693b') + `<path d="M24 77L44 67M38 70L58 60M52 63L72 53" stroke="#fff" stroke-width="2" opacity=".5"/><text x="30" y="78" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="9" fill="#fff">CHOC</text>` },
+  { id: 'chocobarra', n: 'la barra de chocolate triangular', shape: 'prisma3', svg: () => prism3('#c98b4d', '#e0a86b', '#a0693b') + `<path d="M35.7 47L55.7 81M41.4 44L61.4 78" stroke="#6e4220" stroke-width="2.4" opacity=".55"/><path d="M47.1 41L68 30L88 64L67.1 75Z" fill="#ff5c7a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M53.7 37.5L73.7 71.5M61.3 33.5L81.3 67.5" stroke="#ffd166" stroke-width="2.6"/>` },
   { id: 'carpa3', n: 'la carpa de camping', shape: 'prisma3', svg: () => prism3('#7bc96f', '#a6e09b', '#4f9a44') + `<polygon points="30,84 40,84 30,62" fill="#2f6b4f"/><path d="M30 50V44" stroke="#8d5a2b" stroke-width="3"/>` },
   { id: 'queso', n: 'el trozo de queso', shape: 'prisma3', svg: () => prism3('#ffd166', '#ffe49a', '#e8b23a') + `<circle cx="28" cy="72" r="4" fill="#e8b23a"/><circle cx="62" cy="58" r="5" fill="#d9a12e"/><circle cx="72" cy="46" r="3" fill="#d9a12e"/>` },
   { id: 'prismaluz', n: 'el prisma de cristal', shape: 'prisma3', svg: () => `<path d="M2 40L28 66" stroke="#fff" stroke-width="3"/><path d="M58 70L96 78M58 72L96 86M58 74L96 94" stroke-width="3" stroke="#ff6b6b"/><path d="M58 72L96 86" stroke="#ffd166" stroke-width="3"/><path d="M58 74L96 94" stroke="#4ea8ff" stroke-width="3"/>` + prism3('#c3f1ec', '#e6fbf8', '#8fdcd3') },
@@ -565,7 +572,7 @@ const vozTxt = t => conUno(String(t)
   .replace(/(\d)\s*:\s+(?=¡?\d)/g, '$1. ')                                                       // «suma 5: 10, 15» se leía «5 y 10 de la mañana»
   .replace(/\bNO\b/g, 'no').replace(/…/g, '.'));                                               // ¿Cuál NO es…? (mayúsculas: podría deletrear)
 /* algunos navegadores no dejan hablar a una página hasta que la tocan (al abrir la app o al recargarse por una
-   actualización); otros sí (en el celular de la dueña Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
+   actualización); otros sí (en el celular del dueño Poli hablaba al abrir). Poli intenta hablar siempre al tiro; si
    la página aún no se ha tocado, lo dicho queda guardado y, si la voz no alcanzó a partir, lo dice con el primer toque
    (si ese toque no lo hizo decir otra cosa: la tarjeta del niño lleva al mapa y ahí Poli dice lo suyo) */
 let hablaPend = '';
@@ -661,9 +668,12 @@ function afterSay(fn, node) {
   };
   setTimeout(tick, 300);
 }
+const esc2 = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), sinColor = t => String(t).replace(/\{\d\|([^}]+)\}/g, '$1');
 const poli = {
   say(t, talk = true) {
-    lastSay = t; $('#bubbleText').textContent = t;
+    /* {1|día}: esa parte va con el color 1 en la burbuja (el mismo que en la pantalla: .nc1, .nc2, .nc3); la voz dice solo «día» */
+    const bt = $('#bubbleText'), col = /\{\d\|/.test(t); if (col) bt.innerHTML = esc2(t).replace(/\{(\d)\|([^}]+)\}/g, '<b class="nc$1">$2</b>');
+    t = sinColor(t); lastSay = t; if (!col) bt.textContent = t;
     const b = $('#bubble'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     if (talk) speak(t);
   },
@@ -701,13 +711,13 @@ const isIntro = id => Object.values(CH).some(C => C.intro === id);
 
 /* capítulos que usan el «escenario» (entrega 3.1, ver css/style.css): la zona de juego crece con el espacio disponible.
    Se encienden de a uno, después de revisarlos en todos los tamaños */
-const STAGE_CH = [4, 5, 6];
-const curChapter = () => cur.name === 'challenge' ? cur.ch : FIG[cur.id] ? FIG[cur.id].ch : Object.keys(CH).find(k => CH[k].intro === cur.id);
+const STAGE_CH = [1, 2, 3, 4, 5, 6];
+const curChapter = () => cur.name === 'challenge' ? cur.ch : FIG[cur.id] ? FIG[cur.id].ch || Object.keys(CH).find(k => CH[k].figs.some(F => F.id === cur.id)) : Object.keys(CH).find(k => CH[k].intro === cur.id); // (las figuras de los capítulos 1 a 3 no traen su capítulo)
 function go(name, params = {}) { sfx.pop(); cur = { name, ...params }; refreshPoli(); render(); }
 /* a dónde lleva la flecha ‹ de cada pantalla. El mapa no tiene flecha: tiene la casita (askHome).
    Lo del niño vuelve al mapa; los detalles de premios (stickers, medallas, ropa) vuelven a Mis premios */
 const backTarget = () => ({ island: ['map'], lesson: isIntro(cur.id) ? ['map'] : ['island', { id: cur.id }], build: ['island', { id: cur.id }], paint: ['island', { id: cur.id }], hunt: ['island', { id: cur.id }], game: ['island', { id: cur.id }], challenge: ['map'], workshop: ['map'], repaso: ['map'],
-  premios: ['map'], album: ['premios'], medallas: ['premios'], ropa: ['premios'], avance: ['map'],
+  premios: ['map'], album: ['premios'], medallas: ['premios'], ropa: ['premios'], avance: cur.elige ? ['avance', { ch: cur.ch }] : ['map'],
   adultos: adultBack(), news: cur.from === 'adultos' ? ['adultos', { ok: true, sec: 'news', from: cur.afrom }] : [cur.from || 'welcome'] }[cur.name]);
 function setAction(label, fn, enabled = true, cls = '') {
   const b = $('#action');
@@ -717,7 +727,8 @@ function setAction(label, fn, enabled = true, cls = '') {
 }
 const enableAction = () => { $('#action').disabled = false; };
 /* el contador de estrellas es un botón: lleva a Mis premios (con «›» y un saltito de vez en cuando para invitar a tocarlo) */
-const NOSTARS = ['welcome', 'adultos', 'news'];
+/* no sale mientras se juega o se aprende (dueño, 24-12: «la cantidad de cosas que hay en la pantalla nos molesta»): queda en el mapa, en la isla y en Mis premios */
+const NOSTARS = ['welcome', 'adultos', 'news', 'lesson', 'game', 'build', 'paint', 'hunt', 'challenge', 'workshop', 'repaso'];
 function refreshStars(bump) {
   const p = $('#starsPill');
   p.hidden = NOSTARS.includes(cur.name);
@@ -755,15 +766,24 @@ function titleFor() {
     default: return 'Aprende con Poli';
   }
 }
+/* cartel de arriba en lecciones y juegos (dueño, 24-12, opción A «que parezca una sola sección»): la islita y el título son un solo botón que
+   vuelve a la isla; en las lecciones, la flecha (un paso atrás) es la primera parte del mismo cartel */
+function ponCartel() {
+  const F = FIG[cur.id], juego = ['game', 'build', 'paint', 'hunt'].includes(cur.name), on = (juego && F) || cur.name === 'lesson';
+  $('#bar').classList.toggle('con-cartel', !!on); $('#bar').classList.toggle('con-flecha', !!on && !juego);
+  if (!on) return;
+  if (juego) $('#btnBack').hidden = true;
+  const t = titleFor(), c = document.createElement(F ? 'button' : 'div'); c.className = 'cartel' + (t.length > 17 ? ' largo' : '');
+  c.innerHTML = `${F ? `<span class="ci">${isleSvg()}</span>` : ''}<b>${t}</b>`;
+  if (F) { c.setAttribute('aria-label', `${t}. Volver a la isla`); c.onclick = () => go('island', { id: F.id }); }
+  $('#barSlot').append(c);
+}
 function render() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   stepBack = null;
   $('#btnBack').hidden = !backTarget();
-  /* en los juegos de una isla no se retrocede: el botón de arriba es la islita y lleva a la isla (dueña, 30-11, opción A).
+  /* en los juegos de una isla no se retrocede: arriba va el cartel con la islita, que lleva a la isla (dueño, 30-11 y 24-12).
      La flecha queda para «un paso atrás» (lecciones) y para volver a la pantalla anterior (mapa, premios…) */
-  const bb = $('#btnBack'), isleBtn = ['game', 'build', 'paint', 'hunt'].includes(cur.name) && FIG[cur.id] && typeof MG !== 'undefined';
-  if (!bb.dataset.arrow) bb.dataset.arrow = bb.innerHTML;
-  bb.innerHTML = isleBtn ? isleSvg() : bb.dataset.arrow; bb.classList.toggle('isle', !!isleBtn); bb.setAttribute('aria-label', isleBtn ? 'Volver a la isla' : 'Volver');
   $('#barSlot').innerHTML = ''; $('#barSlot2').innerHTML = '';
   $$('#app > .modal').forEach(m => m.remove());
   $('#app').classList.toggle('is-home', cur.name === 'welcome');
@@ -771,6 +791,7 @@ function render() {
   $('#app').classList.toggle('stage', ['lesson', 'game', 'challenge'].includes(cur.name) && STAGE_CH.includes(+curChapter()));
   $('#app').dataset.ch = curChapter() || ''; // para ajustes de un solo capítulo en css (por ejemplo, Patrones: data-ch="4")
   $('#title').textContent = titleFor();
+  ponCartel();
   setAction(null);
   refreshStars();
   scr().innerHTML = '';
@@ -801,7 +822,7 @@ function viewWelcome() {
     ${root.order.length ? `<p class="who">¿Quién va a jugar?</p><div class="whowrap who"><button class="warr off" data-d="-1" aria-label="Anteriores">‹</button><div class="whorow">${root.order.map(id => { const nm = root.profiles[id].name || '?';
       return `<button class="kid" data-id="${id}" style="--k:${COLORS[[...nm].reduce((a, c) => a + c.codePointAt(0), 0) % COLORS.length]}"><span class="av">${nm[0].toUpperCase()}</span><b>${nm}</b><small>★ ${profileStars(id)}</small></button>`; }).join('')}
 </div><button class="warr off" data-d="1" aria-label="Siguientes">›</button></div>` : '<p>¡Aprende jugando, a tu ritmo y con Poli!</p>'}
-    <div class="field" ${root.order.length ? 'hidden' : ''}><input id="nm" maxlength="14" placeholder="¿Cómo te llamas?" autocomplete="off"><button class="btn gold" id="go">¡Empezar!</button></div></div></div>`, 'welcome');
+    <div class="field" ${root.order.length ? 'hidden' : ''}><input id="nm" maxlength="14" placeholder="¿Cómo te llamas?" autocomplete="off"><button class="btn" id="go">¡Empezar!</button></div></div></div>`, 'welcome');
   // Recorrido: botón con texto en la esquina de arriba (en la portada está libre)
   // Rincón de adultos: al lado (debajo de las tarjetas no cabe en celular acostado). Crear jugadores se hace allí
   $('#barSlot').innerHTML = '<button class="tourpill" id="bTour">🧭 Recorrido</button><button class="adultpill" id="bAdult">🔒 Adultos</button>' + (appInstalled() ? '' : '<button class="tourpill instpill" id="bInstall" aria-label="Instalar la app">📲<span class="tx"> Instalar</span></button>');
@@ -831,7 +852,7 @@ function viewWelcome() {
   /* pregunta una sola vez: al crear el perfil o la primera vez que entra un perfil antiguo */
   const askGender = (nm, done) => {
     const f = $('.welcome .field'); f.hidden = false;
-    f.innerHTML = `<p class="gq">¿${nm} es niña o niño?</p><div class="gbtns"><button class="btn gold" data-g="a">👧 Niña</button><button class="btn" data-g="o">👦 Niño</button></div>`;
+    f.innerHTML = `<p class="gq">¿${nm} es niña o niño?</p><div class="gbtns"><button class="btn" data-g="a">👧 Niña</button><button class="btn" data-g="o">👦 Niño</button></div>`;
     $$('.who', document).forEach(w => w.hidden = true);
     $$('[data-g]', f).forEach(b => b.onclick = () => { sfx.pop(); done(b.dataset.g); });
     poli.say(`¿${nm} es niña o niño?`, false);
@@ -867,7 +888,7 @@ function knowIsles() {
   for (const C of Object.values(CH)) if (save[C.chal]) save.chalN[C.chal] = C.figs.filter(F => save.isles.includes(F.id)).length;
   persist();
 }
-/* regla de avance (dueña, 30-11-2026, opción B): «Aprende» abre los juegos de la isla, y la isla siguiente se abre al ganar
+/* regla de avance (dueño, 30-11-2026, opción B): «Aprende» abre los juegos de la isla, y la isla siguiente se abre al ganar
    1 juego de la anterior (las lecciones de inicio no tienen juegos: basta con hacerlas). save.open guarda las islas que ya
    estuvieron abiertas: lo abierto nunca se vuelve a cerrar. Para quien ya jugaba se arma con la regla antigua (solo «Aprende»). */
 const playedGame = id => Object.entries(prog(id)).some(([k, v]) => k !== 'lesson' && v);
@@ -913,7 +934,7 @@ addEventListener('click', e => { if (!e.target.closest('#menu,#bMenu')) setMenu(
 /* saludo según la hora, una sola vez por visita; si hace días que no practica, invita al Repaso */
 let greeted = false;
 function greeting() {
-  if (greeted || demoMode || tourOn) return '';
+  if (greeted || demoMode || tourOn || tourPend()) return ''; // si el recorrido está por partir, el saludo espera a que termine
   greeted = true;
   const h = new Date().getHours(), last = Math.max(0, ...Object.values(save.stats || {}).map(x => x.last || 0));
   const away = last && Date.now() - last > 3 * 864e5 && typeof repasoTopics === 'function' && repasoTopics().length;
@@ -1013,7 +1034,7 @@ function askHome() {
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="mcard soft" role="dialog" aria-label="${q}"><div class="mpoli">${typeof poliSvg === 'function' ? poliSvg(save.acc) : POLI_SVG}</div>
     <h2>${q}</h2><p class="msub">Tu avance queda guardado.</p>
-    <div class="gbtns"><button class="btn gold sm" id="hYes">${many ? '👋 Sí, cambiar' : '🏠 Sí, volver'}</button><button class="btn ghost sm" id="hNo">Seguir jugando</button></div></div>`;
+    <div class="gbtns"><button class="btn sm" id="hNo">Seguir jugando</button><button class="btn ghost sm" id="hYes">${many ? 'Sí, cambiar' : 'Sí, volver'}</button></div></div>`;
   $('#app').append(m);
   const close = () => { m.remove(); poli.say(before, false); };
   $('#hYes', m).onclick = () => go('welcome');
@@ -1030,18 +1051,14 @@ function viewIsland() {
   const F = FIG[cur.id], p = prog(F.id), is3 = F.kind === '3d';
   if (F.kind === 'num') return islandNum(F);
   save.ch = is3 ? 2 : 1; persist();
-  const card = (k, t, sub, icon) => `<button class="card ${p[k] ? 'done' : ''} ${gameLocked(p, k) ? 'locked' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
-     <span class="ico">${icon}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${gameLocked(p, k) ? lockSvg : starSvg(p[k])}</span></button>`;
-  const icoLesson = `<svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v11l-9 3-9-3z" fill="${F.c}"/><path d="M12 3v17" stroke="#fff" stroke-width="2"/></svg>`;
-  const icoBuild = `<svg viewBox="0 0 24 24"><polyline points="5,18 12,5 19,18" fill="none" stroke="${F.d}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1 4"/><circle cx="5" cy="18" r="2.8" fill="${F.c}"/><circle cx="12" cy="5" r="2.8" fill="${F.c}"/><circle cx="19" cy="18" r="2.8" fill="${F.c}"/></svg>`;
-  const icoPaint = `<svg viewBox="0 0 24 24"><path d="M5 19c0-3 2-4 4-4s3 2 2 3-6 3-6 1z" fill="${F.c}"/><path d="M10 14L19 5l1.5 1.5-9 9z" fill="${F.d}"/></svg>`;
-  const icoHunt = `<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="#fff" stroke="${F.d}" stroke-width="2.6"/><path d="M15 15l6 6" stroke="${F.d}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  const card = (k, t, sub) => `<button class="card ${p[k] ? 'done' : ''} ${gameLocked(p, k) ? 'locked' : ''}" data-k="${k}" style="--d:${F.d};--l:${F.l}">
+     <span class="ico">${icoJuego(F, k)}</span><span><b>${t}</b><small>${sub}</small></span><span class="st">${gameLocked(p, k) ? lockSvg : starSvg(p[k])}</span></button>`;
   const hero = is3 ? c3(F.id, 'grab big3d') : polySvg(F, { sw: 5 });
   const chips = is3 ? chipsFor(F) : [`${F.n} lados`, `${F.n} vértices`];
   const el = frame(`<div class="hub" style="--d:${F.d}">
     <div class="hero">${hero}<h2 class="${F.name.length > 12 ? 'long' : ''}">${cap(F.name)}</h2>
       <div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join('')}</div></div>
-    <div class="cards">${card('lesson', 'Aprende', is3 ? 'Sus caras, aristas y vértices' : 'Conoce sus lados y vértices', icoLesson)}${is3 ? card('paint', 'Pinta', 'Pinta cada una de sus caras', icoPaint) : card('build', 'Construye', 'Une los puntos y créalo', icoBuild)}${card('hunt', 'Caza', 'Encuéntralo en la vida real', icoHunt)}</div></div>`);
+    <div class="cards">${card('lesson', 'Aprende', is3 ? 'Sus caras, aristas y vértices' : 'Conoce sus lados y vértices')}${is3 ? card('paint', 'Pinta', 'Pinta cada una de sus caras') : card('build', 'Construye', 'Une los puntos y créalo')}${card('hunt', 'Caza', 'Encuéntralo en la vida real')}</div></div>`);
   $$('.card', el).forEach(b => b.onclick = () => gameLocked(p, b.dataset.k) ? lockedGame() : go(b.dataset.k, { id: F.id }));
   poli.say(figStars(F.id) === 3 ? `¡Dominaste ${F.art} ${F.name}! Ganaste su sticker.` : `Esta es la isla ${del(F)}.${is3 ? ` ¡Puedes ${F.art === 'la' ? 'girarla' : 'girarlo'} con el dedo!` : ''} ¿Qué quieres hacer primero?`);
 }
@@ -1049,7 +1066,7 @@ function viewIsland() {
 /* ---------- Motor de pasos para lecciones ---------- */
 /* "Volver" dentro de una lección: va al paso anterior (desde el primero, sale a la isla) */
 let stepBack = null;
-/* islita para volver a la isla desde una lección (dueña, 30-11): va al inicio de los puntitos de avance, como si el camino
+/* islita para volver a la isla desde una lección (dueño, 30-11): va al inicio de los puntitos de avance, como si el camino
    partiera en la isla. La flecha de arriba sigue retrocediendo un paso. Palmera frondosa en Gel (piezas de MG.KIT). */
 function isleSvg() {
   const { DEFS, P, C, gel, arc } = MG.KIT;
@@ -1061,22 +1078,28 @@ function isleSvg() {
   return `<svg viewBox="-14 -14 28 28" aria-hidden="true">${DEFS}${gel(C(0, 0, 13), 'agua', 1.2)}${arc('M-9 -6Q-6 -10.4 -1 -11', 1.4)}${gel(P('M-10 6.4Q-7 .4 0 0Q7 .4 10 6.4Q0 9.6 -10 6.4Z'), 'vainilla', 1)}${palm}`
     + '<path d="M-7 10q1.2 -.8 2.4 0t2.4 0M2 10q1.2 -.8 2.4 0t2.4 0" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>';
 }
+let stepTk = 0;
+const hayVoz = () => save.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
 function runSteps(steps, onFinish, accent) {
+  const hecha = !!prog(cur.id).lesson; // al entrar
   let i = 0;
   const passed = new Set(); // pasos con pregunta ya respondida: al volver no hay que responderlos otra vez
   const show = () => {
     stepBack = i > 0 ? () => { i--; show(); } : null;
     const s = steps[i];
-    const toIsle = cur.name === 'lesson' && FIG[cur.id] && typeof MG !== 'undefined';
-    const el = frame(`<div class="dots">${toIsle ? `<button class="isleback" aria-label="Volver a la isla">${isleSvg()}</button>` : ''}${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
-    if (toIsle) $('.isleback', el).onclick = () => { sfx.pop(); go('island', { id: cur.id }); };
+    const el = frame(`<div class="dots">${steps.map((_, k) => `<i class="${k < i ? 'past' : k === i ? 'on' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
     if (accent) el.style.setProperty('--d', accent);
     const last = i === steps.length - 1;
-    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i), last ? 'green' : '');
+    setAction(last ? '¡Listo!' : 'Siguiente ➜', next, !s.gate || passed.has(i));
     const body = $('.stepbody', el), at = i;
     s.render(body, { unlock() { passed.add(at); enableAction(); } });
     mount3D(body);
     const t = typeof s.say === 'function' ? s.say() : s.say; if (t) poli.say(t);
+    /* con voz, «Siguiente» aparece recién cuando Poli termina (norma del dueño, 23-12). Sin voz, en los pasos con acción, en el
+       último y en una lección ya hecha queda como siempre. Guarda su lugar (visibility), así nada se mueve al aparecer */
+    const act = $('#action'), tk = ++stepTk; act.classList.remove('espera', 'llega');
+    if (t && !s.gate && !last && !hecha && !passed.has(at) && hayVoz()) { act.classList.add('espera');
+      esperaPoli(() => { if (tk !== stepTk || !body.isConnected) return; passed.add(at); act.classList.remove('espera'); act.classList.add('llega'); }); }
   };
   const next = () => { if (i < steps.length - 1) { i++; show(); } else onFinish(); };
   show();
@@ -1115,21 +1138,30 @@ function stepCount(body, ctx, S, kind) {
 /* tap (opcional): la respuesta se toca en el mismo dibujo (por ejemplo un día del calendario), sin botones.
      { sel, val(el), ans, say, hint(v), label } · opts se mantiene igual (preguntas.js y freshQ la usan)
    reveal(body): al acertar, muestra la respuesta en el dibujo (el número que faltaba aparece en el calendario)
-   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueña, 30-11) */
+   hintFx(body): al equivocarse, ilumina en el dibujo dónde mirar (la pista se ve, no solo se oye; dueño, 30-11) */
 function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null, reveal = null, hintFx = null }) {
   body.innerHTML = `<div class="qwrap${tap ? ' tapq' : ''}"><h2 class="q">${prompt}</h2>${shape}${tap ? `<p class="taphint">${tap.label || 'Toca la respuesta en el dibujo'}</p>`
-    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}">${o.html}</button>`).join('')}</div>`}</div>`;
+    : `<div class="opts">${opts.map((o, i) => `<button class="opt ${cls}" data-i="${i}"${/[\p{L}\d]/u.test(String(o.html).replace(/<svg[\s\S]*?<\/svg>|<[^>]+>|&\w+;/g, '')) ? '' : ` aria-label="Respuesta ${i + 1}"`}>${o.html}</button>`).join('')}</div>`}</div>`;
   mount3D(body);
   let missed = false, solved = false;
   const win = say => { solved = true; sfx.ok(); if (reveal) reveal(body); poli.cheer(say || '¡Muy bien!'); onRight(!missed); };
   const miss = hint => { missed = true; sfx.bad(); if (hintFx) hintFx(body); poli.oops(hint || 'Casi. ¡Inténtalo otra vez!'); };
+  if (tap?.monta) return tap.monta(body, win, miss); // interacción propia (por ejemplo, poner frutillas en los platos)
   if (tap) {
-    $$(tap.sel, body).forEach(el => el.onclick = () => {
+    /* tap.pasos: se toca en dos o más pasos (poner las agujas): cada paso tiene su respuesta y lo que cambia al acertar */
+    if (tap.pasos) tap.fase = 0;
+    const armar = () => $$(tap.sel, body).forEach(el => el.onclick = () => {
       if (solved) return;
-      const v = tap.val(el);
+      const v = tap.val(el), P = tap.pasos ? tap.pasos[tap.fase] : tap;
+      if (tap.pasos) {
+        if (v !== P.ans) return miss(P.hint(v));
+        if (tap.fase < tap.pasos.length - 1) { tap.fase++; sfx.ok(); P.hecho(body); poli.cheer(P.say); return armar(); }
+        return win(P.say);
+      }
       if (v === tap.ans) { el.classList.add('right'); win(tap.say); }
       else { el.classList.remove('bad'); void el.getBoundingClientRect(); el.classList.add('bad'); miss(tap.hint ? tap.hint(v) : ''); }
     });
+    armar();
     return;
   }
   $$('.opt', body).forEach(b => b.onclick = () => {
@@ -1141,11 +1173,49 @@ function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null,
 }
 /* pasa a choice lo que trae una pregunta (enunciado, dibujo, opciones y, si tiene, tocar en el dibujo y pistas que se ven) */
 const qArgs = q => ({ prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', tap: q.tap || null, reveal: q.reveal || null, hintFx: q.hintFx || null });
-const optSvg = inner => `<svg viewBox="0 0 200 200">${inner}</svg>`;
+const optSvg = inner => `<svg viewBox="0 0 200 200">${engel(inner)}</svg>`;
 const polyOpt = (S, c) => optSvg(`<polygon points="${ps(S.pts)}" fill="${c || S.c}" stroke="#2b2d6e" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round"/>`);
 const flatOpt = (k, c) => k === 'circ' ? optSvg(NONPOLY.circle.svg(c)) : polyOpt(SH[k], c);
 const objCards = (objs, cls = 'obj') => objs.map((o, i) => `<button class="${cls}" style="animation-delay:${i * .1}s" data-id="${o.id}">${objSvg(o)}<span>${cap(o.n)}</span></button>`).join('');
 function bindObjNames(root) { $$('.obj', root).forEach(x => x.onclick = () => { sfx.tap(2); speak(cap(OBJS[x.dataset.id].n)); }); }
+
+/* ---------- lo que dice Poli en una pregunta ----------
+   Norma del dueño (23-12): si Poli iba a repetir el título tal cual, lee la pregunta y agrega una pista corta de cómo mirar (nunca la
+   respuesta). Si la pregunta ya trae su propia voz (con contexto), se usa esa. En el Gran Desafío no hay pistas. */
+const PISTAS = [
+  [/^¿Qué número forman/, 'Cuenta las centenas, después las decenas y al final las unidades.'],
+  [/^¿Cuánto vale el/, 'Mira en qué lugar está.'],
+  [/^¿En qué lugar/, 'Las unidades van al final, a la derecha.'],
+  [/^¿Qué número tiene .*centena/, 'Mira el lugar de las centenas.'], [/^¿Qué número tiene .*decena/, 'Mira el lugar de las decenas.'], [/^¿Qué número tiene .*unidad/, 'Mira el lugar de las unidades.'],
+  [/^¿Cuánto da la suma/, 'Junta primero lo que vale más.'],
+  [/^¿Qué número falta en la tabla/, 'Hacia el lado se suma 10 y hacia abajo se suma 100.'],
+  [/^¿Qué número falta/, 'Mira el resultado de abajo.'],
+  [/^¿Qué número sigue|^¿Cuál es la regla/, 'Mira cuánto cambia de un número al otro.'],
+  [/^¿Cuál es el \d/, 'Mira cuántas centenas, decenas y unidades tiene.'],
+  [/^¿Qué (color|figura) sigue/, 'Mira lo que se repite.'],
+  [/^¿Qué (color|figura) falta/, 'Mira lo que hay antes y después.'],
+  [/^¿Qué parte se repite/, 'Busca dónde empieza de nuevo.'],
+  [/^¿Cuántos cubos tendrá/, 'Mira cuánto crece cada torre.'], [/^¿Cuántos cubos tiene la torre/, 'Mira la torre de antes y la de después.'],
+  [/^¿Cómo es la secuencia/, 'Mira si los números suben o bajan.'],
+  [/^¿Qué suma muestra|es multiplicación/, 'Cuenta cuántos hay en cada grupo.'],
+  [/^¿Qué multiplicación muestran las filas/, 'Cuenta las filas y después cuántos hay en cada una.'],
+  [/^¿Cuántos dulces hay en cada uno/, 'Son las mismas filas, pero giradas.'],
+  [/^¿Cuántas ruedas/, 'Cada bicicleta tiene 2.'], [/^¿Cuántas láminas/, 'Mira cuántas trae cada sobre.'],
+  [/^¿Cuánt[oa]s .* hay\?/, 'Todos los grupos tienen lo mismo.'],
+  [/^¿Qué pasa primero/, 'Piensa en tu día, desde que te levantas.'],
+  [/^¿Qué mide (más|menos) de 1 metro/, 'Un metro es casi tan alto como tú.'],
+  [/^¿Cuántos días tiene/, 'Pueden ser 28, 30 o 31.'],
+  [/^¿Qué hora marca/, 'Antes de los dos puntos va la hora.'],
+  [/^¿Qué reloj marca .*(mañana|tarde|noche)/, 'AM es de la mañana. PM es de la tarde o de la noche.'],
+  [/^¿Qué reloj marca/, 'Mira primero la hora y después los minutos.'],
+  [/^¿Cuántos minutos tiene una hora/, 'Es el doble de media hora.'], [/^¿Cuántos minutos son media hora/, 'Es la mitad de una hora.'], [/^¿Cuántas horas tiene un día/, 'Cuenta el día completo, con su noche.'],
+  [/^¿Cuánt[oa]s (clips|gomas|cubos) mide/, 'Cuenta de una punta a la otra.'],
+  [/^¿Cuánto mide/, 'Mira en qué número termina.'],
+  [/^¿Con qué medirías/, 'Piensa si es algo chico o algo grande.'],
+  [/^¿Cuántos centímetros tiene/, 'Un metro es mucho más largo que tu regla.'],
+  [/^¿Cuál es el más (pesado|liviano)/, 'Imagina que los tomas con la mano.'],
+];
+const vozQ = q => { const p = String(q.prompt), igual = !q.voice || q.voice === q.prompt; if (!igual) return q.voice; const h = PISTAS.find(([re]) => re.test(p.replace(/<[^>]+>/g, ''))); return h ? `${p} ${h[1]}` : p; };
 
 /* ---------- Lecciones ---------- */
 function viewLesson() {
@@ -1360,13 +1430,10 @@ function viewBuild() {
       sfx.win(); confetti(70);
       award('build', S.id);
       poli.cheer(`¡Lo construiste! ${cap(S.art)} ${S.name} tiene ${n} lados y ${n} vértices.`);
-      setAction('Otra vez', () => draw(false), true, 'ghost');
-      const b2 = document.createElement('button'); b2.className = 'btn green'; b2.textContent = '¡Listo!'; b2.style.marginTop = '8px';
-      b2.onclick = () => go('island', { id: S.id });
-      $('.side-panel', el).appendChild(b2);
+      setAction('¡Listo!', () => finJuego({ F: S, sub: `${n} lados y ${n} vértices`, otra: () => go('build', { id: S.id, gira: true }) })); // la misma pantalla final de todos los juegos; otra vez: la figura sale girada
     };
   };
-  draw(true);
+  draw(!cur.gira);
 }
 
 /* ---------- Pinta las caras (3D) ---------- */
@@ -1402,7 +1469,7 @@ function viewPaint() {
     $('#res').innerHTML = `<div class="big-name">¡${cap(B.name)}!</div><span class="chip">${cap(facesSentence(B))}</span>`;
     sfx.win(); confetti(80); award('paint', B.id);
     poli.cheer(`¡Pintaste todas! ${cap(nm)} tiene ${facesSentence(B)}.`);
-    setAction('¡Listo!', () => go('island', { id: B.id }), true, 'green');
+    setAction('¡Listo!', () => finJuego({ F: B, sub: cap(facesSentence(B)), otra: () => go('paint', { id: B.id }) }));
   };
   poli.say(`Pinta todas las ${word} ${del(B)}. Cada tipo de cara tiene su color. ¡No olvides las de atrás!`);
 }
@@ -1434,7 +1501,7 @@ function viewHunt() {
       const left = good.length - found;
       if (!left) {
         track(is3 ? 'fig3d' : 'poli', !missed);
-        setTimeout(() => { confetti(); sfx.win(); award('hunt', F.id); poli.cheer(`¡Los encontraste todos, ${save.name}!`); setAction('¡Listo!', () => go('island', { id: F.id }), true, 'green'); }, 400);
+        setTimeout(() => { confetti(); sfx.win(); award('hunt', F.id); poli.cheer(`¡Los encontraste todos, ${save.name}!`); setAction('¡Listo!', () => finJuego({ F, sub: '¡Los encontraste todos!', otra: () => go('hunt', { id: F.id }) })); }, 400);
       } else if (left === 1) poli.cheer('¡Falta uno!');
     } else {
       missed = true; c.classList.remove('wrong'); void c.offsetWidth; c.classList.add('wrong'); sfx.bad();
@@ -1499,13 +1566,15 @@ function makeQuestion(type) {
 }
 function viewChallenge() {
   const ch = CH[cur.ch] ? cur.ch : 1, key = CH[ch].chal;
-  const ts = shuffle(CH[ch].types).slice(0, CH[ch].chalN || 8), qs = ts.map(makeQuestion); // chalN: preguntas del desafío (8; Medición 10, sorteadas de su lista)
+  /* fin: la última pregunta siempre es de este grupo (Medición cierra con las cintas) */
+  const fin = CH[ch].fin, ts = shuffle(CH[ch].types).slice(0, (CH[ch].chalN || 8) - (fin ? 1 : 0)); if (fin) ts.push(pick(fin, 1)[0]);
+  const qs = ts.map(makeQuestion); // chalN: preguntas del desafío (8; Medición 10, sorteadas de su lista)
   const res = []; let qi = 0;
   const show = () => {
     const q = qs[qi];
     const el = frame(`<div class="progress">${qs.map((_, i) => `<i class="${i < qi ? (res[i] ? 'ok' : 'meh') : i === qi ? 'now' : ''}"></i>`).join('')}</div><div class="stepbody"></div>`);
     choice($('.stepbody', el), { ...qArgs(q), onRight: first => { res[qi] = first; track(topicOf(ts[qi]), first); afterSay(() => { qi++; qi < qs.length ? show() : finish(); }, el); } });
-    poli.say(q.voice || q.prompt);
+    poli.say(q.voice || q.prompt); // (Gran Desafío: sin pistas)
   };
   const finish = () => {
     const good = res.filter(Boolean).length, n = qs.length, stars = good >= Math.ceil(n * 7 / 8) ? 3 : good >= Math.ceil(n * 5 / 8) ? 2 : 1; // con 8: 7 y 5
@@ -1513,7 +1582,7 @@ function viewChallenge() {
     if (!demoMode) { (save.chalN ||= {})[key] = CH[ch].figs.length; persist(); } // ya jugó el desafío con todas las islas: deja de ser «¡Nuevo!»
     sfx.win(); confetti(160);
     frame(`<div class="stepbody"><div class="col trophy"><h2>¡Terminaste el desafío!</h2><div style="display:flex;gap:6px">${[0, 1, 2].map(i => `<div class="star-big" style="animation-delay:${.2 + i * .25}s">${starSvg(i < stars, 110)}</div>`).join('')}</div><span class="sub">${good} de ${qs.length} a la primera</span></div></div>`);
-    setAction('Volver al mapa', () => go('map'), true, 'green');
+    setAction('Volver al mapa', () => go('map'));
     poli.cheer(stars === 3 ? `¡Perfecto, ${save.name}! Eres ${CH[ch].champ()}.` : `¡Buen trabajo, ${save.name}! Puedes volver a jugar para ganar más estrellas.`);
   };
   show();
@@ -1653,7 +1722,7 @@ const appInstalled = () => matchMedia('(display-mode: standalone)').matches || n
 async function askInstall(after) {
   if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; if (after) after(); return; }
   const ov = document.createElement('div'); ov.className = 'modal';
-  ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Instalar la app"><h2>📲 Instalar la app</h2>${INSTALL_STEPS}<button class="btn gold" id="mOk">Listo</button></div>`;
+  ov.innerHTML = `<div class="mcard" role="dialog" aria-label="Instalar la app"><h2>📲 Instalar la app</h2>${INSTALL_STEPS}<button class="btn" id="mOk">Listo</button></div>`;
   $('#app').appendChild(ov); $('#mOk', ov).onclick = () => { sfx.pop(); ov.remove(); };
 }
 const INSTALL_STEPS = `<p>Queda con su ícono en la pantalla de inicio y funciona sin internet.</p><ul class="psteps"><li><b>Android (Chrome):</b> menú ⋮ → <i>Instalar app</i> o <i>Agregar a la pantalla principal</i>.</li>

@@ -16,7 +16,7 @@
 function buildRound(body, r, onDone) {
   body.innerHTML = `<div class="bld"><h2 class="q">${r.prompt}</h2>${r.head}
     <div class="bslots">${r.given.map(h => `<span class="bslot given">${h}</span>`).join('')}${r.slots.map((_, i) => `<span class="bslot ${i ? '' : 'now'}" data-i="${i}">?</span>`).join('')}</div>
-    <div class="bpal">${r.pal.map((p, i) => `<button class="btile" data-p="${i}">${p.html}</button>`).join('')}</div></div>`;
+    <div class="bpal">${r.pal.map((p, i) => `<button class="btile" data-p="${i}" aria-label="Ficha ${i + 1}">${p.html}</button>`).join('')}</div></div>`;
   let i = 0, missed = false;
   $$('.btile', body).forEach(b => b.onclick = () => {
     if (i >= r.slots.length) return;
@@ -29,13 +29,13 @@ function buildRound(body, r, onDone) {
   });
 }
 /* juego de 5 rondas de armar, con barra de avance (como quizGame) */
-function buildGame(F, k, mk, msg) {
-  const rs = Array.from({ length: 5 }, () => freshQ(() => { const r = mk(); r.opts = [{ ok: true, html: r.slots.map(x => x.key).join() }]; return r; })), res = []; // opts: para que freshQ no repita rondas
+function buildGame(F, k, mk, msg, n = 5, repaso = false) {
+  const rs = Array.from({ length: n }, () => freshQ(() => { const r = mk(); r.opts = [{ ok: true, html: r.slots.map(x => x.key).join() }]; return r; })), res = []; // opts: para que freshQ no repita rondas
   let qi = 0;
   const show = () => {
     const el = frame(`${progressBar(rs.length, qi, res)}<div class="stepbody"></div>`);
-    buildRound($('.stepbody', el), rs[qi], first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < rs.length ? show() : gameDone(F, k, msg); }, el); });
-    poli.say(rs[qi].voice || rs[qi].prompt);
+    buildRound($('.stepbody', el), rs[qi], first => { res[qi] = first; track(F.id, first); afterSay(() => { qi++; qi < rs.length ? show() : gameDone(F, k, msg, { res, repaso, prac: () => buildGame(F, k, mk, 'Practicaste lo que te costó', res.filter(x => x === false).length, true) }); }, el); });
+    poli.say(vozQ(rs[qi]));
   };
   show();
 }
@@ -174,10 +174,10 @@ const PCREA = [
 ].map(T => ({ ...T, kind: 'num', name: T.title, ch: 4 }));
 const PCICO = {
   pcrea: white => [[18, 0], [50, 1], [82, 1]].map(([x, k]) => `<circle cx="${x}" cy="34" r="14" fill="${white ? '#fff' : PCOL[k][1]}" ${white ? '' : `stroke="${PCOL[k][2]}" stroke-width="3"`}/>`).join('')
-    + [18, 50, 82].map(x => `<rect x="${x - 14}" y="58" width="28" height="28" rx="8" fill="none" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="4" stroke-dasharray="6 4"/>`).join('') + `<path d="M64 80l16 -16" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="6" stroke-linecap="round"/>`,
+    + [18, 50, 82].map(x => `<rect x="${x - 12}" y="60" width="24" height="24" rx="7" fill="none" stroke="${white ? '#fff' : '#e0651a'}" stroke-width="4" stroke-dasharray="6 4"/>`).join('') + `<circle cx="18" cy="72" r="6.5" fill="${white ? '#fff' : PCOL[0][1]}"/>`,
   pnum: white => `<text x="50" y="44" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#2a7fd6'}">10, 15</text><text x="50" y="82" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="30" fill="${white ? '#fff' : '#ff8a3d'}">+5</text>`,
 };
-PCREA.forEach(T => { FIG[T.id] = T; T.ico = { g1: `<svg viewBox="0 0 100 100">${PCICO[T.id](false)}</svg>` }; PATS.push(T); });
+PCREA.forEach(T => { FIG[T.id] = T; PATS.push(T); });
 CH[4].nodes = ['intro4', ...PATS.map(T => T.id), 'challengePat'];
 CH[4].types = [...CH[4].types, 'n:pk_fila', 'n:pk_malo', 'n:pn_elige', 'n:pn_regla', 'n:pn_error', 'n:pn_combi', 'n:pn_fosf'];
 const _numIconCrea = numIcon;
