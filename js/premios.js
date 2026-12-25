@@ -14,8 +14,8 @@ const rankOf = () => {
   return t >= m || (save.badges || []).includes('rey') ? gx('Reina', 'Rey') + ' de las formas' : t >= 40 ? gx('Maestra', 'Maestro') : t >= 15 ? gx('Exploradora', 'Explorador') : 'Aprendiz'; };
 
 /* stickers de un capítulo: inicio, uno por isla con 3 estrellas y el del desafío perfecto */
-const STAR_ICO = c => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}" stroke="#1b9f72" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-const TROPHY_ICO = () => `<svg viewBox="0 0 24 24"><path d="${trophyPath}" fill="#ffc233" stroke="#e09a00" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const STAR_ICO = c => { const g = gelHex(c); return `<svg viewBox="0 0 24 24">${g.def}<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${g.fill}" stroke="${g.borde}" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.600 10.700L10.300 10.200L11.900 6.800" fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg>`; };
+const TROPHY_ICO = () => icoGel('trofeo');
 const stickersOf = ch => {
   const C = CH[ch], [sn, ss] = C.sticker();
   return [

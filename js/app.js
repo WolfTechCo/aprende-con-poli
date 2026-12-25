@@ -140,11 +140,18 @@ const chStars = ch => { const C = CH[ch]; return C.figs.reduce((a, F) => a + fig
 const totalStars = () => Object.keys(CH).reduce((a, ch) => a + chStars(ch), 0);
 const maxStars = () => Object.values(CH).reduce((a, C) => a + C.figs.length * 3 + 1 + 3, 0);
 
+/* Gel para cualquier color (25-12): degradado con la luz arriba a la izquierda y borde del mismo tono. El nombre es único por dibujo: si dos comparten y el
+   primero queda oculto, el otro sale sin color */
+let _gh = 0;
+const mezcla = (c, d, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - t) + parseInt(d.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const gelHex = c => { const id = 'gh' + _gh++; return { def: `<radialGradient id="${id}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="${mezcla(c, '#ffffff', .62)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${mezcla(c, '#1a1040', .16)}"/></radialGradient>`, fill: `url(#${id})`, borde: mezcla(c, '#1a1040', .42) }; };
+/* pasa a Gel un dibujo plano de las opciones (relleno de un color y borde suave) */
+const engel = s => s.replace(/fill="(#[0-9a-f]{6})" stroke="#2b2d6e" stroke-opacity="\.25"/g, (_, c) => { const g = gelHex(c); return `data-c="${c}" fill="${g.fill}" stroke="${g.borde}"`.replace(/^/, '') + `\u0001${g.def}\u0001`; }).replace(/(<[a-z]+ [^<]*?)\u0001([^\u0001]+)\u0001([^>]*>)/g, '$2$1$3');
 const polySvg = (S, { cls = '', fill, stroke, sw = 6, extra = '' } = {}) =>
-  `<svg viewBox="0 0 200 200" class="${cls}"><polygon points="${ps(S.pts)}" pathLength="1" fill="${fill || S.c}" stroke="${stroke || S.d}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`;
+  { const G = fill ? null : gelHex(S.c); return `<svg viewBox="0 0 200 200" class="${cls}">${G ? G.def : ''}<polygon points="${ps(S.pts)}" pathLength="1" fill="${G ? G.fill : fill}" stroke="${stroke || (G ? G.borde : S.d)}" stroke-width="${sw}" stroke-linejoin="round"/>${extra}</svg>`; };
 
 /* ---------- iconos svg ---------- */
-const starSvg = (on, size) => `<svg viewBox="0 0 24 24" ${size ? `width="${size}" height="${size}"` : ''}><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? '#ffc233' : '#d7dcef'}" stroke="${on ? '#e09a00' : '#bcc3df'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const starSvg = (si, size) => { const g = si ? gelHex('#ffc21f') : null, on = g && g.fill; return `<svg viewBox="0 0 24 24" ${size ? `width="${size}" height="${size}"` : ''}>${g ? g.def : ''}<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${on ? on : '#d7dcef'}" stroke="${on ? '#c98400' : '#bcc3df'}" stroke-width="1.5" stroke-linejoin="round"/>${on ? '<path d="M6.600 10.700L10.300 10.200L11.900 6.800" fill="none" stroke="#fff" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>' : ''}</svg>`; };
 const lockSvg = `<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#6c7aa5"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="#6c7aa5" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const starsRow = (n, total = 3) => Array.from({ length: total }, (_, i) => starSvg(i < n)).join('');
 const trophyPath = 'M7 3h10v5a5 5 0 01-10 0zM7 5H3v2a4 4 0 004 4M17 5h4v2a4 4 0 01-4 4M12 13v4M8 21h8M9 17h6v4H9z';
@@ -171,7 +178,7 @@ function solidArt(id, c, l, d) {
   }[id]();
 }
 const solidSvg = (F, white) => `<svg viewBox="0 0 100 100">${white ? solidArt(F.id, '#ffffffee', '#ffffff', '#ffffffb0') : solidArt(F.id, F.c, F.l, F.d)}</svg>`;
-const figSvg = (F, white) => F.kind === 'num' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || numIcon(F.id, white) : F.kind === '3d' ? solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
+const figSvg = (F, white) => F.kind === 'num' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || numIcon(F.id, white) : F.kind === '3d' ? (!white && typeof icoGel === 'function' && icoGel(F.id)) || solidSvg(F, white) :polySvg(F, white ? { fill: '#fff', stroke: '#fff', sw: 4 } : { sw: 7 });
 
 /* ---------- objetos de la vida real (2D) ---------- */
 const rs = (n, s, r, cx = 50, cy = 50) => ps(reg(n, s, r, cx, cy));
@@ -1170,7 +1177,7 @@ function choice(body, { prompt, shape = '', opts, onRight, cls = '', tap = null,
 }
 /* pasa a choice lo que trae una pregunta (enunciado, dibujo, opciones y, si tiene, tocar en el dibujo y pistas que se ven) */
 const qArgs = q => ({ prompt: q.prompt, shape: q.shape || '', opts: q.opts, cls: q.cls || '', tap: q.tap || null, reveal: q.reveal || null, hintFx: q.hintFx || null });
-const optSvg = inner => `<svg viewBox="0 0 200 200">${inner}</svg>`;
+const optSvg = inner => `<svg viewBox="0 0 200 200">${engel(inner)}</svg>`;
 const polyOpt = (S, c) => optSvg(`<polygon points="${ps(S.pts)}" fill="${c || S.c}" stroke="#2b2d6e" stroke-opacity=".25" stroke-width="6" stroke-linejoin="round"/>`);
 const flatOpt = (k, c) => k === 'circ' ? optSvg(NONPOLY.circle.svg(c)) : polyOpt(SH[k], c);
 const objCards = (objs, cls = 'obj') => objs.map((o, i) => `<button class="${cls}" style="animation-delay:${i * .1}s" data-id="${o.id}">${objSvg(o)}<span>${cap(o.n)}</span></button>`).join('');

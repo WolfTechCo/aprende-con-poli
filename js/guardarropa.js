@@ -29,6 +29,9 @@ const medalName = id => MEDALS.find(m => m.id === id)?.name || '';
 /* Poli con su accesorio: se arma sobre POLI_SVG sin tocarlo */
 function poliSvg(acc) {
   const a = ACC[acc]; if (!a) return POLI_SVG;
+  return conAcc(a).replace('<svg', '<svg style="overflow:visible"'); // los gorros altos no se cortan arriba (25-12)
+}
+function conAcc(a) {
   return a.layer === 'back' ? POLI_SVG.replace('</defs>', `</defs>${a.svg}`) : POLI_SVG.replace(/<\/g>\s*<\/svg>$/, `${a.svg}</g></svg>`);
 }
 let wearing = null;

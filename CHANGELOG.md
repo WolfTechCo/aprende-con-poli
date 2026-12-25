@@ -6,6 +6,15 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
+## 3.14.0 — 2026-12-25
+**Figuras, bloques, medallas y estrellas con el mismo estilo** (bloque 2).
+- **Gel para cualquier color** (`gelHex` y `engel` en `js/app.js`): figuras de los capítulos 1 y 2, opciones, bloques de U, D y C y estrellas. Cada degradado tiene un nombre único: si el primero quedaba oculto, los demás salían sin color.
+- **Cuerpos geométricos, trofeo y 9 medallas** dibujados (`icoGel`); las medallas eran emojis. «Mente brillante» es una ampolleta y «50 respuestas», una pesa.
+- **Locomotora** amistosa, con la defensa pegada a la curva de la caldera. **Pincel** con el mango que se angosta y pintura en la punta.
+- **Chinita, ranita y cuncuna** con la guía de la dueña: patas del otro lado más oscuras, el otro ojo de la ranita que se asoma y la cuncuna en onda. Probadas a 48 px y en silueta.
+- **Auto y bus en vista media:** sin la rueda trasera del otro lado, que en la realidad tapa la carrocería.
+- **Gorros de Poli:** ya no se cortan arriba.
+
 ## 3.13.0 — 2026-12-25 (archivos v99)
 **Animales, íconos de las islas y lugares** (bloque 2; bases aprobadas por la dueña el 24-12).
 - **Animales de lado con un solo ojo** (`MG.perfil`, `MG.bicho`): chinita, pez, dinosaurio, serpiente, cuncuna con patitas y la ranita de los saltos, que ya no es un círculo.

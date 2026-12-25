@@ -29,18 +29,18 @@ const pvSay = n => { const D = digitsOf(n), from = n >= 100 ? 0 : n >= 10 ? 1 : 
 const pvParts = n => { const D = digitsOf(n), from = n >= 100 ? 0 : 1; return PVK.slice(from).map((k, i) => `<b style="color:${PV[k].d}">${pvWord(k, D[from + i])}</b>`).join(' + '); };
 
 /* ---------- bloques base 10 (material concreto) ---------- */
-function bUnit(x, y, s, P = PV.u) {
-  return `<rect x="${x + s * .08}" y="${y + s * .08}" width="${s}" height="${s}" rx="${s * .16}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .16}" fill="${P.c}" stroke="${P.d}" stroke-width="${s * .08}"/>`;
+function bUnit(x, y, s, P = PV.u) { const G = gelHex(P.c);
+  return `${G.def}<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .2}" fill="${G.fill}" stroke="${G.borde}" stroke-width="${s * .09}"/><path d="M${x + s * .22} ${y + s * .46}V${y + s * .24}H${x + s * .46}" fill="none" stroke="#fff" stroke-width="${s * .1}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
 }
-function bRod(x, y, w, P = PV.d) {
-  let h = `<rect x="${x + w * .08}" y="${y + w * .08}" width="${w}" height="${w * 10}" rx="${w * .16}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${w}" height="${w * 10}" rx="${w * .16}" fill="${P.c}" stroke="${P.d}" stroke-width="${w * .08}"/>`;
-  for (let i = 1; i < 10; i++) h += `<path d="M${x} ${y + i * w}h${w}" stroke="${P.d}" stroke-width="${w * .06}"/>`;
-  return h;
+function bRod(x, y, w, P = PV.d) { const G = gelHex(P.c);
+  let h = `${G.def}<rect x="${x}" y="${y}" width="${w}" height="${w * 10}" rx="${w * .22}" fill="${G.fill}" stroke="${G.borde}" stroke-width="${w * .1}"/>`;
+  for (let i = 1; i < 10; i++) h += `<path d="M${x + w * .05} ${y + i * w}h${w * .9}" stroke="${G.borde}" stroke-width="${w * .07}" opacity=".7"/>`;
+  return h + `<path d="M${x + w * .27} ${y + w * .32}V${y + w * 9.6}" stroke="#fff" stroke-width="${w * .12}" stroke-linecap="round" opacity=".5"/>`;
 }
 function bFlat(x, y, s, P = PV.c) {
-  const c = s / 10; let g = '';
+  const c = s / 10, G = gelHex(P.c); let g = '';
   for (let i = 1; i < 10; i++) g += `M${x + i * c} ${y}v${s}M${x} ${y + i * c}h${s}`;
-  return `<rect x="${x + s * .03}" y="${y + s * .03}" width="${s}" height="${s}" rx="${s * .04}" fill="${P.d}"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .04}" fill="${P.c}" stroke="${P.d}" stroke-width="${s * .025}"/><path d="${g}" stroke="${P.d}" stroke-width="${s * .01}" opacity=".8"/>`;
+  return `${G.def}<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .06}" fill="${G.fill}"/><path d="${g}" stroke="${G.borde}" stroke-width="${s * .013}" opacity=".6"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .06}" fill="none" stroke="${G.borde}" stroke-width="${s * .035}"/><path d="M${x + s * .08} ${y + s * .3}V${y + s * .13}Q${x + s * .08} ${y + s * .08} ${x + s * .13} ${y + s * .08}H${x + s * .3}" fill="none" stroke="#fff" stroke-width="${s * .035}" stroke-linecap="round" opacity=".75"/>`;
 }
 /* bloques de una columna de la tabla posicional (caja de 100×100) */
 function colSvg(k, n) {
@@ -680,13 +680,13 @@ function lessonSecu(F) {
     doneStep(F.id, '¡Lección completa!', 'Descubre la regla y encuentra el que sigue', `¡Lo lograste, ${save.name}! Ya sabes descubrir la regla de una secuencia.`),
   ], () => go('island', { id: F.id }), F.d);
 }
-const LOCO = `<svg viewBox="0 0 100 82" class="loco"><circle cx="20" cy="10" r="6" fill="#fff" opacity=".85"/><circle cx="10" cy="4" r="4" fill="#fff" opacity=".6"/>
-  <rect x="15" y="16" width="12" height="20" rx="2" fill="#3b3f6b"/><rect x="8" y="32" width="58" height="30" rx="12" fill="#ff6b6b"/><rect x="56" y="12" width="36" height="50" rx="6" fill="#7c5cff"/>
-  <rect x="52" y="6" width="44" height="9" rx="4" fill="#5a3fe0"/><rect x="64" y="20" width="20" height="15" rx="3" fill="#cfe6ff"/><path d="M0 62L8 46V62Z" fill="#ffc233"/>
-  ${[24, 50, 78].map(x => `<circle cx="${x}" cy="66" r="10" fill="#3b3f6b" stroke="#9aa5c7" stroke-width="3"/>`).join('')}</svg>`;
+/* locomotora en Gel, amistosa: la cara va adelante y la defensa sigue la curva de la caldera (dueña, 24-12: «debería ir más apegado a la figura curva») */
+const locoSvg = () => { const { DEFS, P, C, R, gel, arc } = MG.KIT; return `<svg viewBox="0 0 100 82" class="loco">${DEFS}<circle cx="20" cy="8" r="6" fill="#fff" opacity=".9"/><circle cx="10" cy="4" r="3.600" fill="#fff" opacity=".7"/>`
+  + gel(P('M15 34L17 18H27L29 34Z'), 'oscuro', 1.8) + gel(R(13, 14, 18, 6, 3), 'oscuro', 1.8) + gel(P('M8 50Q0 58 1 69H20V52Z'), 'amarillo', 1.8) + '<path d="M7 57V68M13 54V68" stroke="#a87200" stroke-width="1.400" stroke-linecap="round"/>' + gel(P('M18 30H64V63H18Q6 62 6 46.500Q6 31 18 30Z'), 'rojo', 2.2) + '<path d="M40 31V62M50 31V62" stroke="#9c1532" stroke-width="1.600" opacity=".45"/>' + arc('M12 40Q14 34.500 21 34H36', 2.2, .8)
+  + gel(R(56, 12, 36, 51, 6), 'lila', 2.2) + gel(R(51, 5, 46, 10, 5), 'lila', 2.2) + gel(R(64, 21, 20, 16, 4), 'agua', 1.8) + arc('M69 32L74 26', 2, .9) + MG.perfil(18, 44, 1.9, -1, 4.4, 4.600) + [24, 50, 78].map(x => gel(C(x, 67, 11), 'oscuro', 2) + gel(C(x, 67, 5.400), 'blanco', 1.400)).join('') + '</svg>'; };
 /* nombre de cada color de COLORS, para preguntar por el vagón de su color */
 const COLOR_NAMES = ['rojo', 'amarillo', 'verde', 'azul', 'morado', 'rosado'];
-const trainHtml = (vals, miss, got, now, cols) => `<div class="train">${LOCO}${vals.map((v, i) => {
+const trainHtml = (vals, miss, got, now, cols) => `<div class="train">${locoSvg()}${vals.map((v, i) => {
   const m = miss.includes(i) && !got.has(i);
   return `<span class="wagon ${m ? (i === now ? 'now' : 'miss') : got.has(i) ? 'got' : ''}" style="--wc:${COLORS[cols[i]]}"><span>${m ? '?' : v}</span></span>`;
 }).join('')}</div>`;
