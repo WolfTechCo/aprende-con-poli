@@ -6,7 +6,7 @@ Lo que ven los apoderados dentro de la app está en `js/novedades.js` (*Novedade
 Formato de versión **X.Y.Z**: X = cambio grande (nueva materia o rediseño) · Y = capítulo o función nueva · Z = ajustes y arreglos.
 La versión de los archivos (`?v=` en `index.html` y `VERSION` en `sw.js`) es un número interno aparte.
 
-## 3.15.0 — 2026-12-26
+## 3.15.0 — 2026-12-26 (archivos v101)
 **Auto y bus con la perspectiva calculada** (comentarios de la dueña del 25-12).
 - **`vistas.js` (nueva herramienta):** el vehículo se describe una vez como cuerpo 3D y cada pieza se apoya en esa superficie y se proyecta con la misma cámara. Escribe el dibujo al final de `js/objetos.js` (`VISTAS`), y lo usa `MG.veh`.
 - **Vista media:** las dos ruedas de la derecha son paralelas y van metidas en la carrocería (antes parecían derrapar); el parachoques sigue la curva; el parabrisas es simétrico; los espejos nacen de la esquina con su brazo, y la franja es parte de la pintura.
